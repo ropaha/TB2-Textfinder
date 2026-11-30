@@ -88,3 +88,7 @@ This is an independent community project for investigating TB2 files. It is not 
 ## Central build system
 
 `packaging/build.py` defines the shared PyInstaller configuration for local builds and both GitHub workflows. `packaging/Build_EXE.bat` is the single batch build launcher. Alternatively use `python packaging/build.py all --local`; individual targets are `textfinder` and `textcounter`. Use `--dry-run` to preview commands without building.
+
+## Code signing policy
+
+The executables are currently unsigned. An application to SignPath Foundation is being prepared. See the [proposed code signing policy](CODE_SIGNING.md).
