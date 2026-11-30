@@ -349,6 +349,7 @@ def _counter_font_entries(data: bytes):
         elif raw in (b"EVA12", b"EVA4", b"GROTESK3", b"EVA2NEU", b"KAPTALIS", b"ANGIE-REGULAR"):
             profile, offset, stride, count_offset = "eva98", 343, 98, 285
         elif raw in (b"STRASSACKER\\ANTIQUA PRISMA", b"STRASSACKER-2007\\ANTIQUA PRISMA", b"STRASSACKER-2007\\ANTIQUA PARABEL", b"EK",
+                     b"STRASSACKER\\ANTIQUA PARABEL_1", b"STRASSACKER\\SCHWERE BLOCK_1",
                      b"STRASSACKER\\PR\xe4GNANT", b"STRASSACKER-2007\\SCHWERE BLOCK",
                      b"STRASSACKER-2007\\PR\xe4GNANT"):
             profile, offset, stride, count_offset = "named98", 343, 98, 285
