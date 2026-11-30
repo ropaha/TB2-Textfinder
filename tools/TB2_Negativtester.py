@@ -655,7 +655,7 @@ class App(tk.Tk):
         columns = ("reference", "reason", "path", "size", "hash")
         tree = ttk.Treeview(frame, columns=columns, show="headings", selectmode="extended")
         configure_result_rows(tree)
-        for key, label, width in zip(columns, ("Gesuchte Schrift", "Hinweis", "Kandidatenpfad", "Bytes", "SHA256"), (240, 200, 400, 80, 460)):
+        for key, label, width in zip(columns, ("Gesuchte Schrift", "Namensabgleich", "Kandidatenpfad", "Bytes", "SHA256"), (240, 200, 400, 80, 460)):
             tree.heading(key, text=label)
             tree.column(key, width=width, stretch=False)
         y = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
@@ -694,7 +694,7 @@ class App(tk.Tk):
                 messagebox.showinfo("Schrifthilfe", "Bitte genau einen Kandidaten auswählen.", parent=win)
                 return
             item = selected[0]
-            reference, _, _, _, expected_hash = tree.item(item, "values")
+            reference, reason, _, _, expected_hash = tree.item(item, "values")
             try:
                 current = load_catalog()
                 if not current or ResourceIndex(current).digest != ResourceIndex(catalog).digest:
@@ -703,9 +703,12 @@ class App(tk.Tk):
                 target = repair_target(root, source, reference)
                 if target.exists():
                     raise FileExistsError(str(target))
-                if not messagebox.askyesno("Schrift kopieren",
-                    f"Quelle:\n{source}\n\nZiel:\n{target}\n\n"
-                    "Die historische Schriftidentität ist nicht nachgewiesen. Kopie erstellen?", parent=win):
+                if not messagebox.askyesno("Fehlende Schriftressource ersetzen",
+                    f"Gesuchte Schrift (nicht im Katalog):\n{reference}\n\n"
+                    f"Vorhandene Schrift ({reason}):\n{source}\n\n"
+                    f"Ziel der Kopie:\n{target}\n\n"
+                    "Die Übereinstimmung mit der ursprünglich verwendeten Schrift ist nicht nachweisbar.\n\n"
+                    "Soll die Schrift unter dem fehlenden Namen kopiert werden?", parent=win, default="no"):
                     return
                 entry = copy_font(source, target, expected_hash)
             except (OSError, ValueError) as exc:
