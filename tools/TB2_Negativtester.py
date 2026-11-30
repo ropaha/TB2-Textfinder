@@ -653,7 +653,8 @@ class App(tk.Tk):
         frame = ttk.Frame(win)
         frame.pack(fill="both", expand=True, padx=10)
         columns = ("reference", "reason", "path", "size", "hash")
-        tree = ttk.Treeview(frame, columns=columns, show="headings")
+        tree = ttk.Treeview(frame, columns=columns, show="headings", selectmode="extended")
+        configure_result_rows(tree)
         for key, label, width in zip(columns, ("Gesuchte Schrift", "Hinweis", "Kandidatenpfad", "Bytes", "SHA256"), (240, 200, 400, 80, 460)):
             tree.heading(key, text=label)
             tree.column(key, width=width, stretch=False)
@@ -687,9 +688,24 @@ class App(tk.Tk):
                 os.startfile(str(resolved.parent))
             except OSError as exc:
                 messagebox.showerror("Schrifthilfe", str(exc), parent=win)
+        font = tkfont.nametofont("TkDefaultFont")
+        for i, key in enumerate(columns):
+            width = max([tree.column(key, "width")] +
+                        [font.measure(str(tree.item(item, "values")[i])) + 30
+                         for item in tree.get_children()])
+            tree.column(key, width=width, minwidth=40, stretch=False)
+        def copy_rows(event=None):
+            rows = ["\t".join(map(str, tree.item(item, "values"))) for item in tree.selection()]
+            if rows:
+                win.clipboard_clear()
+                win.clipboard_append("\n".join(rows))
+            return "break"
+        tree.bind("<Control-c>", copy_rows)
         tree.bind("<Double-1>", open_folder)
-        ttk.Button(win, text="Ordner öffnen", command=open_folder).pack(pady=8)
-        ttk.Button(win, text="Schließen", command=win.destroy).pack(pady=(0, 8))
+        buttons = ttk.Frame(win)
+        buttons.pack(fill="x", padx=10, pady=10)
+        ttk.Button(buttons, text="Schließen", command=win.destroy).pack(side="right")
+        ttk.Button(buttons, text="Ordner öffnen", command=open_folder).pack(side="right", padx=(0, 8))
 
     def resource_value(self, path):
         refs = self.resource_results.get(path, [])
