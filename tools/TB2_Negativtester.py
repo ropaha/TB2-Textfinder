@@ -15,6 +15,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tb2.metadata import extract_metadata
+from tb2.resource_catalog import load_catalog
+from tb2.resource_catalog_dialog import show_resource_catalog
+from tb2.resource_validation import ResourceIndex
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
@@ -167,6 +170,7 @@ class App(tk.Tk):
         self.rows: list[tuple[str, str, str]] = []
         self.ignored_paths: set[str] = set()
         self.metadata = {}
+        self.resource_results = {}
         self.filter_var = tk.StringVar(value="Alle auffälligen Dateien")
         self.filter_options = {
             "Alle auffälligen Dateien": None,
@@ -250,6 +254,10 @@ class App(tk.Tk):
         self.version_filter.set("Alle Versionen")
         self.version_filter.pack(side="left", padx=(8, 0))
         self.version_filter.bind("<<ComboboxSelected>>", self.apply_filter)
+        self.resource_filter = ttk.Combobox(filters, state="disabled", width=22, values=("Alle Ressourcen", "Nicht im Katalog", "Mehrdeutig", "Gefunden", "Nicht bestimmbar"))
+        self.resource_filter.set("Alle Ressourcen")
+        self.resource_filter.pack(side="left", padx=(8, 0))
+        self.resource_filter.bind("<<ComboboxSelected>>", self.apply_filter)
         self.mode_var.trace_add("write", self._on_mode_change)
         self.filter_box.bind("<<ComboboxSelected>>", self.apply_filter)
         self.visible_count_var = tk.StringVar(value="Noch keine Ergebnisse")
@@ -258,7 +266,7 @@ class App(tk.Tk):
         results_frame.grid(row=7, column=0, columnspan=3, sticky="nsew")
         results_frame.columnconfigure(0, weight=1)
         results_frame.rowconfigure(0, weight=1)
-        self.tree = ttk.Treeview(results_frame, columns=("category", "path", "detail", "file_version", "exe_version"), show="headings")
+        self.tree = ttk.Treeview(results_frame, columns=("category", "path", "detail", "file_version", "exe_version", "resources"), show="headings")
         configure_result_rows(self.tree)
         self.tree.heading("category", text="Status")
         self.tree.heading("path", text="Dateipfad")
@@ -266,6 +274,8 @@ class App(tk.Tk):
         for column, title in (("file_version", "Dateiversion"), ("exe_version", "Programmversion")):
             self.tree.heading(column, text=title)
             self.tree.column(column, width=120, stretch=False)
+        self.tree.heading("resources", text="Ressourcenstatus")
+        self.tree.column("resources", width=260, stretch=False)
         self.tree.column("category", width=150, minwidth=120, stretch=False, anchor="w")
         self.tree.column("path", width=100, minwidth=100, stretch=False, anchor="w")
         self.tree.column("detail", width=190, minwidth=130, stretch=False, anchor="w")
@@ -287,6 +297,8 @@ class App(tk.Tk):
         ttk.Button(footer, text="Programm beenden", command=self.request_exit).pack(side="right")
         ttk.Button(footer, text="Info", command=self.show_info).pack(side="right", padx=(0, 8))
 
+        self.resource_button = ttk.Button(footer, text="Ressourcen", command=lambda: show_resource_catalog(self))
+        self.resource_button.pack(side="right", padx=(0, 8))
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(7, weight=1)
 
@@ -313,7 +325,9 @@ class App(tk.Tk):
         self.filter_var.set("Alle auffälligen Dateien")
         self.rows = []
         self.metadata = {}
+        self.resource_results = {}
         self.version_filter.set("Alle Versionen")
+        self.resource_filter.set("Alle Ressourcen")
         self.scan_totals = None
         self.scan_summary = ""
         self.apply_filter()
@@ -379,6 +393,7 @@ class App(tk.Tk):
     def _set_inputs_locked(self, locked):
         for widget in (self.folder_entry, self.folder_button, self.recursive_check, self.fast_radio, self.full_radio):
             widget.configure(state="disabled" if locked else "normal")
+        self.resource_button.configure(state="disabled" if locked else "normal")
         self.mode_box.configure(state="disabled" if locked else "readonly")
         self.filter_box.configure(state="disabled" if locked or not self.rows else "readonly")
 
@@ -397,6 +412,7 @@ class App(tk.Tk):
         self._set_inputs_locked(True)
         self.rows = []
         self.metadata = {}
+        self.resource_results = {}
         self.version_filter.set("Alle Versionen")
         self.ignored_paths = set()
         self.scan_summary = ""
@@ -439,6 +455,8 @@ class App(tk.Tk):
             self.events.put(("discovery_done", len(files), checked_dirs))
             flagged = []
             metadata = {}
+            resource_results = {}
+            catalog = ResourceIndex(load_catalog())
             recognized = errors = empty = fragments = probably_no_text = 0
             processed = 0
             for index, path in enumerate(files, start=1):
@@ -460,6 +478,9 @@ class App(tk.Tk):
                     try:
                         with path.open("rb") as stream:
                             metadata[str(path.absolute())] = extract_metadata(stream.read(268))
+                            if catalog.digest and category not in ("Fehler", "Leer"):
+                                stream.seek(0)
+                                resource_results[str(path.absolute())] = catalog.check(stream.read())
                     except OSError:
                         metadata[str(path.absolute())] = {}
                     if category == "Fehler":
@@ -474,7 +495,7 @@ class App(tk.Tk):
             self.events.put(("finished", flagged, processed, len(files), recognized,
                              fragments, probably_no_text, empty, errors,
                              self.cancel_scan_event.is_set(), ignored, skipped, checked_dirs,
-                             perf_counter() - self.scan_started_at, metadata))
+                             perf_counter() - self.scan_started_at, metadata, resource_results, catalog.digest))
         except Exception as exc:
             self.events.put(("worker_error", str(exc)))
 
@@ -507,7 +528,7 @@ class App(tk.Tk):
                         return
                     (_, flagged, processed, total, recognized, fragments,
                      probably_no_text, empty, errors, cancelled,
-                     ignored, skipped, checked_dirs, self.scan_elapsed, self.metadata) = event
+                     ignored, skipped, checked_dirs, self.scan_elapsed, self.metadata, self.resource_results, self.resource_digest) = event
                     self.scan_cancelled = cancelled
                     self.scan_discovered = total
                     self.progress.stop()
@@ -515,6 +536,7 @@ class App(tk.Tk):
                     self.rows = flagged
                     self.version_filter.configure(values=("Alle Versionen", *sorted({self.version_values(row[1])[0] for row in flagged})))
                     self.version_filter.set("Alle Versionen")
+                    self.resource_filter.set("Alle Ressourcen")
                     self.scanning = False
                     self._set_inputs_locked(False)
                     self.apply_filter()
@@ -610,10 +632,19 @@ class App(tk.Tk):
         meta = self.metadata.get(path, {})
         return (meta.get("file_version") or "Unbekannt", meta.get("created_exe_version") or "Unbekannt")
 
+    def resource_value(self, path):
+        refs = self.resource_results.get(path, [])
+        labels = {"found": "Gefunden", "not_in_catalog": "Nicht im Katalog", "ambiguous": "Mehrdeutig", "unknown": "Nicht bestimmbar"}
+        return "; ".join(f"{labels[ref['status']]}: {ref['path']}" for ref in refs) or "Nicht bestimmbar"
+
     def filtered_rows(self):
         selected_filter = self.filter_var.get()
         version = self.version_filter.get()
         rows = [row for row in self.rows if version == "Alle Versionen" or self.version_values(row[1])[0] == version]
+        resource = self.resource_filter.get()
+        if resource != "Alle Ressourcen":
+            status = {"Nicht im Katalog": "not_in_catalog", "Mehrdeutig": "ambiguous", "Gefunden": "found", "Nicht bestimmbar": "unknown"}[resource]
+            rows = [row for row in rows if any(ref["status"] == status for ref in self.resource_results.get(row[1], [])) or (status == "unknown" and not self.resource_results.get(row[1]))]
         if selected_filter == "Ignoriert":
             return [row for row in rows if self.is_ignored(row[1])]
         allowed = self.filter_options.get(selected_filter)
@@ -628,11 +659,12 @@ class App(tk.Tk):
             self.tree.delete(item)
         self.filter_box.configure(state="readonly" if self.rows and not self.scanning and not self.exporting else "disabled")
         self.version_filter.configure(state="readonly" if self.rows and not self.scanning and not self.exporting else "disabled")
+        self.resource_filter.configure(state="readonly" if self.rows and not self.scanning and not self.exporting else "disabled")
         visible = self.filtered_rows()
         for index, (category, path, detail) in enumerate(visible):
             ignored = self.is_ignored(path)
             iid = self.tree.insert("", "end", values=(
-                "Ignoriert" if ignored else category, path, detail, *self.version_values(path)),
+                "Ignoriert" if ignored else category, path, detail, *self.version_values(path), self.resource_value(path)),
                 tags=row_tags(index, "ignored") if ignored else row_tags(index))
             if path in selected_paths:
                 self.tree.selection_add(iid)
@@ -692,7 +724,7 @@ class App(tk.Tk):
         lines = []
         for item in selected:
             values = self.tree.item(item, "values")
-            if len(values) == 5:
+            if len(values) == 6:
                 lines.append("\t".join(map(str, values)))
         if lines:
             self.clipboard_clear()
@@ -766,14 +798,16 @@ class App(tk.Tk):
             f"Gesamtzahl auffälliger Einträge: {format_number(len(self.rows))}",
             f"GUI-Filter (Status): {self.filter_var.get()}",
             f"GUI-Filter (Dateiversion): {self.version_filter.get()}",
+            f"GUI-Filter (Ressourcen): {self.resource_filter.get()}",
+            f"Ressourcenkatalog SHA256: {getattr(self, 'resource_digest', None) or 'Nicht geladen'}",
             f"Zusammenfassung: {self.scan_summary or 'Keine Zusammenfassung verfügbar'}",
             "Hinweis: 'Erkannt' garantiert keine vollständige Texterkennung.",
             "Ein Nichttreffer beweist nicht, dass die Datei keinen Text enthält.",
             "",
-            "Status\tDateipfad\tHinweis\tDateiversion\tProgrammversion\tProgrammname",
+            "Status\tDateipfad\tHinweis\tDateiversion\tProgrammversion\tProgrammname\tRessourcenstatus",
         ]
         lines.extend(
-            f"{'Ignoriert (' + category + ')' if self.is_ignored(path) else category}\t{path}\t{detail}\t" + "\t".join((*self.version_values(path), self.metadata.get(path, {}).get("created_exe_name") or "Unbekannt"))
+            f"{'Ignoriert (' + category + ')' if self.is_ignored(path) else category}\t{path}\t{detail}\t" + "\t".join((*self.version_values(path), self.metadata.get(path, {}).get("created_exe_name") or "Unbekannt", self.resource_value(path)))
             for category, path, detail in self.rows
         )
         if self.access_issues:
@@ -967,6 +1001,7 @@ class App(tk.Tk):
             return
         self.rows = []
         self.metadata = {}
+        self.resource_results = {}
         self.version_filter.set("Alle Versionen")
         self.clear_button.configure(state="disabled")
         self.scan_summary = ""
