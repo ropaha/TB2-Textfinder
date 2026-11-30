@@ -1,5 +1,6 @@
 """Font replacement hints and explicitly confirmed, non-overwriting copies."""
 import hashlib
+import os
 import shutil
 from pathlib import Path, PureWindowsPath
 import ntpath
@@ -46,6 +47,14 @@ def font_candidates(catalog, reference):
 
 
 
+def _reserved_windows_name(name):
+    if hasattr(os.path, "isreserved"):
+        return os.path.isreserved(name)
+    if hasattr(ntpath, "isreserved"):
+        return ntpath.isreserved(name)
+    return PureWindowsPath(name).is_reserved()
+
+
 def repair_target(root, source, reference):
     root = Path(root).resolve()
     source = Path(source).resolve(strict=True)
@@ -57,7 +66,7 @@ def repair_target(root, source, reference):
     ref = PureWindowsPath(reference)
     if ref.drive or ref.root or not ref.parts or any(
         p in (".", "..") or p.endswith((" ", ".")) or
-        re.search(r'[<>:"/\\|?*\x00-\x1f]', p) or PureWindowsPath(p).is_reserved()
+        re.search(r'[<>:"/\\|?*\x00-\x1f]', p) or _reserved_windows_name(p)
         for p in ref.parts
     ):
         raise ValueError("Ungültiger relativer Schriftpfad.")
