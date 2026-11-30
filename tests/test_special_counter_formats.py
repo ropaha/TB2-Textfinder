@@ -6,6 +6,9 @@ from tb2.muster import extract_counter_lines
 class SpecialFormatTests(unittest.TestCase):
     def test_confirmed_profiles(self):
         cases = (
+            (b"EVA2NEU", 98, [(0x81, "81abaa"), (0x80, "810000")]),
+            (b"ANGIE-REGULAR", 98, [(0x7e, "810000")]),
+            (b"STRASSACKER\\ANTIQUA PRISMA", 98, [(0x80, "810000"), (0x81, "810000")]),
             (b"STRASSACKER-2007\\ANTIQUA PARABEL", 98, [(0x80, "810000")]),
             (b"EVA2NEU", 98, [(0x80, "81abaa"), (0x81, "818fe3")]),
             (b"KAPTALIS", 98, [(0x7c, "810000")]),
