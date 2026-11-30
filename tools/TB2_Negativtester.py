@@ -18,6 +18,7 @@ from tb2.metadata import extract_metadata
 from tb2.resource_catalog import load_catalog
 from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_validation import ResourceIndex
+from tb2.font_repair import font_candidates
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
@@ -299,6 +300,8 @@ class App(tk.Tk):
 
         self.resource_button = ttk.Button(footer, text="Ressourcen", command=lambda: show_resource_catalog(self))
         self.resource_button.pack(side="right", padx=(0, 8))
+        self.repair_button = ttk.Button(footer, text="Schrifthilfe", command=self.show_font_repair)
+        self.repair_button.pack(side="right", padx=(0, 8))
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(7, weight=1)
 
@@ -394,6 +397,7 @@ class App(tk.Tk):
         for widget in (self.folder_entry, self.folder_button, self.recursive_check, self.fast_radio, self.full_radio):
             widget.configure(state="disabled" if locked else "normal")
         self.resource_button.configure(state="disabled" if locked else "normal")
+        self.repair_button.configure(state="disabled" if locked else "normal")
         self.mode_box.configure(state="disabled" if locked else "readonly")
         self.filter_box.configure(state="disabled" if locked or not self.rows else "readonly")
 
@@ -631,6 +635,61 @@ class App(tk.Tk):
     def version_values(self, path):
         meta = self.metadata.get(path, {})
         return (meta.get("file_version") or "Unbekannt", meta.get("created_exe_version") or "Unbekannt")
+
+    def show_font_repair(self):
+        catalog = load_catalog()
+        if not catalog or ResourceIndex(catalog).digest != getattr(self, "resource_digest", None):
+            messagebox.showinfo("Schrifthilfe", "Bitte zuerst mit dem aktuellen Ressourcenkatalog prüfen.", parent=self)
+            return
+        missing = sorted({ref["path"] for refs in self.resource_results.values()
+                          for ref in refs if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"}, key=str.casefold)
+        if not missing:
+            messagebox.showinfo("Schrifthilfe", "Keine fehlenden Schriftreferenzen im Prüfbericht.", parent=self)
+            return
+        win = tk.Toplevel(self)
+        win.title("Schrifthilfe – mögliche Ersatzdateien")
+        win.geometry("1100x460")
+        ttk.Label(win, text="Namensähnlichkeit ist kein Identitätsnachweis. SHA256 vergleicht nur vorhandene Kandidaten.").pack(padx=10, pady=8)
+        frame = ttk.Frame(win)
+        frame.pack(fill="both", expand=True, padx=10)
+        columns = ("reference", "reason", "path", "size", "hash")
+        tree = ttk.Treeview(frame, columns=columns, show="headings")
+        for key, label, width in zip(columns, ("Gesuchte Schrift", "Hinweis", "Kandidatenpfad", "Bytes", "SHA256"), (240, 200, 400, 80, 460)):
+            tree.heading(key, text=label)
+            tree.column(key, width=width, stretch=False)
+        y = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
+        x = ttk.Scrollbar(frame, orient="horizontal", command=tree.xview)
+        tree.configure(yscrollcommand=y.set, xscrollcommand=x.set)
+        tree.grid(row=0, column=0, sticky="nsew")
+        y.grid(row=0, column=1, sticky="ns")
+        x.grid(row=1, column=0, sticky="ew")
+        frame.rowconfigure(0, weight=1)
+        frame.columnconfigure(0, weight=1)
+        root = Path(catalog["resource_root"]).resolve()
+        paths = {}
+        for reference in missing:
+            candidates = font_candidates(catalog, reference)
+            if not candidates:
+                tree.insert("", "end", values=(reference, "Keine Kandidaten", "", "", ""))
+            for entry in candidates:
+                candidate = root / entry["path"]
+                iid = tree.insert("", "end", values=(reference, entry["reason"], str(candidate), entry.get("size", ""), entry.get("sha256", "")))
+                paths[iid] = candidate
+        def open_folder(event=None):
+            selected = tree.selection()
+            candidate = paths.get(selected[0]) if selected else None
+            if candidate is None:
+                return
+            try:
+                resolved = candidate.resolve(strict=True)
+                if not resolved.is_relative_to(root) or not resolved.is_file():
+                    raise OSError("Ungültiger Ressourcenpfad")
+                os.startfile(str(resolved.parent))
+            except OSError as exc:
+                messagebox.showerror("Schrifthilfe", str(exc), parent=win)
+        tree.bind("<Double-1>", open_folder)
+        ttk.Button(win, text="Ordner öffnen", command=open_folder).pack(pady=8)
+        ttk.Button(win, text="Schließen", command=win.destroy).pack(pady=(0, 8))
 
     def resource_value(self, path):
         refs = self.resource_results.get(path, [])
