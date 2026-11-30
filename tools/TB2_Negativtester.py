@@ -7,6 +7,7 @@ import os
 import sys
 import queue
 import threading
+import traceback
 from time import perf_counter
 import zipfile
 import hashlib
@@ -647,6 +648,14 @@ class App(tk.Tk):
         return (meta.get("file_version") or "Unbekannt", meta.get("created_exe_version") or "Unbekannt")
 
     def repair_selected_file(self):
+        try:
+            self._repair_selected_file()
+        except Exception:
+            details = traceback.format_exc()
+            print(details, file=sys.stderr)
+            messagebox.showerror("Schriftreparatur – Programmfehler", details, parent=self)
+
+    def _repair_selected_file(self):
         paths = self.selected_paths()
         if self.scanning or self.exporting:
             messagebox.showinfo("Schrift reparieren", "Bitte laufende Prüfung oder Export abwarten.", parent=self)
