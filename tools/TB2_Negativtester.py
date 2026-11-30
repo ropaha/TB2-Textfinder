@@ -652,10 +652,10 @@ class App(tk.Tk):
         ttk.Label(win, text="Namensähnlichkeit ist kein Identitätsnachweis. SHA256 vergleicht nur vorhandene Kandidaten.").pack(padx=10, pady=8)
         frame = ttk.Frame(win)
         frame.pack(fill="both", expand=True, padx=10)
-        columns = ("reference", "reason", "path", "size", "hash")
+        columns = ("reference", "status", "reason", "path", "size", "hash")
         tree = ttk.Treeview(frame, columns=columns, show="headings", selectmode="extended")
         configure_result_rows(tree)
-        for key, label, width in zip(columns, ("Gesuchte Schrift", "Namensabgleich", "Kandidatenpfad", "Bytes", "SHA256"), (240, 200, 400, 80, 460)):
+        for key, label, width in zip(columns, ("Gesuchte Schrift", "Ressourcenstatus", "Namensabgleich", "Kandidatenpfad", "Bytes", "SHA256"), (240, 260, 200, 400, 80, 460)):
             tree.heading(key, text=label)
             tree.column(key, width=width, stretch=False)
         y = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
@@ -671,10 +671,10 @@ class App(tk.Tk):
         for reference in missing:
             candidates = font_candidates(catalog, reference)
             if not candidates:
-                tree.insert("", "end", values=(reference, "Keine Kandidaten", "", "", ""))
+                tree.insert("", "end", values=(reference, "Fehlt – kein Ersatzkandidat", "", "", "", ""))
             for entry in candidates:
                 candidate = root / entry["path"]
-                iid = tree.insert("", "end", values=(reference, entry["reason"], str(candidate), entry.get("size", ""), entry.get("sha256", "")))
+                iid = tree.insert("", "end", values=(reference, "Fehlt – Ersatzkandidat gefunden", entry["reason"], str(candidate), entry.get("size", ""), entry.get("sha256", "")))
                 paths[iid] = candidate
         def open_folder(event=None):
             selected = tree.selection()
@@ -694,7 +694,7 @@ class App(tk.Tk):
                 messagebox.showinfo("Schrifthilfe", "Bitte genau einen Kandidaten auswählen.", parent=win)
                 return
             item = selected[0]
-            reference, reason, _, _, expected_hash = tree.item(item, "values")
+            reference, _, reason, _, _, expected_hash = tree.item(item, "values")
             try:
                 current = load_catalog()
                 if not current or ResourceIndex(current).digest != ResourceIndex(catalog).digest:
