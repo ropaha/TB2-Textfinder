@@ -6,6 +6,8 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unveröffentlicht] – Entwicklungsbranch dev
 
+- Textcounter: Weitere historische 98-Byte-Schriftstrukturen für EVA2NEU, ANGIE-REGULAR und ANTIQUA PRISMA erkannt. Regressionstest mit 14.540 Dateien: drei neu erkannte Dateien, 14 korrigierte Zählungen, 382 zusätzliche Zeichen und 20 zusätzliche Zeilen; Sollwerte in Signum bestätigt.
+
 ## [2.0.0] – Release (2026-11-27)
 
 - Textcounter: ABCD0854-Schriftprofile für EVA2NEU, KAPTALIS und ANTIQUA PARABEL; Erkennung historischer 613-Byte-Ressourcenblöcke auch nach eingebetteten JPEG-Objekten. Schriftlose Ressourcendokumente werden nicht mehr als unsicher gezählt. Automatische Format- und Negativtests ergänzt. Dateiweiser Regressionstest mit 14.540 unveränderten Dateien: 7 neu gezählte Schriftdateien, 23 zusätzliche Ressourcendateien, 95 verbleibende Prüffälle, keine Regressionen; 622.303 Zeichen und 60.435 Zeilen.
