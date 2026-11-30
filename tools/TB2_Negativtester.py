@@ -540,6 +540,12 @@ class App(tk.Tk):
                     self.rows = flagged
                     self.version_filter.configure(values=("Alle Versionen", *sorted({self.version_values(row[1])[0] for row in flagged})))
                     self.version_filter.set("Alle Versionen")
+                    self.font_repair_candidates = {}
+                    current_catalog = load_catalog()
+                    if current_catalog and ResourceIndex(current_catalog).digest == self.resource_digest:
+                        self.font_repair_candidates = {ref["path"]: bool(font_candidates(current_catalog, ref["path"]))
+                            for refs in self.resource_results.values() for ref in refs
+                            if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"}
                     self.resource_filter.set("Alle Ressourcen")
                     self.scanning = False
                     self._set_inputs_locked(False)
@@ -753,7 +759,15 @@ class App(tk.Tk):
     def resource_value(self, path):
         refs = self.resource_results.get(path, [])
         labels = {"found": "Gefunden", "not_in_catalog": "Nicht im Katalog", "ambiguous": "Mehrdeutig", "unknown": "Nicht bestimmbar"}
-        return "; ".join(f"{labels[ref['status']]} ({ref['kind']}): {ref['path']}" for ref in refs) or "Nicht bestimmbar"
+        parts = []
+        for ref in refs:
+            label = labels[ref["status"]]
+            if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog":
+                candidates = getattr(self, "font_repair_candidates", {}).get(ref["path"])
+                if candidates is not None:
+                    label += " – Ersatzkandidat gefunden" if candidates else " – kein Ersatzkandidat"
+            parts.append(f"{label} ({ref['kind']}): {ref['path']}")
+        return "; ".join(parts) or "Nicht bestimmbar"
 
     def filtered_rows(self):
         selected_filter = self.filter_var.get()
@@ -789,6 +803,7 @@ class App(tk.Tk):
                 tags=row_tags(index, "ignored") if ignored else row_tags(index))
             if path in selected_paths:
                 self.tree.selection_add(iid)
+        self._fit_result_columns()
         self.visible_count_var.set(f"{format_number(len(visible))} von {format_number(len(self.rows))} angezeigt")
         self.clear_button.configure(state="normal" if self.rows and not self.scanning and not self.exporting else "disabled")
         state = "normal" if self.rows and not self.scanning and not self.exporting else "disabled"
@@ -797,27 +812,16 @@ class App(tk.Tk):
         self.update_buttons()
 
     def _fit_result_columns(self, rows=None):
-        """Alle drei Spalten an die aktuell sichtbaren Inhalte anpassen."""
-        if rows is None:
-            rows = self.filtered_rows()
-        style = ttk.Style(self)
-        font_name = style.lookup("Treeview", "font") or "TkDefaultFont"
-        font = (tkfont.nametofont(font_name)
-                if isinstance(font_name, str) and font_name in tkfont.names(self)
-                else tkfont.nametofont("TkDefaultFont"))
-        headings = {"category": "Status", "path": "Dateipfad", "detail": "Hinweis"}
-        values = {
-            "category": ["Ignoriert" if self.is_ignored(path) else category
-                         for category, path, detail in rows],
-            "path": [path for category, path, detail in rows],
-            "detail": [detail for category, path, detail in rows],
-        }
-        for column in ("category", "path", "detail"):
-            heading_width = font.measure(headings[column]) + 32
-            content_width = max((font.measure(str(value)) for value in values[column]),
-                                default=0) + 24
-            self.tree.column(column, width=max(heading_width, content_width, 80),
-                             stretch=False)
+        """Alle sichtbaren Spalten an Überschrift und Inhalt anpassen."""
+        style = ttk.Style(self.tree)
+        body = tkfont.Font(root=self.tree, font=style.lookup("Treeview", "font") or "TkDefaultFont")
+        heading = tkfont.Font(root=self.tree, font=style.lookup("Treeview.Heading", "font") or "TkHeadingFont")
+        padding = max(12, body.measure("  "))
+        for i, column in enumerate(self.tree["columns"]):
+            width = max([heading.measure(self.tree.heading(column, "text"))] +
+                        [body.measure(str(self.tree.item(item, "values")[i]))
+                         for item in self.tree.get_children()]) + padding
+            self.tree.column(column, width=width, minwidth=20, stretch=False)
 
     def selected_paths(self):
         """Dateipfade aller ausgewählten Zeilen, auch bei Mehrfachauswahl."""
