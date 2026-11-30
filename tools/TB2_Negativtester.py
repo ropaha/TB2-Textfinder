@@ -722,7 +722,7 @@ class App(tk.Tk):
                 confirm(options[choice.get()], win)
         ttk.Button(buttons, text="Weiter", command=proceed).pack(side="right", padx=8)
         win.update_idletasks()
-        center_window(win, self)
+        center_window(win, win.winfo_reqwidth(), win.winfo_reqheight(), parent=self)
         win.grab_set()
 
     def show_font_repair(self, selected_path=None):
