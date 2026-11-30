@@ -17,11 +17,14 @@ def resource_references(data):
         start, end = match.span()
         # A regex can consume preceding printable binary bytes. Require
         # the exact stored length, not a substring of a longer field.
-        if not start or end - start != data[start - 1]:
+        candidates = [p for p in range(max(start, end - 255, 1), end)
+                      if data[p - 1] == end - p and _PATH.fullmatch(data[p:end])]
+        if len(candidates) != 1:
             continue
+        start = candidates[0]
         if any(start < b and end > a for a, b in spans):
             continue
-        result.add(match.group().decode("latin-1"))
+        result.add(data[start:end].decode("latin-1"))
     return sorted(result, key=lambda x: (x.casefold(), x))
 
 
