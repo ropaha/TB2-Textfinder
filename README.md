@@ -120,3 +120,7 @@ Dieses Projekt ist ein unabhängiges Community-Projekt zur Untersuchung von TB2-
 ## Zentrales Buildsystem
 
 `packaging/build.py` enthält die gemeinsame PyInstaller-Konfiguration für lokale Builds und beide GitHub-Workflows. `packaging/Build_EXE.bat` bleibt als einziger Build-Starter erhalten. Alternativ: `python packaging/build.py all --local`; einzelne Ziele: `textfinder`, `textcounter`. Mit `--dry-run` werden die Befehle ohne Build angezeigt.
+
+## Code signing policy
+
+Die Programme sind derzeit nicht digital signiert. Eine Bewerbung bei der SignPath Foundation wird vorbereitet. Siehe [Code signing policy (Entwurf)](CODE_SIGNING.md).
