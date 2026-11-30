@@ -15,10 +15,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tb2.metadata import extract_metadata
-from tb2.resource_catalog import load_catalog
+from tb2.resource_catalog import load_catalog, save_catalog
 from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_validation import ResourceIndex
-from tb2.font_repair import font_candidates
+from tb2.font_repair import font_candidates, repair_target, copy_font
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
@@ -688,6 +688,40 @@ class App(tk.Tk):
                 os.startfile(str(resolved.parent))
             except OSError as exc:
                 messagebox.showerror("Schrifthilfe", str(exc), parent=win)
+        def repair_selected():
+            selected = tree.selection()
+            if len(selected) != 1 or selected[0] not in paths:
+                messagebox.showinfo("Schrifthilfe", "Bitte genau einen Kandidaten auswählen.", parent=win)
+                return
+            item = selected[0]
+            reference, _, _, _, expected_hash = tree.item(item, "values")
+            try:
+                current = load_catalog()
+                if not current or ResourceIndex(current).digest != ResourceIndex(catalog).digest:
+                    raise ValueError("Ressourcenkatalog wurde geändert. Bitte erneut prüfen.")
+                source = paths[item].resolve(strict=True)
+                target = repair_target(root, source, reference)
+                if target.exists():
+                    raise FileExistsError(str(target))
+                if not messagebox.askyesno("Schrift kopieren",
+                    f"Quelle:\n{source}\n\nZiel:\n{target}\n\n"
+                    "Die historische Schriftidentität ist nicht nachgewiesen. Kopie erstellen?", parent=win):
+                    return
+                entry = copy_font(source, target, expected_hash)
+            except (OSError, ValueError) as exc:
+                messagebox.showerror("Schrifthilfe", str(exc), parent=win)
+                return
+            try:
+                entry["path"] = target.relative_to(root).as_posix()
+                current["resources"][target.suffix[1:].upper()].append(entry)
+                save_catalog(current)
+            except (OSError, ValueError, KeyError) as exc:
+                messagebox.showwarning("Schrifthilfe", f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\nBitte Katalog neu erstellen.", parent=win)
+                win.destroy()
+                return
+            messagebox.showinfo("Schrifthilfe", "Schrift kopiert und SHA256 verifiziert. Katalog ergänzt. Bitte in Signum prüfen und anschließend einen neuen Prüflauf starten.", parent=win)
+            win.destroy()
+
         for index, item in enumerate(tree.get_children()):
             tree.item(item, tags=row_tags(index))
         style = ttk.Style(tree)
@@ -710,6 +744,7 @@ class App(tk.Tk):
         buttons = ttk.Frame(win)
         buttons.pack(fill="x", padx=10, pady=10)
         ttk.Button(buttons, text="Schließen", command=win.destroy).pack(side="right")
+        ttk.Button(buttons, text="Schrift kopieren", command=repair_selected).pack(side="right", padx=(0, 8))
         ttk.Button(buttons, text="Ordner öffnen", command=open_folder).pack(side="right", padx=(0, 8))
 
     def resource_value(self, path):
