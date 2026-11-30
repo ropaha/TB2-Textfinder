@@ -302,6 +302,8 @@ class App(tk.Tk):
         self.resource_button.pack(side="right", padx=(0, 8))
         self.repair_button = ttk.Button(footer, text="Schrifthilfe", command=self.show_font_repair)
         self.repair_button.pack(side="right", padx=(0, 8))
+        self.selected_repair_button = ttk.Button(footer, text="Schrift reparieren …", command=self.repair_selected_file, state="disabled")
+        self.selected_repair_button.pack(side="left")
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(7, weight=1)
 
@@ -398,6 +400,8 @@ class App(tk.Tk):
             widget.configure(state="disabled" if locked else "normal")
         self.resource_button.configure(state="disabled" if locked else "normal")
         self.repair_button.configure(state="disabled" if locked else "normal")
+        if locked:
+            self.selected_repair_button.configure(state="disabled")
         self.mode_box.configure(state="disabled" if locked else "readonly")
         self.filter_box.configure(state="disabled" if locked or not self.rows else "readonly")
 
@@ -642,12 +646,18 @@ class App(tk.Tk):
         meta = self.metadata.get(path, {})
         return (meta.get("file_version") or "Unbekannt", meta.get("created_exe_version") or "Unbekannt")
 
-    def show_font_repair(self):
+    def repair_selected_file(self):
+        paths = self.selected_paths()
+        if len(paths) == 1 and not self.scanning and not self.exporting:
+            self.show_font_repair(paths[0])
+
+    def show_font_repair(self, selected_path=None):
         catalog = load_catalog()
         if not catalog or ResourceIndex(catalog).digest != getattr(self, "resource_digest", None):
             messagebox.showinfo("Schrifthilfe", "Bitte zuerst mit dem aktuellen Ressourcenkatalog prüfen.", parent=self)
             return
-        missing = sorted({ref["path"] for refs in self.resource_results.values()
+        groups = self.resource_results.values() if selected_path is None else [self.resource_results.get(selected_path, [])]
+        missing = sorted({ref["path"] for refs in groups
                           for ref in refs if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"}, key=str.casefold)
         if not missing:
             messagebox.showinfo("Schrifthilfe", "Keine fehlenden Schriftreferenzen im Prüfbericht.", parent=self)
@@ -655,6 +665,8 @@ class App(tk.Tk):
         win = tk.Toplevel(self)
         win.title("Schrifthilfe – mögliche Ersatzdateien")
         win.geometry("1100x460")
+        if selected_path is not None:
+            ttk.Label(win, text=f"Ausgewählte Datei: {selected_path}", wraplength=1000).pack(padx=10, pady=(8, 0))
         ttk.Label(win, text="Namensähnlichkeit ist kein Identitätsnachweis. SHA256 vergleicht nur vorhandene Kandidaten.").pack(padx=10, pady=8)
         frame = ttk.Frame(win)
         frame.pack(fill="both", expand=True, padx=10)
@@ -834,6 +846,12 @@ class App(tk.Tk):
 
     def update_buttons(self, _event=None):
         paths = self.selected_paths()
+        can_repair = len(paths) == 1 and not self.scanning and not self.exporting and any(
+            ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"
+            and getattr(self, "font_repair_candidates", {}).get(ref["path"], False)
+            for ref in self.resource_results.get(paths[0], [])
+        )
+        self.selected_repair_button.configure(state="normal" if can_repair else "disabled")
         self.open_button.configure(
             state="normal" if len(paths) == 1 and not self.scanning else "disabled")
         states = {self.is_ignored(path) for path in paths}
