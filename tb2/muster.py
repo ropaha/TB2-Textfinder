@@ -241,7 +241,9 @@ def _confirmed_counter_glyph(data, q, profile):
     if not (32 <= g[0] <= 126 or g[0] >= 128):
         return False
     if profile == "eva2neu854":
-        return (g[1], g[7:]) in ((0x80, b"\x81\xab\xaa"), (0x81, b"\x81\x8f\xe3"), (0x81, b"\x81\xab\xaa"), (0x80, b"\x81\x00\x00"))
+        return (g[1], g[7:]) in ((0x80, b"\x81\xab\xaa"), (0x81, b"\x81\x8f\xe3"), (0x81, b"\x81\xab\xaa"), (0x80, b"\x81\x00\x00"),
+                                 (0x81, b"\x81\x00\x00"), (0x80, b"\x80\x00\x00"),
+                                 (0x81, b"\x81\xba\xe8"), (0x81, b"\x81\x8c\x2e"))
     if profile == "lucida98":
         return ((g[1] in (0x7F, 0x80, 0x81) and g[7:] == b"\x81\x00\x00")
                 or (g[1] == 0x80 and g[7:] in (b"\x80\x81\x64", b"\x80\x49\x10", b"\x80\x58\xa4", b"\x80\x1c\x0f"))
