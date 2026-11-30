@@ -1,4 +1,7 @@
-"""Read-only font replacement hints; never infer a missing file's hash."""
+"""Font replacement hints and explicitly confirmed, non-overwriting copies."""
+import hashlib
+import shutil
+from pathlib import Path, PureWindowsPath
 import ntpath
 import re
 from difflib import SequenceMatcher
@@ -40,3 +43,68 @@ def font_candidates(catalog, reference):
             result.append(dict(e, reason="SHA256-identisch mit Kandidat"))
             seen.add(e["path"])
     return result
+
+
+
+def repair_target(root, source, reference):
+    root = Path(root).resolve()
+    source = Path(source).resolve(strict=True)
+    if not source.is_relative_to(root) or not source.is_file():
+        raise ValueError("Quelle liegt außerhalb des Ressourcenkatalogs.")
+    suffix = source.suffix
+    if suffix.upper() not in (".FNT", ".FN2", ".FN3"):
+        raise ValueError("Ungültiges Schriftformat.")
+    ref = PureWindowsPath(reference)
+    if ref.drive or ref.root or not ref.parts or any(
+        p in (".", "..") or p.endswith((" ", ".")) or
+        re.search(r'[<>:"/\\|?*\x00-\x1f]', p) or PureWindowsPath(p).is_reserved()
+        for p in ref.parts
+    ):
+        raise ValueError("Ungültiger relativer Schriftpfad.")
+    parts = source.relative_to(root).parts[:-1]
+    if root.name.casefold() == "fnt":
+        base = root
+    else:
+        indices = [i for i, p in enumerate(parts) if p.casefold() == "fnt"]
+        if len(indices) != 1:
+            raise ValueError("Schriftwurzel FNT nicht eindeutig bestimmbar.")
+        base = root.joinpath(*parts[:indices[0]+1])
+    if ref.parts[0].casefold() == "fnt":
+        ref = PureWindowsPath(*ref.parts[1:])
+    if not ref.name:
+        raise ValueError("Schriftname fehlt.")
+    if ref.suffix.upper() in (".FNT", ".FN2", ".FN3") and ref.suffix.upper() != suffix.upper():
+        raise ValueError("Quell- und Zielformat unterscheiden sich.")
+    leaf = ref.name if ref.suffix.upper() == suffix.upper() else ref.name + suffix
+    target = base.joinpath(*ref.parts[:-1], leaf)
+    if not target.resolve().is_relative_to(base.resolve()):
+        raise ValueError("Ziel liegt außerhalb des Schriftordners.")
+    return target
+
+
+def file_hash(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def copy_font(source, target, expected_hash):
+    source, target = Path(source), Path(target)
+    if not expected_hash or file_hash(source) != expected_hash:
+        raise ValueError("Quelle stimmt nicht mehr mit dem Ressourcenkatalog überein.")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    created = False
+    try:
+        with target.open("xb") as dst:
+            created = True
+            with source.open("rb") as src:
+                shutil.copyfileobj(src, dst)
+        if file_hash(target) != expected_hash or file_hash(source) != expected_hash:
+            raise OSError("Prüfsummenvergleich fehlgeschlagen.")
+    except Exception:
+        if created:
+            target.unlink()
+        raise
+    return {"name": target.name, "size": target.stat().st_size, "sha256": expected_hash}
