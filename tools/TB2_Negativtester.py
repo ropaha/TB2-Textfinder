@@ -18,7 +18,7 @@ from tb2.metadata import extract_metadata
 from tb2.resource_catalog import load_catalog, save_catalog
 from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_validation import ResourceIndex
-from tb2.font_repair import font_candidates, repair_target, copy_font
+from tb2.font_repair import font_candidates, repair_target, copy_font, grouped_font_candidates
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
@@ -648,8 +648,82 @@ class App(tk.Tk):
 
     def repair_selected_file(self):
         paths = self.selected_paths()
-        if len(paths) == 1 and not self.scanning and not self.exporting:
-            self.show_font_repair(paths[0])
+        if len(paths) != 1 or self.scanning or self.exporting:
+            return
+        catalog = load_catalog()
+        if not catalog or ResourceIndex(catalog).digest != getattr(self, "resource_digest", None):
+            messagebox.showinfo("Schrift reparieren", "Bitte zuerst mit dem aktuellen Ressourcenkatalog prüfen.", parent=self)
+            return
+        root = Path(catalog["resource_root"]).resolve()
+        options = []
+        for reference in sorted({ref["path"] for ref in self.resource_results.get(paths[0], [])
+                                 if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"}):
+            for entry in grouped_font_candidates(catalog, reference):
+                try:
+                    source = (root / entry["path"]).resolve(strict=True)
+                    target = repair_target(root, source, reference)
+                    if not target.exists():
+                        options.append((reference, entry, source, target))
+                except (OSError, ValueError):
+                    continue
+        if not options:
+            messagebox.showinfo("Schrift reparieren", "Keine kopierbaren Ersatzkandidaten gefunden.", parent=self)
+            return
+
+        def confirm(option, parent):
+            reference, entry, source, target = option
+            if not messagebox.askyesno("Fehlende Schrift reparieren",
+                f"Fehlende Schrift:\n{reference}\n\n"
+                f"Vorgeschlagene Ersatzschrift ({entry['reason']}):\n{source}\n\n"
+                f"Inhaltsgleiche vorhandene Kandidaten: {entry['copies']}\n\n"
+                f"Ziel:\n{target}\n\n"
+                "Die historische Identität ist nicht nachgewiesen. Schrift kopieren?",
+                parent=parent, default="no"):
+                return
+            try:
+                current = load_catalog()
+                if not current or ResourceIndex(current).digest != ResourceIndex(catalog).digest:
+                    raise ValueError("Ressourcenkatalog wurde geändert. Bitte erneut prüfen.")
+                if repair_target(root, source, reference) != target:
+                    raise ValueError("Zielpfad wurde geändert.")
+                copied = copy_font(source, target, entry.get("sha256"))
+            except (OSError, ValueError) as exc:
+                messagebox.showerror("Schrift reparieren", str(exc), parent=parent)
+                return
+            try:
+                copied["path"] = target.relative_to(root).as_posix()
+                current["resources"][target.suffix[1:].upper()].append(copied)
+                save_catalog(current)
+            except (OSError, ValueError, KeyError) as exc:
+                messagebox.showwarning("Schrift reparieren", f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\\nBitte Katalog neu erstellen.", parent=parent)
+            else:
+                messagebox.showinfo("Schrift reparieren", "Schrift kopiert und SHA256 verifiziert. Katalog ergänzt. Bitte in Signum prüfen und erneut scannen.", parent=parent)
+            if parent is not self:
+                parent.destroy()
+
+        if len(options) == 1:
+            confirm(options[0], self)
+            return
+        win = tk.Toplevel(self)
+        win.title("Ersatzschrift auswählen")
+        win.transient(self)
+        frame = ttk.Frame(win, padding=12)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Bitte einen Ersatzkandidaten auswählen:").pack(anchor="w")
+        choice = tk.IntVar(value=-1)
+        for i, (reference, entry, source, target) in enumerate(options):
+            ttk.Radiobutton(frame, variable=choice, value=i,
+                text=f"{reference} — {entry['reason']} ({entry['copies']} Kopien)\\n{source}").pack(anchor="w", pady=4)
+        buttons = ttk.Frame(frame)
+        buttons.pack(fill="x", pady=(10, 0))
+        ttk.Button(buttons, text="Abbrechen", command=win.destroy).pack(side="right")
+        def proceed():
+            if choice.get() >= 0:
+                confirm(options[choice.get()], win)
+        ttk.Button(buttons, text="Weiter", command=proceed).pack(side="right", padx=8)
+        win.update_idletasks()
+        center_window(win, self)
+        win.grab_set()
 
     def show_font_repair(self, selected_path=None):
         catalog = load_catalog()
