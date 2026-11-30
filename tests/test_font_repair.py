@@ -10,3 +10,25 @@ def test_name_variant_and_hash_alias():
     result = font_candidates(catalog, r"STRASSACKER\ANTIQUA PARABEL_1")
     assert [e["reason"] for e in result] == ["Namensvariante", "SHA256-identisch mit Kandidat"]
     assert len(result) == 2
+
+
+
+def test_verified_copy(tmp_path):
+    import pytest
+    from tb2.font_repair import repair_target, copy_font, file_hash
+    source = tmp_path / "FNT" / "Ordner-1" / "Font-1.FN3"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b"font")
+    target = repair_target(tmp_path, source, r"Ordner-2\Font-2")
+    assert target == tmp_path / "FNT" / "Ordner-2" / "Font-2.FN3"
+    digest = file_hash(source)
+    entry = copy_font(source, target, digest)
+    assert entry["sha256"] == file_hash(target) == digest
+    with pytest.raises(FileExistsError):
+        copy_font(source, target, digest)
+    assert target.read_bytes() == b"font"
+    with pytest.raises(ValueError):
+        copy_font(source, target.with_name("other.FN3"), "wrong")
+    for reference in (r"..\escape", r"C:\escape", r"Ordner\CON", r"Ordner\Font.FNT"):
+        with pytest.raises(ValueError):
+            repair_target(tmp_path, source, reference)
