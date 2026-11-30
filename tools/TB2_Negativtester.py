@@ -648,7 +648,11 @@ class App(tk.Tk):
 
     def repair_selected_file(self):
         paths = self.selected_paths()
-        if len(paths) != 1 or self.scanning or self.exporting:
+        if self.scanning or self.exporting:
+            messagebox.showinfo("Schrift reparieren", "Bitte laufende Prüfung oder Export abwarten.", parent=self)
+            return
+        if len(paths) != 1:
+            messagebox.showinfo("Schrift reparieren", "Bitte genau eine Datei markieren.", parent=self)
             return
         catalog = load_catalog()
         if not catalog or ResourceIndex(catalog).digest != getattr(self, "resource_digest", None):
@@ -656,6 +660,7 @@ class App(tk.Tk):
             return
         root = Path(catalog["resource_root"]).resolve()
         options = []
+        rejected = []
         for reference in sorted({ref["path"] for ref in self.resource_results.get(paths[0], [])
                                  if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"}):
             for entry in grouped_font_candidates(catalog, reference):
@@ -664,10 +669,12 @@ class App(tk.Tk):
                     target = repair_target(root, source, reference)
                     if not target.exists():
                         options.append((reference, entry, source, target))
-                except (OSError, ValueError):
-                    continue
+                    else:
+                        rejected.append(f"Ziel existiert bereits: {target}")
+                except (OSError, ValueError) as exc:
+                    rejected.append(f"{entry['path']}: {exc}")
         if not options:
-            messagebox.showinfo("Schrift reparieren", "Keine kopierbaren Ersatzkandidaten gefunden.", parent=self)
+            messagebox.showinfo("Schrift reparieren", "Keine kopierbaren Ersatzkandidaten gefunden.\n\n" + "\n".join(rejected[:8]), parent=self)
             return
 
         def confirm(option, parent):
@@ -679,6 +686,7 @@ class App(tk.Tk):
                 f"Ziel:\n{target}\n\n"
                 "Die historische Identität ist nicht nachgewiesen. Schrift kopieren?",
                 parent=parent, default="no"):
+                self.status_var.set("Schriftreparatur abgebrochen – keine Datei kopiert.")
                 return
             try:
                 current = load_catalog()
@@ -695,7 +703,7 @@ class App(tk.Tk):
                 current["resources"][target.suffix[1:].upper()].append(copied)
                 save_catalog(current)
             except (OSError, ValueError, KeyError) as exc:
-                messagebox.showwarning("Schrift reparieren", f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\\nBitte Katalog neu erstellen.", parent=parent)
+                messagebox.showwarning("Schrift reparieren", f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\nBitte Katalog neu erstellen.", parent=parent)
             else:
                 messagebox.showinfo("Schrift reparieren", "Schrift kopiert und SHA256 verifiziert. Katalog ergänzt. Bitte in Signum prüfen und erneut scannen.", parent=parent)
             if parent is not self:
@@ -710,7 +718,7 @@ class App(tk.Tk):
         frame = ttk.Frame(win, padding=12)
         frame.pack(fill="both", expand=True)
         ttk.Label(frame, text="Bitte einen Ersatzkandidaten auswählen:").pack(anchor="w")
-        choice = tk.IntVar(value=-1)
+        choice = tk.IntVar(value=0)
         for i, (reference, entry, source, target) in enumerate(options):
             ttk.Radiobutton(frame, variable=choice, value=i,
                 text=f"{reference} — {entry['reason']} ({entry['copies']} Kopien)\\n{source}").pack(anchor="w", pady=4)
@@ -718,8 +726,10 @@ class App(tk.Tk):
         buttons.pack(fill="x", pady=(10, 0))
         ttk.Button(buttons, text="Abbrechen", command=win.destroy).pack(side="right")
         def proceed():
-            if choice.get() >= 0:
+            if 0 <= choice.get() < len(options):
                 confirm(options[choice.get()], win)
+            else:
+                messagebox.showinfo("Schrift reparieren", "Bitte einen Kandidaten auswählen.", parent=win)
         ttk.Button(buttons, text="Weiter", command=proceed).pack(side="right", padx=8)
         win.update_idletasks()
         center_window(win, win.winfo_reqwidth(), win.winfo_reqheight(), parent=self)
