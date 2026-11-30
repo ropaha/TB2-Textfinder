@@ -45,3 +45,11 @@ def test_grouped_candidates():
     assert len(result) == 2
     assert result[0]["copies"] == 2
     assert result[0]["path"] == "FNT/Strassacker/Font.FN3"
+
+
+def test_modern_reserved_name_api(monkeypatch):
+    import os
+    from tb2.font_repair import _reserved_windows_name
+    monkeypatch.setattr(os.path, "isreserved", lambda name: name == "CON", raising=False)
+    assert _reserved_windows_name("CON")
+    assert not _reserved_windows_name("Antiqua Parabel_1.FN3")
