@@ -690,12 +690,15 @@ class App(tk.Tk):
                 messagebox.showerror("Schrifthilfe", str(exc), parent=win)
         for index, item in enumerate(tree.get_children()):
             tree.item(item, tags=row_tags(index))
-        font = tkfont.nametofont("TkDefaultFont")
+        style = ttk.Style(tree)
+        body_font = tkfont.Font(root=tree, font=style.lookup("Treeview", "font") or "TkDefaultFont")
+        heading_font = tkfont.Font(root=tree, font=style.lookup("Treeview.Heading", "font") or "TkHeadingFont")
+        padding = max(12, round(body_font.measure("  ")))
         for i, key in enumerate(columns):
-            width = max([tree.column(key, "width")] +
-                        [font.measure(str(tree.item(item, "values")[i])) + 30
-                         for item in tree.get_children()])
-            tree.column(key, width=width, minwidth=40, stretch=False)
+            width = max([heading_font.measure(tree.heading(key, "text"))] +
+                        [body_font.measure(str(tree.item(item, "values")[i]))
+                         for item in tree.get_children()]) + padding
+            tree.column(key, width=width, minwidth=20, stretch=False)
         def copy_rows(event=None):
             rows = ["\t".join(map(str, tree.item(item, "values"))) for item in tree.selection()]
             if rows:
