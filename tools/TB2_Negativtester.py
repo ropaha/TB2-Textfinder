@@ -254,7 +254,7 @@ class App(tk.Tk):
         self.version_filter.set("Alle Versionen")
         self.version_filter.pack(side="left", padx=(8, 0))
         self.version_filter.bind("<<ComboboxSelected>>", self.apply_filter)
-        self.resource_filter = ttk.Combobox(filters, state="disabled", width=22, values=("Alle Ressourcen", "Nicht im Katalog", "Mehrdeutig", "Gefunden", "Nicht bestimmbar"))
+        self.resource_filter = ttk.Combobox(filters, state="disabled", width=22, values=("Alle Ressourcen", "Schrift nicht im Katalog", "Schrift mehrdeutig", "Nicht im Katalog", "Mehrdeutig", "Gefunden", "Nicht bestimmbar"))
         self.resource_filter.set("Alle Ressourcen")
         self.resource_filter.pack(side="left", padx=(8, 0))
         self.resource_filter.bind("<<ComboboxSelected>>", self.apply_filter)
@@ -635,14 +635,17 @@ class App(tk.Tk):
     def resource_value(self, path):
         refs = self.resource_results.get(path, [])
         labels = {"found": "Gefunden", "not_in_catalog": "Nicht im Katalog", "ambiguous": "Mehrdeutig", "unknown": "Nicht bestimmbar"}
-        return "; ".join(f"{labels[ref['status']]}: {ref['path']}" for ref in refs) or "Nicht bestimmbar"
+        return "; ".join(f"{labels[ref['status']]} ({ref['kind']}): {ref['path']}" for ref in refs) or "Nicht bestimmbar"
 
     def filtered_rows(self):
         selected_filter = self.filter_var.get()
         version = self.version_filter.get()
         rows = [row for row in self.rows if version == "Alle Versionen" or self.version_values(row[1])[0] == version]
         resource = self.resource_filter.get()
-        if resource != "Alle Ressourcen":
+        if resource in ("Schrift nicht im Katalog", "Schrift mehrdeutig"):
+            status = "not_in_catalog" if resource == "Schrift nicht im Katalog" else "ambiguous"
+            rows = [row for row in rows if any(ref["kind"] == "Schrift" and ref["status"] == status for ref in self.resource_results.get(row[1], []))]
+        elif resource != "Alle Ressourcen":
             status = {"Nicht im Katalog": "not_in_catalog", "Mehrdeutig": "ambiguous", "Gefunden": "found", "Nicht bestimmbar": "unknown"}[resource]
             rows = [row for row in rows if any(ref["status"] == status for ref in self.resource_results.get(row[1], [])) or (status == "unknown" and not self.resource_results.get(row[1]))]
         if selected_filter == "Ignoriert":
