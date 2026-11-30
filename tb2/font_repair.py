@@ -108,3 +108,26 @@ def copy_font(source, target, expected_hash):
             target.unlink()
         raise
     return {"name": target.name, "size": target.stat().st_size, "sha256": expected_hash}
+
+
+def grouped_font_candidates(catalog, reference):
+    """Keep one representative per known hash and format, preferring matching folders."""
+    def folder_score(entry):
+        wanted = PureWindowsPath(reference).parts[:-1]
+        actual = PureWindowsPath(entry["path"]).parts[:-1]
+        score = 0
+        for a, b in zip(reversed(wanted), reversed(actual)):
+            if a.casefold() != b.casefold():
+                break
+            score += 1
+        return score
+    groups = {}
+    for entry in font_candidates(catalog, reference):
+        digest = entry.get("sha256")
+        key = (digest or entry["path"], PureWindowsPath(entry["path"]).suffix.casefold())
+        groups.setdefault(key, []).append(entry)
+    result = []
+    for entries in groups.values():
+        best = max(entries, key=lambda e: ({"Gleicher Name": 3, "Namensvariante": 2, "Ähnlicher Name": 1}.get(e["reason"], 0), folder_score(e), -len(PureWindowsPath(e["path"]).parts)))
+        result.append(dict(best, copies=len(entries)))
+    return result
