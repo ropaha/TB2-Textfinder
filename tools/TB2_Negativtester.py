@@ -688,6 +688,8 @@ class App(tk.Tk):
                 os.startfile(str(resolved.parent))
             except OSError as exc:
                 messagebox.showerror("Schrifthilfe", str(exc), parent=win)
+        for index, item in enumerate(tree.get_children()):
+            tree.item(item, tags=row_tags(index))
         font = tkfont.nametofont("TkDefaultFont")
         for i, key in enumerate(columns):
             width = max([tree.column(key, "width")] +
