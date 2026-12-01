@@ -63,6 +63,24 @@ def compare_resources(old, new):
             changes.append(dict(path=path, before=x["resource_references"], after=y["resource_references"]))
     return dict(comparable=True, compared=compared, changes=changes, reference_catalog=a["digest"], current_catalog=b["digest"])
 
+def resource_display_rows(current, comparison=None, show_all=False):
+    """Return one display row per reference, including removed references."""
+    changed = {}
+    for change in (comparison or {}).get("changes", []):
+        before = {(r["path"], r["kind"]): r["status"] for r in change["before"]}
+        after = {(r["path"], r["kind"]): r["status"] for r in change["after"]}
+        for key in before.keys() | after.keys():
+            if before.get(key) != after.get(key):
+                changed[(change["path"], *key)] = (before.get(key, "—"), after.get(key, "—"))
+    rows = dict(changed)
+    for path, row in current["files"].items():
+        for ref in row.get("resource_references", []):
+            key = (path, ref["path"], ref["kind"])
+            if show_all or ref["status"] != "found":
+                rows.setdefault(key, ("", ref["status"]))
+    return [(path, reference, before, after)
+            for (path, reference, kind), (before, after) in sorted(rows.items())]
+
 def scan(root, mode, stop, notify):
     rows = {}
     errors = []
@@ -254,19 +272,13 @@ class App(tk.Tk):
             tree.heading(key,text=label)
             tree.column(key,width=width)
         configure_result_rows(tree)
-        index = 0
-        for path, row in sorted(current["files"].items()):
-            for ref in row.get("resource_references", []):
-                if ref["status"] != "found":
-                    tree.insert("", "end", values=(path,ref["path"],"",labels.get(ref["status"],ref["status"])), tags=row_tags(index))
-                    index += 1
-        for change in (comparison or {}).get("changes", []):
-            before = {(r["path"],r["kind"]):r["status"] for r in change["before"]}
-            after = {(r["path"],r["kind"]):r["status"] for r in change["after"]}
-            for key in sorted(before.keys() | after.keys()):
-                if before.get(key) != after.get(key):
-                    tree.insert("", "end", values=(change["path"],key[0],labels.get(before.get(key),"—"),labels.get(after.get(key),"—")), tags=row_tags(index))
-                    index += 1
+        show_all = tk.BooleanVar(window, value=False)
+        def refresh():
+            tree.delete(*tree.get_children())
+            for index, (path, reference, before, after) in enumerate(resource_display_rows(current, comparison, show_all.get())):
+                tree.insert("", "end", values=(path, reference, labels.get(before, before or ""), labels.get(after, after or "—")), tags=row_tags(index))
+        ttk.Checkbutton(window, text="Alle Ressourcen anzeigen", variable=show_all, command=refresh).pack(anchor="w", padx=10)
+        refresh()
         scrollbar = ttk.Scrollbar(window, orient="vertical", command=tree.yview)
         scrollbar.pack(side="right", fill="y")
         tree.configure(yscrollcommand=scrollbar.set)
