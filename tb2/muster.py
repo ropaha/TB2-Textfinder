@@ -292,8 +292,24 @@ def _counter_font_entries(data: bytes):
                 and all(data[q + 1] in (0x7E, 0x80, 0x81, 0x82)
                         and data[q + 7:q + 10] == b"\x81\x00\x00"
                         for q in (pos, pos + 106))):
-            entries.append((match.start(), match.group(1).decode("ascii"),
-                            pos, 106, False))
+            start = match.start()
+            font = match.group(1).decode("ascii")
+            # A validated length-prefixed header takes precedence over
+            # printable bytes left in the fixed-size font field.
+            if start:
+                length = data[start - 1]
+                prefix = len(b"Signum Standard\\")
+                if prefix + 2 <= length < len(match.group(0)):
+                    leaf = data[start + prefix:start + length]
+                    count = data[start + 285]
+                    if (re.fullmatch(rb"[A-Za-z][A-Za-z0-9_-]{1,30}", leaf)
+                            and count >= 2
+                            and pos + (count - 1) * 106 + 10 <= len(data)
+                            and all(data[q + 1] in (0x7E, 0x80, 0x81, 0x82)
+                                    and data[q + 7:q + 10] == b"\x81\x00\x00"
+                                    for q in range(pos, pos + count * 106, 106))):
+                        font = leaf.decode("ascii")
+            entries.append((start, font, pos, 106, False))
 
     # EVA2NEU V1.1 (Referenz: 2008 00 035.TB2): 98-Byte-Glyphen
     # mit Steuerbyte 0x7D und festem Abschlussmarker. Der Schriftname
