@@ -113,3 +113,18 @@ class ResourceValidationTests(unittest.TestCase):
         self.assertEqual(resource_references(b"A" * 400000 + b".ORN"), [])
         self.assertEqual(resource_references(field(r"C:\STEIN\BAU\TEST.BAU")),
                          [r"C:\STEIN\BAU\TEST.BAU"])
+
+    def test_windows_resource_path_encoding(self):
+        for raw, expected in (
+            (b"ORN\\W_S\x9aFD01.ORN", "ORN\\W_SšFD01.ORN"),
+            (b"ORN\\J\x84GER.ORN", "ORN\\J„GER.ORN"),
+            (b"ORN\\J\xe4ger.ORN", "ORN\\Jäger.ORN"),
+            (b"ORN\\A\x81\x9a.ORN", "ORN\\A\u0081š.ORN"),
+        ):
+            with self.subTest(raw=raw):
+                data = bytes([len(raw)]) + raw
+                self.assertEqual(resource_references(data), [expected])
+                groups = {ext: [] for ext in ("FNT", "FN2", "FN3", "ORN", "BAU", "STN")}
+                groups["ORN"] = [{"name": expected.split("\\")[-1], "path": expected}]
+                index = ResourceIndex({"schema": 2, "resources": groups, "errors": []})
+                self.assertEqual(index.check(data)[0]["status"], "found")
