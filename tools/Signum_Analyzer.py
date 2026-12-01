@@ -10,6 +10,10 @@ from queue import Queue, Empty
 from tb2.analyzer import analyze, export_report
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
+from tb2 import dialogs
+
+APP_TITLE = "Signum Analyzer"
+INFO_TEXT = "Analysiert Signum-Dokumente und erstellt datensparsame technische Diagnosepakete. Quelldateien werden ausschließlich gelesen. Die Erkennung ist noch nicht vollständig."
 
 
 class App(tk.Tk):
@@ -58,6 +62,10 @@ class App(tk.Tk):
         scroll.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
         ttk.Label(frame, text="Nur lesender Zugriff. Export enthält keine Namen, Pfade, Texte oder Binärdaten.").pack(anchor="w", pady=8)
+        footer = ttk.Frame(frame)
+        footer.pack(fill="x", pady=(10, 0))
+        ttk.Button(footer, text="Programm beenden", command=self.close).pack(side="right")
+        ttk.Button(footer, text="Info", command=self.show_info).pack(side="right", padx=(0, 8))
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.after(100, self.poll)
 
@@ -142,8 +150,13 @@ class App(tk.Tk):
             except OSError:
                 messagebox.showerror("Export", "Diagnosepaket konnte nicht gespeichert werden.", parent=self)
 
+    def show_info(self):
+        dialogs.show_info(self, APP_TITLE, INFO_TEXT)
+
     def close(self):
         if self.worker is not None:
+            if self.closing or not messagebox.askyesno("Programm beenden", "Analyse abbrechen und Programm beenden?", parent=self):
+                return
             self.closing = True
             self.stop.set()
             self.status.set("Analyse wird beendet …")
