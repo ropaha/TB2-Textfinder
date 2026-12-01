@@ -59,7 +59,9 @@ def compare_resources(old, new):
         if x.get("sha256") != y.get("sha256") or "resource_references" not in x or "resource_references" not in y:
             continue
         compared += 1
-        if x["resource_references"] != y["resource_references"]:
+        def reference_key(ref):
+            return (ref["path"], ref["kind"], ref["status"])
+        if sorted(map(reference_key, x["resource_references"])) != sorted(map(reference_key, y["resource_references"])):
             changes.append(dict(path=path, before=x["resource_references"], after=y["resource_references"]))
     return dict(comparable=True, compared=compared, changes=changes, reference_catalog=a["digest"], current_catalog=b["digest"])
 
