@@ -6,6 +6,10 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unveröffentlicht] – Entwicklungsbranch dev
 
+- Ressourcenprüfung im Negativtester und Regressionstester: lokale Katalogauflösung, SHA-256-identische Kopien, manuell bestätigte Schriftreparatur ohne Überschreiben und separater Ressourcenvergleich für Prüfen/Ressourcen. Anzeige aller Referenzen optional; automatisierte Vergleichstests. Praxistest: fehlende ATOS.BAU erkannt, keine Textabweichungen.
+- Textcounter: STRASSACKER\\SCHWERE BLOCK_1 und ANTIQUA PARABEL_1 erkannt; drei zusätzliche gezählte Dateien, 125 Zeichen und 13 Zeilen. Regressionstest: 14.540 Dateien, 622.810 Zeichen, 60.468 Zeilen.
+- CI: Python 3.14 ergänzt.
+
 - Hochauflösendes Windows-Programmsymbol mit sieben Größen (16–256 Pixel); Build prüft eingebettete Icon-Auflösungen.
 
 - Textcounter: Weitere historische 98-Byte-Schriftstrukturen für EVA2NEU, ANGIE-REGULAR und ANTIQUA PRISMA erkannt. Regressionstest mit 14.540 Dateien: drei neu erkannte Dateien, 14 korrigierte Zählungen, 382 zusätzliche Zeichen und 20 zusätzliche Zeilen; Sollwerte in Signum bestätigt.
