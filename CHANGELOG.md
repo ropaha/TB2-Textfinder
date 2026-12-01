@@ -6,6 +6,8 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unveröffentlicht] – Entwicklungsbranch dev
 
+## [2.0.1] – Release (2026-12-01)
+
 - Textcounter: kurze Schriftnamen (z. B. G4) anhand validierter 106-Byte-Strukturen erkennen; Verzeichnispfade akzeptierter Schriften erhalten, damit gleichnamige Schriften unterscheidbar bleiben.
 - Textcounter: historische Schriftbezeichnungen und überlappende Schriftkandidaten anhand untersuchter Binärstrukturen korrigiert; TrueType-Schriftzuordnung verbessert. Signum-Gegenproben bestätigen ausgewählte Korrekturen.
 - Regressionstester: Ressourcenprüfung auf alle Dokumente erweitert, validierte Schriftreferenzen wiederverwendet, Systemschriften separat als ungeprüft ausgewiesen. Längenbegrenzte Pfadsuche vermeidet unbeschränkte Regex-Läufe in Binärdaten; explizite Ressourcenpfade werden als Windows-1252 dekodiert.
