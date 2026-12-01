@@ -111,3 +111,20 @@ class SpecialFormatTests(unittest.TestCase):
             data.extend(line)
         self.assertEqual(extract_counter_lines(bytes(data)),
                          ([(font.decode(), b"FLAG"), (font.decode(), b"STONE")], []))
+
+    def test_font_length_excludes_stale_suffix(self):
+        for leaf in (b"Eva4", b"EVA2"):
+            font = b"Signum Standard\\" + leaf
+            for suffix in (b"QUA1", b"C", b""):
+                with self.subTest(font=font, suffix=suffix):
+                    data = bytearray(344 + 3 * 106)
+                    data[0] = len(font)
+                    data[1:1 + len(font + suffix)] = font + suffix
+                    data[286] = 3
+                    for i, char in enumerate(b"Das"):
+                        q = 344 + i * 106
+                        data[q] = char
+                        data[q + 1] = 0x81
+                        data[q + 7:q + 10] = b"\x81\x00\x00"
+                    self.assertEqual(extract_counter_lines(bytes(data)),
+                                     ([(font.decode(), b"Das")], []))
