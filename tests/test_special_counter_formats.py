@@ -41,3 +41,21 @@ class SpecialFormatTests(unittest.TestCase):
                 lines, warnings = extract_counter_lines(bytes(data))
                 self.assertEqual(lines, [(font.decode().rsplit("\\", 1)[-1], glyphs)])
                 self.assertEqual(warnings, [])
+
+    def test_short_font_106(self):
+        for font in (b"G4", b"DEMO-BANDZUG\\G4"):
+            with self.subTest(font=font):
+                data = bytearray(344 + 4 * 106)
+                data[0] = len(font)
+                data[1:1 + len(font)] = font
+                data[286] = 4
+                for i, char in enumerate(b"Test"):
+                    q = 344 + i * 106
+                    data[q] = char
+                    data[q + 1] = 0x81
+                    data[q + 7:q + 10] = b"\x81\x00\x00"
+                self.assertEqual(extract_counter_lines(bytes(data)), ([("G4", b"Test")], []))
+                data[344 + 3 * 106 + 7] = 0
+                lines, warnings = extract_counter_lines(bytes(data))
+                self.assertEqual(lines, [])
+                self.assertTrue(warnings)
