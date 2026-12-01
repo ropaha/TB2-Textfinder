@@ -36,3 +36,10 @@ def test_display_filter_and_no_duplicate_changes():
     assert resource_display_rows(new, comparison) == [
         ("Atos.TB2", "ATOS.BAU", "found", "not_in_catalog")]
     assert len(resource_display_rows(new, comparison, True)) == 2
+
+def test_reference_order_is_irrelevant():
+    old, new = snapshot(), snapshot()
+    new["files"]["Atos.TB2"]["resource_references"].reverse()
+    assert compare_resources(old, new)["changes"] == []
+    new["files"]["Atos.TB2"]["resource_references"][0]["status"] = "ambiguous"
+    assert len(compare_resources(old, new)["changes"]) == 1
