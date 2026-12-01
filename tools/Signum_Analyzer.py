@@ -11,6 +11,8 @@ from tb2.analyzer import analyze, export_report
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
 from tb2 import dialogs
+from tb2.window_position import center_window
+from tb2.build_identity import window_title
 
 APP_TITLE = "Signum Analyzer"
 INFO_TEXT = "Analysiert Signum-Dokumente und erstellt datensparsame technische Diagnosepakete. Quelldateien werden ausschließlich gelesen. Die Erkennung ist noch nicht vollständig."
@@ -19,9 +21,9 @@ INFO_TEXT = "Analysiert Signum-Dokumente und erstellt datensparsame technische D
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title(f"Signum Analyzer – {APP_VERSION} [Prototyp]")
+        self.title(window_title(APP_TITLE, APP_VERSION))
         apply_window_icon(self)
-        self.geometry("920x600")
+        center_window(self, 920, 600)
         self.minsize(720, 440)
         self.folder = tk.StringVar()
         self.status = tk.StringVar(value="Ordner auswählen.")
