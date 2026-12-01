@@ -105,3 +105,11 @@ class ResourceValidationTests(unittest.TestCase):
             r"DEMO-ANTIQUA\EVA4": "not_in_catalog",
             r"TTF\Arial": "system_font",
         })
+
+    def test_long_binary_run_and_bounded_paths(self):
+        path = r"ORN\ROSE.ORN"
+        data = b"A" * 400000 + field(path) + b"B" * 400000
+        self.assertEqual(resource_references(data), [path])
+        self.assertEqual(resource_references(b"A" * 400000 + b".ORN"), [])
+        self.assertEqual(resource_references(field(r"C:\STEIN\BAU\TEST.BAU")),
+                         [r"C:\STEIN\BAU\TEST.BAU"])
