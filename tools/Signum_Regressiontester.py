@@ -231,9 +231,14 @@ class App(tk.Tk):
         footer.pack(side="bottom", fill="x", pady=(10,0))
         ttk.Button(footer, text="Programm beenden", command=self.close).pack(side="right")
         ttk.Button(footer, text="Info", command=self.show_info).pack(side="right", padx=(0,8))
-        ttk.Button(footer, text="Ressourcen", command=lambda: show_resource_catalog(self)).pack(side="right", padx=(0, 8))
-        ttk.Button(footer, text="Ressourcenprüfung", command=self.show_resource_check).pack(side="right", padx=(0, 8))
-        ttk.Button(footer, text="Dateiversionen", command=self.show_metadata).pack(side="right", padx=(0, 8))
+        self.resources_button = ttk.Button(footer, text="Ressourcen", command=lambda: show_resource_catalog(self))
+        self.resources_button.pack(side="right", padx=(0, 8))
+        self.controls.append(self.resources_button)
+        self.resource_check_button = ttk.Button(footer, text="Ressourcenprüfung", command=self.show_resource_check, state="disabled")
+        self.resource_check_button.pack(side="right", padx=(0, 8))
+        self.metadata_button = ttk.Button(footer, text="Dateiversionen", command=self.show_metadata, state="disabled")
+        self.metadata_button.pack(side="right", padx=(0, 8))
+        self.result_controls = (self.resource_check_button, self.metadata_button)
         results = ttk.Frame(frame)
         results.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(results, columns=("category","path","old","new"), show="headings")
@@ -422,6 +427,7 @@ class App(tk.Tk):
         self.filter.configure(state="disabled")
         self.stop.clear()
         self.result = None
+        for w in self.result_controls: w.configure(state="disabled")
         self.save.configure(state="disabled")
         self.compact.configure(state="disabled")
         for w in self.controls: w.configure(state="disabled")
@@ -458,6 +464,7 @@ class App(tk.Tk):
                     if self.result is None:
                         self.status.set("Abgebrochen – kein Ergebnis gespeichert.")
                         continue
+                    for w in self.result_controls: w.configure(state="normal")
                     self.save.configure(state="normal")
                     self.compact.configure(state="normal" if "changes" in self.result else "disabled")
                     current = self.result.get("current",self.result)

@@ -92,6 +92,19 @@ def _resolve(path, matches):
     return matches
 
 
+def _resolve_font(path, matches):
+    """Resolve extensionless Signum font names relative to the FNT directory."""
+    expected = _parts("FNT\\" + path)
+    exact = [
+        entry for entry in matches
+        if entry.get("path")
+        and _parts(ntpath.splitext(entry["path"])[0]) == expected
+    ]
+    # No basename fallback: a different directory may contain a demo
+    # or a different revision of the same font.
+    return _resolve(path, exact)
+
+
 class ResourceIndex:
     def __init__(self, catalog):
         self.entries = {}
@@ -129,7 +142,7 @@ class ResourceIndex:
                 name = ntpath.basename(path)
                 matches = [entry for ext in ("FNT", "FN2", "FN3")
                            for entry in self.entries.get((name + "." + ext).casefold(), [])]
-            matches = _resolve(path, matches)
+            matches = _resolve(path, matches) if resource else _resolve_font(path, matches)
             if len(matches) == 1:
                 status = "found"
             elif len(matches) > 1:
