@@ -4,7 +4,7 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
-## [Unveröffentlicht] – Entwicklungsbranch dev
+## [2.0.1] – Release
 
 - Textcounter: kurze Schriftnamen (z. B. G4) anhand validierter 106-Byte-Strukturen erkennen; Verzeichnispfade akzeptierter Schriften erhalten, damit gleichnamige Schriften unterscheidbar bleiben.
 - Textcounter: historische Schriftbezeichnungen und überlappende Schriftkandidaten anhand untersuchter Binärstrukturen korrigiert; TrueType-Schriftzuordnung verbessert. Signum-Gegenproben bestätigen ausgewählte Korrekturen.
