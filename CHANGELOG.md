@@ -6,6 +6,8 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unveröffentlicht] – Entwicklungsbranch dev
 
+- Hochauflösendes Windows-Programmsymbol mit sieben Größen (16–256 Pixel); Build prüft eingebettete Icon-Auflösungen.
+
 - Textcounter: Weitere historische 98-Byte-Schriftstrukturen für EVA2NEU, ANGIE-REGULAR und ANTIQUA PRISMA erkannt. Regressionstest mit 14.540 Dateien: drei neu erkannte Dateien, 14 korrigierte Zählungen, 382 zusätzliche Zeichen und 20 zusätzliche Zeilen; Sollwerte in Signum bestätigt.
 
 ## [2.0.0] – Release (2026-11-27)
