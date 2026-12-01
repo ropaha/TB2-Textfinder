@@ -92,3 +92,22 @@ class SpecialFormatTests(unittest.TestCase):
         lines, warnings = extract_counter_lines(bytes(data))
         self.assertEqual(lines, [(font.decode(), b"ABC")])
         self.assertEqual(warnings, [])
+
+    def test_ttf82_embedded_header_candidate(self):
+        font = b"TTF\\AMERICANA BT BOLD"
+        data = bytearray()
+        for word in (b"FLAG", b"STONE"):
+            line = bytearray(344 + len(word) * 98)
+            line[0] = len(font)
+            line[1:1 + len(font)] = font
+            line[286] = len(word)
+            if word == b"FLAG":
+                fake = b"OnActivate"
+                line[196] = len(fake)
+                line[197:197 + len(fake)] = fake
+            for i, char in enumerate(word):
+                q = 344 + i * 98
+                line[q:q + 10] = bytes([char]) + bytes.fromhex("820100000048810000")
+            data.extend(line)
+        self.assertEqual(extract_counter_lines(bytes(data)),
+                         ([(font.decode(), b"FLAG"), (font.decode(), b"STONE")], []))

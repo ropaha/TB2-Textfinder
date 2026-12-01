@@ -263,7 +263,8 @@ def _confirmed_counter_glyph(data, q, profile):
     if profile == "breitnut98":
         return g[1] in (0x80, 0x81) and g[7] in (0x80, 0x81)
     if profile == "ttf98":
-        return g[1] in (0x7F, 0x80, 0x81) and g[7:] == b"\x81\x00\x00"
+        # Historical TrueType lines also use marker 0x82 (ABCD0820).
+        return g[1] in (0x7F, 0x80, 0x81, 0x82) and g[7:] == b"\x81\x00\x00"
     if profile == "eva106":
         return ((g[1] in (0x7D, 0x80) and g[7:] == b"\x81\x00\x00")
                 or (g[1] == 0x7D and g[7:] == b"\x80\x27\xb7"))
