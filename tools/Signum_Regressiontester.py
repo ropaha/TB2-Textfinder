@@ -59,7 +59,9 @@ def compare_resources(old, new):
         if x.get("sha256") != y.get("sha256") or "resource_references" not in x or "resource_references" not in y:
             continue
         compared += 1
-        if x["resource_references"] != y["resource_references"]:
+        def reference_key(ref):
+            return (ref["path"], ref["kind"], ref["status"])
+        if sorted(map(reference_key, x["resource_references"])) != sorted(map(reference_key, y["resource_references"])):
             changes.append(dict(path=path, before=x["resource_references"], after=y["resource_references"]))
     return dict(comparable=True, compared=compared, changes=changes, reference_catalog=a["digest"], current_catalog=b["digest"])
 
@@ -76,7 +78,7 @@ def resource_display_rows(current, comparison=None, show_all=False):
     for path, row in current["files"].items():
         for ref in row.get("resource_references", []):
             key = (path, ref["path"], ref["kind"])
-            if show_all or ref["status"] != "found":
+            if show_all or ref["status"] not in ("found", "system_font"):
                 rows.setdefault(key, ("", ref["status"]))
     return [(path, reference, before, after)
             for (path, reference, kind), (before, after) in sorted(rows.items())]
@@ -118,9 +120,10 @@ def scan(root, mode, stop, notify):
                        "Leer" if not data else "Prüfen" if warnings or not lines else "Gezählt")
         except Exception as exc:
             row.update(status="Fehler", error=str(exc))
-        if catalog.digest and row.get("status") in ("Prüfen", "Ressourcen"):
+        if catalog.digest and row.get("status") != "Fehler":
             try:
-                row["resource_references"] = catalog.check(data)
+                row["resource_references"] = catalog.check(data, row.get("fonts", {}),
+                                                          fallback=row["status"] in ("Prüfen", "Ressourcen"))
                 resource_counts.update(ref["status"] for ref in row["resource_references"])
                 checked += 1
             except Exception as exc:
@@ -131,8 +134,8 @@ def scan(root, mode, stop, notify):
             notify(("progress", i, len(paths)))
     return dict(schema=1, version=APP_VERSION, mode=mode, root=str(root),
                 seconds=perf_counter()-started, walk_errors=errors, files=rows, parser_hashes=hashes, metadata_summary=summarize_metadata(rows.values()),
-                resource_check=dict(digest=catalog.digest, complete=catalog.complete and not resource_errors,
-                                    scope="Prüfen/Ressourcen", checked=checked, statuses=dict(resource_counts), errors=resource_errors))
+                resource_check=dict(digest=catalog.digest, complete=catalog.complete and not resource_errors and not errors and checked == len(rows),
+                                    scope="Alle Dateien", checked=checked, statuses=dict(resource_counts), errors=resource_errors))
 
 def compare(old, new):
     if old["schema"] != new["schema"] or old["mode"] != new["mode"]:
@@ -265,7 +268,7 @@ class App(tk.Tk):
         window = tk.Toplevel(self)
         window.title("Ressourcenprüfung")
         center_window(window, 850, 420, parent=self)
-        labels = {"found": "Gefunden", "ambiguous": "Mehrdeutig", "not_in_catalog": "Nicht im Katalog", "unknown": "Unbekannt"}
+        labels = {"found": "Gefunden", "ambiguous": "Mehrdeutig", "not_in_catalog": "Nicht im Katalog", "unknown": "Unbekannt", "system_font": "Systemschrift (nicht geprüft)"}
         summary = "Katalog: " + ("vollständig" if info.get("complete") else "fehlt / unvollständig")
         summary += f" | Geprüfte Dokumente: {info.get('checked', 0)}"
         summary += " | " + ", ".join(f"{labels.get(k,k)}: {v}" for k,v in sorted(info.get("statuses", {}).items()))

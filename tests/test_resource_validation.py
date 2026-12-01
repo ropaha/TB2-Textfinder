@@ -84,3 +84,32 @@ class ResourceValidationTests(unittest.TestCase):
         self.assertEqual(check("EVA4"), "not_in_catalog")
         catalog["errors"] = ["incomplete"]
         self.assertEqual(check("EVA4"), "unknown")
+
+    def test_counted_fonts_and_explicit_resources(self):
+        groups = {ext: [] for ext in ("FNT", "FN2", "FN3", "ORN", "BAU", "STN")}
+        groups["FN3"] = [
+            {"name": "G4.FN3", "path": "FNT/DEMO-BANDZUG/G4.FN3"},
+            {"name": "EVA4.FN3", "path": "FNT/Signum Standard/EVA4.FN3"},
+        ]
+        groups["ORN"] = [{"name": "rose.orn"}]
+        index = ResourceIndex({"schema": 2, "resources": groups, "errors": []})
+        refs = index.check(field(r"ORN\ROSE.ORN"), [
+            r"DEMO-BANDZUG\G4", r"demo-bandzug\g4",
+            r"Signum Standard\EVA4", r"DEMO-ANTIQUA\EVA4", r"TTF\Arial",
+        ])
+        self.assertEqual(len(refs), 5)
+        self.assertEqual({r["path"]: r["status"] for r in refs}, {
+            r"ORN\ROSE.ORN": "found",
+            r"DEMO-BANDZUG\G4": "found",
+            r"Signum Standard\EVA4": "found",
+            r"DEMO-ANTIQUA\EVA4": "not_in_catalog",
+            r"TTF\Arial": "system_font",
+        })
+
+    def test_long_binary_run_and_bounded_paths(self):
+        path = r"ORN\ROSE.ORN"
+        data = b"A" * 400000 + field(path) + b"B" * 400000
+        self.assertEqual(resource_references(data), [path])
+        self.assertEqual(resource_references(b"A" * 400000 + b".ORN"), [])
+        self.assertEqual(resource_references(field(r"C:\STEIN\BAU\TEST.BAU")),
+                         [r"C:\STEIN\BAU\TEST.BAU"])
