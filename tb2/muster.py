@@ -453,7 +453,7 @@ def _counter_font_entries(data: bytes):
                 continue
         if re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{2,30}", font) is None:
             continue
-        if font.endswith("SK"):
+        if font.endswith("SK") and value.casefold() != "ablage\\grotesk":
             font = font[:-2]
         if font.endswith("i") and font[:-1].upper().startswith("GROTESK"):
             font = font[:-1]

@@ -78,3 +78,17 @@ class SpecialFormatTests(unittest.TestCase):
                                  (r"DEMO-ANTIQUA\EVA4", b"Das"),
                                  (r"ABLAGE\EVA4P12", b"Das")])
         self.assertEqual(warnings, [])
+
+    def test_historical_grotesk_path(self):
+        font = b"ABLAGE\\GROTESK"
+        data = bytearray(99 + 3 * 80)
+        data[0] = len(font)
+        data[1:1 + len(font)] = font
+        for i, char in enumerate(b"ABC"):
+            q = 99 + i * 80
+            data[q] = char
+            data[q + 1] = 0x81
+            data[q + 7:q + 10] = b"\x81\x00\x00"
+        lines, warnings = extract_counter_lines(bytes(data))
+        self.assertEqual(lines, [(font.decode(), b"ABC")])
+        self.assertEqual(warnings, [])
