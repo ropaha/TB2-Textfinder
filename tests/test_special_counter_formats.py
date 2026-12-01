@@ -39,7 +39,7 @@ class SpecialFormatTests(unittest.TestCase):
                     data[q + 1] = marker
                     data[q + 7:q + 10] = bytes.fromhex(tail)
                 lines, warnings = extract_counter_lines(bytes(data))
-                self.assertEqual(lines, [(font.decode().rsplit("\\", 1)[-1], glyphs)])
+                self.assertEqual(lines, [(font.decode(), glyphs)])
                 self.assertEqual(warnings, [])
 
     def test_short_font_106(self):
@@ -54,8 +54,27 @@ class SpecialFormatTests(unittest.TestCase):
                     data[q] = char
                     data[q + 1] = 0x81
                     data[q + 7:q + 10] = b"\x81\x00\x00"
-                self.assertEqual(extract_counter_lines(bytes(data)), ([("G4", b"Test")], []))
+                self.assertEqual(extract_counter_lines(bytes(data)), ([(font.decode(), b"Test")], []))
                 data[344 + 3 * 106 + 7] = 0
                 lines, warnings = extract_counter_lines(bytes(data))
                 self.assertEqual(lines, [])
                 self.assertTrue(warnings)
+
+    def test_distinct_font_paths(self):
+        data = bytearray()
+        for font in (b"Signum Standard\\Eva4", b"DEMO-ANTIQUA\\EVA4", b"ABLAGE\\EVA4P12"):
+            line = bytearray(344 + 3 * 106)
+            line[0] = len(font)
+            line[1:1 + len(font)] = font
+            line[286] = 3
+            for i, char in enumerate(b"Das"):
+                q = 344 + i * 106
+                line[q] = char
+                line[q + 1] = 0x81
+                line[q + 7:q + 10] = b"\x81\x00\x00"
+            data.extend(line)
+        lines, warnings = extract_counter_lines(bytes(data))
+        self.assertEqual(lines, [(r"Signum Standard\Eva4", b"Das"),
+                                 (r"DEMO-ANTIQUA\EVA4", b"Das"),
+                                 (r"ABLAGE\EVA4P12", b"Das")])
+        self.assertEqual(warnings, [])
