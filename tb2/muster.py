@@ -657,6 +657,18 @@ def extract_counter_lines(data: bytes):
             glyphs.append(data[pos])
             pos += stride
         if glyphs:
+            # Preserve the directory of the accepted font header, without
+            # changing glyph validation or the established leaf normalization.
+            raw = data[start:start + data[start - 1]] if start else b""
+            if b"\\" in raw or b"/" in raw:
+                value = raw.decode("latin-1").replace("/", "\\")
+                directory, leaf = value.rsplit("\\", 1)
+                if (directory and (leaf.casefold() == font.casefold()
+                        or leaf.casefold().startswith(font.casefold() + ".")
+                        or re.sub(r"D BT$", "", leaf).strip().casefold() == font.casefold())):
+                    font = directory + "\\" + font
+            elif data[start:start + 16] == b"Signum Standard\\":
+                font = "Signum Standard\\" + font
             lines.append((font, bytes(glyphs)))
             if (confirmed or stride == 587 or legacy in ('short106', 'eva2p12', 'grotesk1_number', 'grotesk1_single')) and len(glyphs) != limit:
                 warnings.append(f"{font}: historische Zeile unvollstaendig.")
