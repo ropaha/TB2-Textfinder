@@ -14,11 +14,13 @@ def resource_references(data):
     from tb2.jpeg_fast import jpeg_ranges
     spans = jpeg_ranges(data)
     result = set()
-    for match in _PATH.finditer(data):
-        start, end = match.span()
-        # A regex can consume preceding printable binary bytes. Require
-        # the exact stored length, not a substring of a longer field.
-        candidates = [p for p in range(max(start, end - 255, 1), end)
+    # Search fixed suffixes first. A length-prefixed field cannot exceed
+    # 255 bytes; never run the path regex over an unbounded binary stream.
+    for match in re.finditer(rb"\.(?:FNT|FN2|FN3|ORN|BAU|STN)", data, re.I):
+        end = match.end()
+        if any(match.start() < b and end > a for a, b in spans):
+            continue
+        candidates = [p for p in range(max(1, end - 255), match.start())
                       if data[p - 1] == end - p and _PATH.fullmatch(data[p:end])]
         if len(candidates) != 1:
             continue
