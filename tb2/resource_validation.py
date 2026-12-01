@@ -129,10 +129,18 @@ class ResourceIndex:
                 key = entry["name"].casefold()
                 self.entries.setdefault(key, []).append(entry)
 
-    def check(self, data):
+    def check(self, data, fonts=None, *, fallback=False):
+        """Reuse validated counter names; retain independent detection for uncertain rows."""
         references = []
         explicit = resource_references(data)
-        for path in explicit + font_references(data):
+        detected = font_references(data) if fonts is None or fallback else []
+        paths = {}
+        for path in explicit + detected + list(fonts or ()):
+            paths.setdefault(path.replace("/", "\\").casefold(), path)
+        for path in sorted(paths.values(), key=str.casefold):
+            if path.upper().startswith("TTF\\"):
+                references.append({"path": path, "kind": "Schrift", "status": "system_font"})
+                continue
             resource = classify_resource_name(path)
             if resource:
                 kind, name, ext = resource
