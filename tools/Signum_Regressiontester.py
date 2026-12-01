@@ -267,23 +267,43 @@ class App(tk.Tk):
         if comparison:
             summary += "\n" + (f"Verglichene Dokumente: {comparison['compared']} | Ressourcenänderungen: {len(comparison['changes'])}" if comparison["comparable"] else comparison["reason"])
         ttk.Label(window, text=summary, wraplength=810).pack(fill="x", padx=10, pady=10)
-        tree = ttk.Treeview(window, columns=("file","reference","before","after"), show="headings")
+        tree = ttk.Treeview(window, columns=("file","reference","before","after"), show="headings", selectmode="browse")
         for key, label, width in (("file","Datei",320),("reference","Ressource",240),("before","Vorher",120),("after","Aktuell",120)):
             tree.heading(key,text=label)
             tree.column(key,width=width)
         configure_result_rows(tree)
         show_all = tk.BooleanVar(window, value=False)
+        source = Path(current["root"]).resolve()
+
+        def open_selected():
+            selected = tree.selection()
+            if selected:
+                self.open_document(tree.item(selected[0], "values")[0], source, window)
+
+        def on_double_click(event):
+            item = tree.identify_row(event.y)
+            if item and tree.identify_region(event.x, event.y) == "cell":
+                tree.selection_set(item)
+                open_selected()
+
         def refresh():
             tree.delete(*tree.get_children())
+            open_button.configure(state="disabled")
             for index, (path, reference, before, after) in enumerate(resource_display_rows(current, comparison, show_all.get())):
                 tree.insert("", "end", values=(path, reference, labels.get(before, before or ""), labels.get(after, after or "—")), tags=row_tags(index))
         ttk.Checkbutton(window, text="Alle Ressourcen anzeigen", variable=show_all, command=refresh).pack(anchor="w", padx=10)
-        refresh()
         scrollbar = ttk.Scrollbar(window, orient="vertical", command=tree.yview)
         scrollbar.pack(side="right", fill="y")
         tree.configure(yscrollcommand=scrollbar.set)
         tree.pack(fill="both", expand=True, padx=10)
-        ttk.Button(window,text="Schließen",command=window.destroy).pack(pady=10)
+        buttons = ttk.Frame(window)
+        buttons.pack(pady=10)
+        open_button = ttk.Button(buttons, text="Datei öffnen", command=open_selected, state="disabled")
+        open_button.pack(side="left", padx=4)
+        ttk.Button(buttons, text="Schließen", command=window.destroy).pack(side="left", padx=4)
+        tree.bind("<<TreeviewSelect>>", lambda _: open_button.configure(state="normal" if tree.selection() else "disabled"))
+        tree.bind("<Double-1>", on_double_click)
+        refresh()
 
     def show_metadata(self):
         if self.running or not self.result:
@@ -322,14 +342,18 @@ class App(tk.Tk):
         if self.running or not self.result or not self.tree.selection():
             return
         rel = self.tree.item(self.tree.selection()[0], "values")[1]
-        path = (self.source / rel).resolve()
-        if self.source not in path.parents or not path.is_file():
-            messagebox.showwarning("Öffnen", "Datei nicht vorhanden oder außerhalb des Quellordners.", parent=self)
-            return
+        self.open_document(rel, self.source, self)
+
+    def open_document(self, rel, source, parent):
         try:
+            source = source.resolve()
+            path = (source / rel).resolve()
+            if source not in path.parents or not path.is_file():
+                messagebox.showwarning("Öffnen", "Datei nicht vorhanden oder außerhalb des Quellordners.", parent=parent)
+                return
             os.startfile(str(path))
-        except (OSError, AttributeError) as exc:
-            messagebox.showerror("Öffnen", str(exc), parent=self)
+        except (OSError, AttributeError, RuntimeError) as exc:
+            messagebox.showerror("Öffnen", str(exc), parent=parent)
 
     def render_results(self):
         self.tree.delete(*self.tree.get_children())
