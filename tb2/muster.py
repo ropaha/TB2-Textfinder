@@ -317,9 +317,24 @@ def _counter_font_entries(data: bytes):
         raw = data[start:start + length]
         if _LEGACY_TEXT.fullmatch(raw) is None and raw not in (b"CG TIMES (W1)", b"STRASSACKER\\PR\xe4GNANT", b"STRASSACKER-2007\\PR\xe4GNANT"):
             continue
+        value = raw.decode("latin-1")
+        # Kurze Schriftnamen nur mit vollstaendig bestaetigter
+        # 106-Byte-Zeile akzeptieren; historische EK-Regel bleibt erhalten.
+        short_font = re.split(r"[\\/]", value)[-1]
+        if short_font != "EK" and re.fullmatch(r"[A-Za-z][A-Za-z0-9]", short_font):
+            pos = start + 343
+            if pos + 116 <= len(data):
+                count = data[start + 285]
+                if (count >= 2 and pos + (count - 1) * 106 + 10 <= len(data)
+                        and all(data[q] >= 32
+                                and data[q + 1] in (0x7E, 0x80, 0x81, 0x82)
+                                and data[q + 7:q + 10] == b"\x81\x00\x00"
+                                for q in range(pos, pos + count * 106, 106))):
+                    entries = [e for e in entries if e[0] != start]
+                    entries.append((start, short_font, pos, 106, "short106"))
+            continue
         if length == 2 and raw != b"EK":
             continue
-        value = raw.decode("latin-1")
         # Count-bounded profiles confirmed against Signum text entry.
         profile = None
         if raw == b"LUCIDA CALLIGRAPHY":
@@ -614,7 +629,7 @@ def extract_counter_lines(data: bytes):
         boundary = entries[i + 1][0] if i + 1 < len(entries) else len(data)
         glyphs = bytearray()
         confirmed = legacy in ("breitnut98", "ttf98", "ehrfried80", "eva98", "named98", "block98", "eva106", "cg98", "kaptal98", "lucida98", "bronze106", "eva4_106", "lapidar106", "eva2neu854")
-        limit = data[start + (47 if legacy == "ehrfried80" else 285)] if confirmed else data[start + 285] if stride == 587 or legacy in ('eva2p12', 'grotesk1_number', 'grotesk1_single') else 10000
+        limit = data[start + (47 if legacy == "ehrfried80" else 285)] if confirmed else data[start + 285] if stride == 587 or legacy in ('short106', 'eva2p12', 'grotesk1_number', 'grotesk1_single') else 10000
         while pos + 10 <= len(data) and pos < boundary and len(glyphs) < limit:
             if confirmed:
                 valid = _confirmed_counter_glyph(data, pos, legacy)
@@ -629,7 +644,7 @@ def extract_counter_lines(data: bytes):
             elif font == "EVA2NEU V1.1" and stride == 98:
                 valid = (data[pos + 1] in (0x7D, 0x80, 0x81)
                          and data[pos + 7:pos + 10] == b"\x81\x00\x00")
-            elif legacy:
+            elif legacy and legacy != 'short106':
                 valid = ((data[pos + 1] in (0x80, 0x81, 0x82)
                           and data[pos + 7] in (0x80, 0x81))
                          or (data[pos + 1] in (0x7E, 0x7F)
@@ -643,7 +658,7 @@ def extract_counter_lines(data: bytes):
             pos += stride
         if glyphs:
             lines.append((font, bytes(glyphs)))
-            if (confirmed or stride == 587 or legacy in ('eva2p12', 'grotesk1_number', 'grotesk1_single')) and len(glyphs) != limit:
+            if (confirmed or stride == 587 or legacy in ('short106', 'eva2p12', 'grotesk1_number', 'grotesk1_single')) and len(glyphs) != limit:
                 warnings.append(f"{font}: historische Zeile unvollstaendig.")
             if len(glyphs) == 10000:
                 warnings.append(f"{font}: Sicherheitslimit erreicht; moeglicherweise unvollstaendig.")
