@@ -27,7 +27,14 @@ def resource_references(data):
         start = candidates[0]
         if any(start < b and end > a for a, b in spans):
             continue
-        result.add(data[start:end].decode("latin-1"))
+        # SignumNext displays explicit resource paths using Windows-1252.
+        # Preserve undefined CP1252 bytes losslessly rather than dropping a path.
+        raw = data[start:end]
+        try:
+            value = raw.decode("cp1252")
+        except UnicodeDecodeError:
+            value = "".join(bytes([b]).decode("cp1252") if b not in (0x81, 0x8D, 0x8F, 0x90, 0x9D) else chr(b) for b in raw)
+        result.add(value)
     return sorted(result, key=lambda x: (x.casefold(), x))
 
 
