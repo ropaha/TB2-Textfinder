@@ -4,6 +4,23 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
+## [2.0.1] – Release
+
+- Textcounter: kurze Schriftnamen (z. B. G4) anhand validierter 106-Byte-Strukturen erkennen; Verzeichnispfade akzeptierter Schriften erhalten, damit gleichnamige Schriften unterscheidbar bleiben.
+- Textcounter: historische Schriftbezeichnungen und überlappende Schriftkandidaten anhand untersuchter Binärstrukturen korrigiert; TrueType-Schriftzuordnung verbessert. Signum-Gegenproben bestätigen ausgewählte Korrekturen.
+- Regressionstester: Ressourcenprüfung auf alle Dokumente erweitert, validierte Schriftreferenzen wiederverwendet, Systemschriften separat als ungeprüft ausgewiesen. Längenbegrenzte Pfadsuche vermeidet unbeschränkte Regex-Läufe in Binärdaten; explizite Ressourcenpfade werden als Windows-1252 dekodiert.
+- Regressionstester: Ressourcen- und Ergebnisfunktionen während laufender Scans deaktiviert.
+- Abschließender Referenzvergleich im lokalen Testbestand: 14.542 Dateien, 622.846 Zeichen, 60.477 Zeilen, keine Text- oder Ressourcenabweichungen und keine Ordnerfehler. 28.059 Ressourcenreferenzen eindeutig gefunden, 71 nicht im Katalog, 24 mehrdeutig, 145 Systemschriftreferenzen ungeprüft. 89 Dateien bleiben zur Prüfung; diese Ergebnisse sind keine Garantie für andere Signum-Installationen.
+
+
+- Ressourcenprüfung im Negativtester und Regressionstester: lokale Katalogauflösung, SHA-256-identische Kopien, manuell bestätigte Schriftreparatur ohne Überschreiben und separater Ressourcenvergleich für Prüfen/Ressourcen. Anzeige aller Referenzen optional; automatisierte Vergleichstests. Praxistest: fehlende ATOS.BAU erkannt, keine Textabweichungen.
+- Textcounter: STRASSACKER\\SCHWERE BLOCK_1 und ANTIQUA PARABEL_1 erkannt; drei zusätzliche gezählte Dateien, 125 Zeichen und 13 Zeilen. Regressionstest: 14.540 Dateien, 622.810 Zeichen, 60.468 Zeilen.
+- CI: Python 3.14 ergänzt.
+
+- Hochauflösendes Windows-Programmsymbol mit sieben Größen (16–256 Pixel); Build prüft eingebettete Icon-Auflösungen.
+
+- Textcounter: Weitere historische 98-Byte-Schriftstrukturen für EVA2NEU, ANGIE-REGULAR und ANTIQUA PRISMA erkannt. Regressionstest mit 14.540 Dateien: drei neu erkannte Dateien, 14 korrigierte Zählungen, 382 zusätzliche Zeichen und 20 zusätzliche Zeilen; Sollwerte in Signum bestätigt.
+
 ## [2.0.0] – Release (2026-11-27)
 
 - Textcounter: ABCD0854-Schriftprofile für EVA2NEU, KAPTALIS und ANTIQUA PARABEL; Erkennung historischer 613-Byte-Ressourcenblöcke auch nach eingebetteten JPEG-Objekten. Schriftlose Ressourcendokumente werden nicht mehr als unsicher gezählt. Automatische Format- und Negativtests ergänzt. Dateiweiser Regressionstest mit 14.540 unveränderten Dateien: 7 neu gezählte Schriftdateien, 23 zusätzliche Ressourcendateien, 95 verbleibende Prüffälle, keine Regressionen; 622.303 Zeichen und 60.435 Zeilen.

@@ -7,6 +7,7 @@ import os
 import sys
 import queue
 import threading
+import traceback
 from time import perf_counter
 import zipfile
 import hashlib
@@ -15,6 +16,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tb2.metadata import extract_metadata
+from tb2.resource_catalog import load_catalog, save_catalog
+from tb2.resource_catalog_dialog import show_resource_catalog
+from tb2.resource_validation import ResourceIndex
+from tb2.font_repair import font_candidates, repair_target, copy_font, grouped_font_candidates
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
@@ -167,6 +172,7 @@ class App(tk.Tk):
         self.rows: list[tuple[str, str, str]] = []
         self.ignored_paths: set[str] = set()
         self.metadata = {}
+        self.resource_results = {}
         self.filter_var = tk.StringVar(value="Alle auffälligen Dateien")
         self.filter_options = {
             "Alle auffälligen Dateien": None,
@@ -250,6 +256,10 @@ class App(tk.Tk):
         self.version_filter.set("Alle Versionen")
         self.version_filter.pack(side="left", padx=(8, 0))
         self.version_filter.bind("<<ComboboxSelected>>", self.apply_filter)
+        self.resource_filter = ttk.Combobox(filters, state="disabled", width=22, values=("Alle Ressourcen", "Schrift nicht im Katalog", "Schrift mehrdeutig", "Nicht im Katalog", "Mehrdeutig", "Gefunden", "Nicht bestimmbar"))
+        self.resource_filter.set("Alle Ressourcen")
+        self.resource_filter.pack(side="left", padx=(8, 0))
+        self.resource_filter.bind("<<ComboboxSelected>>", self.apply_filter)
         self.mode_var.trace_add("write", self._on_mode_change)
         self.filter_box.bind("<<ComboboxSelected>>", self.apply_filter)
         self.visible_count_var = tk.StringVar(value="Noch keine Ergebnisse")
@@ -258,7 +268,7 @@ class App(tk.Tk):
         results_frame.grid(row=7, column=0, columnspan=3, sticky="nsew")
         results_frame.columnconfigure(0, weight=1)
         results_frame.rowconfigure(0, weight=1)
-        self.tree = ttk.Treeview(results_frame, columns=("category", "path", "detail", "file_version", "exe_version"), show="headings")
+        self.tree = ttk.Treeview(results_frame, columns=("category", "path", "detail", "file_version", "exe_version", "resources"), show="headings")
         configure_result_rows(self.tree)
         self.tree.heading("category", text="Status")
         self.tree.heading("path", text="Dateipfad")
@@ -266,6 +276,8 @@ class App(tk.Tk):
         for column, title in (("file_version", "Dateiversion"), ("exe_version", "Programmversion")):
             self.tree.heading(column, text=title)
             self.tree.column(column, width=120, stretch=False)
+        self.tree.heading("resources", text="Ressourcenstatus")
+        self.tree.column("resources", width=260, stretch=False)
         self.tree.column("category", width=150, minwidth=120, stretch=False, anchor="w")
         self.tree.column("path", width=100, minwidth=100, stretch=False, anchor="w")
         self.tree.column("detail", width=190, minwidth=130, stretch=False, anchor="w")
@@ -287,6 +299,12 @@ class App(tk.Tk):
         ttk.Button(footer, text="Programm beenden", command=self.request_exit).pack(side="right")
         ttk.Button(footer, text="Info", command=self.show_info).pack(side="right", padx=(0, 8))
 
+        self.resource_button = ttk.Button(footer, text="Ressourcen", command=lambda: show_resource_catalog(self))
+        self.resource_button.pack(side="right", padx=(0, 8))
+        self.repair_button = ttk.Button(footer, text="Schrifthilfe", command=self.show_font_repair)
+        self.repair_button.pack(side="right", padx=(0, 8))
+        self.selected_repair_button = ttk.Button(footer, text="Schrift reparieren …", command=self.repair_selected_file, state="disabled")
+        self.selected_repair_button.pack(side="left")
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(7, weight=1)
 
@@ -313,7 +331,9 @@ class App(tk.Tk):
         self.filter_var.set("Alle auffälligen Dateien")
         self.rows = []
         self.metadata = {}
+        self.resource_results = {}
         self.version_filter.set("Alle Versionen")
+        self.resource_filter.set("Alle Ressourcen")
         self.scan_totals = None
         self.scan_summary = ""
         self.apply_filter()
@@ -379,6 +399,10 @@ class App(tk.Tk):
     def _set_inputs_locked(self, locked):
         for widget in (self.folder_entry, self.folder_button, self.recursive_check, self.fast_radio, self.full_radio):
             widget.configure(state="disabled" if locked else "normal")
+        self.resource_button.configure(state="disabled" if locked else "normal")
+        self.repair_button.configure(state="disabled" if locked else "normal")
+        if locked:
+            self.selected_repair_button.configure(state="disabled")
         self.mode_box.configure(state="disabled" if locked else "readonly")
         self.filter_box.configure(state="disabled" if locked or not self.rows else "readonly")
 
@@ -397,6 +421,7 @@ class App(tk.Tk):
         self._set_inputs_locked(True)
         self.rows = []
         self.metadata = {}
+        self.resource_results = {}
         self.version_filter.set("Alle Versionen")
         self.ignored_paths = set()
         self.scan_summary = ""
@@ -439,6 +464,8 @@ class App(tk.Tk):
             self.events.put(("discovery_done", len(files), checked_dirs))
             flagged = []
             metadata = {}
+            resource_results = {}
+            catalog = ResourceIndex(load_catalog())
             recognized = errors = empty = fragments = probably_no_text = 0
             processed = 0
             for index, path in enumerate(files, start=1):
@@ -460,6 +487,9 @@ class App(tk.Tk):
                     try:
                         with path.open("rb") as stream:
                             metadata[str(path.absolute())] = extract_metadata(stream.read(268))
+                            if catalog.digest and category not in ("Fehler", "Leer"):
+                                stream.seek(0)
+                                resource_results[str(path.absolute())] = catalog.check(stream.read())
                     except OSError:
                         metadata[str(path.absolute())] = {}
                     if category == "Fehler":
@@ -474,7 +504,7 @@ class App(tk.Tk):
             self.events.put(("finished", flagged, processed, len(files), recognized,
                              fragments, probably_no_text, empty, errors,
                              self.cancel_scan_event.is_set(), ignored, skipped, checked_dirs,
-                             perf_counter() - self.scan_started_at, metadata))
+                             perf_counter() - self.scan_started_at, metadata, resource_results, catalog.digest))
         except Exception as exc:
             self.events.put(("worker_error", str(exc)))
 
@@ -507,7 +537,7 @@ class App(tk.Tk):
                         return
                     (_, flagged, processed, total, recognized, fragments,
                      probably_no_text, empty, errors, cancelled,
-                     ignored, skipped, checked_dirs, self.scan_elapsed, self.metadata) = event
+                     ignored, skipped, checked_dirs, self.scan_elapsed, self.metadata, self.resource_results, self.resource_digest) = event
                     self.scan_cancelled = cancelled
                     self.scan_discovered = total
                     self.progress.stop()
@@ -515,6 +545,13 @@ class App(tk.Tk):
                     self.rows = flagged
                     self.version_filter.configure(values=("Alle Versionen", *sorted({self.version_values(row[1])[0] for row in flagged})))
                     self.version_filter.set("Alle Versionen")
+                    self.font_repair_candidates = {}
+                    current_catalog = load_catalog()
+                    if current_catalog and ResourceIndex(current_catalog).digest == self.resource_digest:
+                        self.font_repair_candidates = {ref["path"]: bool(font_candidates(current_catalog, ref["path"]))
+                            for refs in self.resource_results.values() for ref in refs
+                            if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"}
+                    self.resource_filter.set("Alle Ressourcen")
                     self.scanning = False
                     self._set_inputs_locked(False)
                     self.apply_filter()
@@ -610,10 +647,244 @@ class App(tk.Tk):
         meta = self.metadata.get(path, {})
         return (meta.get("file_version") or "Unbekannt", meta.get("created_exe_version") or "Unbekannt")
 
+    def repair_selected_file(self):
+        try:
+            self._repair_selected_file()
+        except Exception:
+            details = traceback.format_exc()
+            print(details, file=sys.stderr)
+            messagebox.showerror("Schriftreparatur – Programmfehler", details, parent=self)
+
+    def _repair_selected_file(self):
+        paths = self.selected_paths()
+        if self.scanning or self.exporting:
+            messagebox.showinfo("Schrift reparieren", "Bitte laufende Prüfung oder Export abwarten.", parent=self)
+            return
+        if len(paths) != 1:
+            messagebox.showinfo("Schrift reparieren", "Bitte genau eine Datei markieren.", parent=self)
+            return
+        catalog = load_catalog()
+        if not catalog or ResourceIndex(catalog).digest != getattr(self, "resource_digest", None):
+            messagebox.showinfo("Schrift reparieren", "Bitte zuerst mit dem aktuellen Ressourcenkatalog prüfen.", parent=self)
+            return
+        root = Path(catalog["resource_root"]).resolve()
+        options = []
+        rejected = []
+        for reference in sorted({ref["path"] for ref in self.resource_results.get(paths[0], [])
+                                 if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"}):
+            for entry in grouped_font_candidates(catalog, reference):
+                try:
+                    source = (root / entry["path"]).resolve(strict=True)
+                    target = repair_target(root, source, reference)
+                    if not target.exists():
+                        options.append((reference, entry, source, target))
+                    else:
+                        rejected.append(f"Ziel existiert bereits: {target}")
+                except (OSError, ValueError) as exc:
+                    rejected.append(f"{entry['path']}: {exc}")
+        if not options:
+            messagebox.showinfo("Schrift reparieren", "Keine kopierbaren Ersatzkandidaten gefunden.\n\n" + "\n".join(rejected[:8]), parent=self)
+            return
+
+        def confirm(option, parent):
+            reference, entry, source, target = option
+            if not messagebox.askyesno("Fehlende Schrift reparieren",
+                f"Fehlende Schrift:\n{reference}\n\n"
+                f"Vorgeschlagene Ersatzschrift ({entry['reason']}):\n{source}\n\n"
+                f"Inhaltsgleiche vorhandene Kandidaten: {entry['copies']}\n\n"
+                f"Ziel:\n{target}\n\n"
+                "Die historische Identität ist nicht nachgewiesen. Schrift kopieren?",
+                parent=parent, default="no"):
+                self.status_var.set("Schriftreparatur abgebrochen – keine Datei kopiert.")
+                return
+            try:
+                current = load_catalog()
+                if not current or ResourceIndex(current).digest != ResourceIndex(catalog).digest:
+                    raise ValueError("Ressourcenkatalog wurde geändert. Bitte erneut prüfen.")
+                if repair_target(root, source, reference) != target:
+                    raise ValueError("Zielpfad wurde geändert.")
+                copied = copy_font(source, target, entry.get("sha256"))
+            except (OSError, ValueError) as exc:
+                messagebox.showerror("Schrift reparieren", str(exc), parent=parent)
+                return
+            try:
+                copied["path"] = target.relative_to(root).as_posix()
+                current["resources"][target.suffix[1:].upper()].append(copied)
+                save_catalog(current)
+            except (OSError, ValueError, KeyError) as exc:
+                messagebox.showwarning("Schrift reparieren", f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\nBitte Katalog neu erstellen.", parent=parent)
+            else:
+                messagebox.showinfo("Schrift reparieren", "Schrift kopiert und SHA256 verifiziert. Katalog ergänzt. Bitte in Signum prüfen und erneut scannen.", parent=parent)
+            if parent is not self:
+                parent.destroy()
+
+        if len(options) == 1:
+            confirm(options[0], self)
+            return
+        win = tk.Toplevel(self)
+        win.title("Ersatzschrift auswählen")
+        win.transient(self)
+        frame = ttk.Frame(win, padding=12)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Bitte einen Ersatzkandidaten auswählen:").pack(anchor="w")
+        choice = tk.IntVar(value=0)
+        for i, (reference, entry, source, target) in enumerate(options):
+            ttk.Radiobutton(frame, variable=choice, value=i,
+                text=f"{reference} — {entry['reason']} ({entry['copies']} Kopien)\\n{source}").pack(anchor="w", pady=4)
+        buttons = ttk.Frame(frame)
+        buttons.pack(fill="x", pady=(10, 0))
+        ttk.Button(buttons, text="Abbrechen", command=win.destroy).pack(side="right")
+        def proceed():
+            if 0 <= choice.get() < len(options):
+                confirm(options[choice.get()], win)
+            else:
+                messagebox.showinfo("Schrift reparieren", "Bitte einen Kandidaten auswählen.", parent=win)
+        ttk.Button(buttons, text="Weiter", command=proceed).pack(side="right", padx=8)
+        win.update_idletasks()
+        center_window(win, win.winfo_reqwidth(), win.winfo_reqheight(), parent=self)
+        win.grab_set()
+
+    def show_font_repair(self, selected_path=None):
+        catalog = load_catalog()
+        if not catalog or ResourceIndex(catalog).digest != getattr(self, "resource_digest", None):
+            messagebox.showinfo("Schrifthilfe", "Bitte zuerst mit dem aktuellen Ressourcenkatalog prüfen.", parent=self)
+            return
+        groups = self.resource_results.values() if selected_path is None else [self.resource_results.get(selected_path, [])]
+        missing = sorted({ref["path"] for refs in groups
+                          for ref in refs if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"}, key=str.casefold)
+        if not missing:
+            messagebox.showinfo("Schrifthilfe", "Keine fehlenden Schriftreferenzen im Prüfbericht.", parent=self)
+            return
+        win = tk.Toplevel(self)
+        win.title("Schrifthilfe – mögliche Ersatzdateien")
+        win.geometry("1100x460")
+        if selected_path is not None:
+            ttk.Label(win, text=f"Ausgewählte Datei: {selected_path}", wraplength=1000).pack(padx=10, pady=(8, 0))
+        ttk.Label(win, text="Namensähnlichkeit ist kein Identitätsnachweis. SHA256 vergleicht nur vorhandene Kandidaten.").pack(padx=10, pady=8)
+        frame = ttk.Frame(win)
+        frame.pack(fill="both", expand=True, padx=10)
+        columns = ("reference", "status", "reason", "path", "size", "hash")
+        tree = ttk.Treeview(frame, columns=columns, show="headings", selectmode="extended")
+        configure_result_rows(tree)
+        for key, label, width in zip(columns, ("Gesuchte Schrift", "Ressourcenstatus", "Namensabgleich", "Kandidatenpfad", "Bytes", "SHA256"), (240, 260, 200, 400, 80, 460)):
+            tree.heading(key, text=label)
+            tree.column(key, width=width, stretch=False)
+        y = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
+        x = ttk.Scrollbar(frame, orient="horizontal", command=tree.xview)
+        tree.configure(yscrollcommand=y.set, xscrollcommand=x.set)
+        tree.grid(row=0, column=0, sticky="nsew")
+        y.grid(row=0, column=1, sticky="ns")
+        x.grid(row=1, column=0, sticky="ew")
+        frame.rowconfigure(0, weight=1)
+        frame.columnconfigure(0, weight=1)
+        root = Path(catalog["resource_root"]).resolve()
+        paths = {}
+        for reference in missing:
+            candidates = font_candidates(catalog, reference)
+            if not candidates:
+                tree.insert("", "end", values=(reference, "Fehlt – kein Ersatzkandidat", "", "", "", ""))
+            for entry in candidates:
+                candidate = root / entry["path"]
+                iid = tree.insert("", "end", values=(reference, "Fehlt – Ersatzkandidat gefunden", entry["reason"], str(candidate), entry.get("size", ""), entry.get("sha256", "")))
+                paths[iid] = candidate
+        def open_folder(event=None):
+            selected = tree.selection()
+            candidate = paths.get(selected[0]) if selected else None
+            if candidate is None:
+                return
+            try:
+                resolved = candidate.resolve(strict=True)
+                if not resolved.is_relative_to(root) or not resolved.is_file():
+                    raise OSError("Ungültiger Ressourcenpfad")
+                os.startfile(str(resolved.parent))
+            except OSError as exc:
+                messagebox.showerror("Schrifthilfe", str(exc), parent=win)
+        def repair_selected():
+            selected = tree.selection()
+            if len(selected) != 1 or selected[0] not in paths:
+                messagebox.showinfo("Schrifthilfe", "Bitte genau einen Kandidaten auswählen.", parent=win)
+                return
+            item = selected[0]
+            reference, _, reason, _, _, expected_hash = tree.item(item, "values")
+            try:
+                current = load_catalog()
+                if not current or ResourceIndex(current).digest != ResourceIndex(catalog).digest:
+                    raise ValueError("Ressourcenkatalog wurde geändert. Bitte erneut prüfen.")
+                source = paths[item].resolve(strict=True)
+                target = repair_target(root, source, reference)
+                if target.exists():
+                    raise FileExistsError(str(target))
+                if not messagebox.askyesno("Fehlende Schriftressource ersetzen",
+                    f"Gesuchte Schrift (nicht im Katalog):\n{reference}\n\n"
+                    f"Vorhandene Schrift ({reason}):\n{source}\n\n"
+                    f"Ziel der Kopie:\n{target}\n\n"
+                    "Die Übereinstimmung mit der ursprünglich verwendeten Schrift ist nicht nachweisbar.\n\n"
+                    "Soll die Schrift unter dem fehlenden Namen kopiert werden?", parent=win, default="no"):
+                    return
+                entry = copy_font(source, target, expected_hash)
+            except (OSError, ValueError) as exc:
+                messagebox.showerror("Schrifthilfe", str(exc), parent=win)
+                return
+            try:
+                entry["path"] = target.relative_to(root).as_posix()
+                current["resources"][target.suffix[1:].upper()].append(entry)
+                save_catalog(current)
+            except (OSError, ValueError, KeyError) as exc:
+                messagebox.showwarning("Schrifthilfe", f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\nBitte Katalog neu erstellen.", parent=win)
+                win.destroy()
+                return
+            messagebox.showinfo("Schrifthilfe", "Schrift kopiert und SHA256 verifiziert. Katalog ergänzt. Bitte in Signum prüfen und anschließend einen neuen Prüflauf starten.", parent=win)
+            win.destroy()
+
+        for index, item in enumerate(tree.get_children()):
+            tree.item(item, tags=row_tags(index))
+        style = ttk.Style(tree)
+        body_font = tkfont.Font(root=tree, font=style.lookup("Treeview", "font") or "TkDefaultFont")
+        heading_font = tkfont.Font(root=tree, font=style.lookup("Treeview.Heading", "font") or "TkHeadingFont")
+        padding = max(12, round(body_font.measure("  ")))
+        for i, key in enumerate(columns):
+            width = max([heading_font.measure(tree.heading(key, "text"))] +
+                        [body_font.measure(str(tree.item(item, "values")[i]))
+                         for item in tree.get_children()]) + padding
+            tree.column(key, width=width, minwidth=20, stretch=False)
+        def copy_rows(event=None):
+            rows = ["\t".join(map(str, tree.item(item, "values"))) for item in tree.selection()]
+            if rows:
+                win.clipboard_clear()
+                win.clipboard_append("\n".join(rows))
+            return "break"
+        tree.bind("<Control-c>", copy_rows)
+        tree.bind("<Double-1>", open_folder)
+        buttons = ttk.Frame(win)
+        buttons.pack(fill="x", padx=10, pady=10)
+        ttk.Button(buttons, text="Schließen", command=win.destroy).pack(side="right")
+        ttk.Button(buttons, text="Schrift kopieren", command=repair_selected).pack(side="right", padx=(0, 8))
+        ttk.Button(buttons, text="Ordner öffnen", command=open_folder).pack(side="right", padx=(0, 8))
+
+    def resource_value(self, path):
+        refs = self.resource_results.get(path, [])
+        labels = {"found": "Gefunden", "not_in_catalog": "Nicht im Katalog", "ambiguous": "Mehrdeutig", "unknown": "Nicht bestimmbar"}
+        parts = []
+        for ref in refs:
+            label = labels[ref["status"]]
+            if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog":
+                candidates = getattr(self, "font_repair_candidates", {}).get(ref["path"])
+                if candidates is not None:
+                    label += " – Ersatzkandidat gefunden" if candidates else " – kein Ersatzkandidat"
+            parts.append(f"{label} ({ref['kind']}): {ref['path']}")
+        return "; ".join(parts) or "Nicht bestimmbar"
+
     def filtered_rows(self):
         selected_filter = self.filter_var.get()
         version = self.version_filter.get()
         rows = [row for row in self.rows if version == "Alle Versionen" or self.version_values(row[1])[0] == version]
+        resource = self.resource_filter.get()
+        if resource in ("Schrift nicht im Katalog", "Schrift mehrdeutig"):
+            status = "not_in_catalog" if resource == "Schrift nicht im Katalog" else "ambiguous"
+            rows = [row for row in rows if any(ref["kind"] == "Schrift" and ref["status"] == status for ref in self.resource_results.get(row[1], []))]
+        elif resource != "Alle Ressourcen":
+            status = {"Nicht im Katalog": "not_in_catalog", "Mehrdeutig": "ambiguous", "Gefunden": "found", "Nicht bestimmbar": "unknown"}[resource]
+            rows = [row for row in rows if any(ref["status"] == status for ref in self.resource_results.get(row[1], [])) or (status == "unknown" and not self.resource_results.get(row[1]))]
         if selected_filter == "Ignoriert":
             return [row for row in rows if self.is_ignored(row[1])]
         allowed = self.filter_options.get(selected_filter)
@@ -628,14 +899,16 @@ class App(tk.Tk):
             self.tree.delete(item)
         self.filter_box.configure(state="readonly" if self.rows and not self.scanning and not self.exporting else "disabled")
         self.version_filter.configure(state="readonly" if self.rows and not self.scanning and not self.exporting else "disabled")
+        self.resource_filter.configure(state="readonly" if self.rows and not self.scanning and not self.exporting else "disabled")
         visible = self.filtered_rows()
         for index, (category, path, detail) in enumerate(visible):
             ignored = self.is_ignored(path)
             iid = self.tree.insert("", "end", values=(
-                "Ignoriert" if ignored else category, path, detail, *self.version_values(path)),
+                "Ignoriert" if ignored else category, path, detail, *self.version_values(path), self.resource_value(path)),
                 tags=row_tags(index, "ignored") if ignored else row_tags(index))
             if path in selected_paths:
                 self.tree.selection_add(iid)
+        self._fit_result_columns()
         self.visible_count_var.set(f"{format_number(len(visible))} von {format_number(len(self.rows))} angezeigt")
         self.clear_button.configure(state="normal" if self.rows and not self.scanning and not self.exporting else "disabled")
         state = "normal" if self.rows and not self.scanning and not self.exporting else "disabled"
@@ -644,27 +917,16 @@ class App(tk.Tk):
         self.update_buttons()
 
     def _fit_result_columns(self, rows=None):
-        """Alle drei Spalten an die aktuell sichtbaren Inhalte anpassen."""
-        if rows is None:
-            rows = self.filtered_rows()
-        style = ttk.Style(self)
-        font_name = style.lookup("Treeview", "font") or "TkDefaultFont"
-        font = (tkfont.nametofont(font_name)
-                if isinstance(font_name, str) and font_name in tkfont.names(self)
-                else tkfont.nametofont("TkDefaultFont"))
-        headings = {"category": "Status", "path": "Dateipfad", "detail": "Hinweis"}
-        values = {
-            "category": ["Ignoriert" if self.is_ignored(path) else category
-                         for category, path, detail in rows],
-            "path": [path for category, path, detail in rows],
-            "detail": [detail for category, path, detail in rows],
-        }
-        for column in ("category", "path", "detail"):
-            heading_width = font.measure(headings[column]) + 32
-            content_width = max((font.measure(str(value)) for value in values[column]),
-                                default=0) + 24
-            self.tree.column(column, width=max(heading_width, content_width, 80),
-                             stretch=False)
+        """Alle sichtbaren Spalten an Überschrift und Inhalt anpassen."""
+        style = ttk.Style(self.tree)
+        body = tkfont.Font(root=self.tree, font=style.lookup("Treeview", "font") or "TkDefaultFont")
+        heading = tkfont.Font(root=self.tree, font=style.lookup("Treeview.Heading", "font") or "TkHeadingFont")
+        padding = max(12, body.measure("  "))
+        for i, column in enumerate(self.tree["columns"]):
+            width = max([heading.measure(self.tree.heading(column, "text"))] +
+                        [body.measure(str(self.tree.item(item, "values")[i]))
+                         for item in self.tree.get_children()]) + padding
+            self.tree.column(column, width=width, minwidth=20, stretch=False)
 
     def selected_paths(self):
         """Dateipfade aller ausgewählten Zeilen, auch bei Mehrfachauswahl."""
@@ -677,6 +939,12 @@ class App(tk.Tk):
 
     def update_buttons(self, _event=None):
         paths = self.selected_paths()
+        can_repair = len(paths) == 1 and not self.scanning and not self.exporting and any(
+            ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"
+            and getattr(self, "font_repair_candidates", {}).get(ref["path"], False)
+            for ref in self.resource_results.get(paths[0], [])
+        )
+        self.selected_repair_button.configure(state="normal" if can_repair else "disabled")
         self.open_button.configure(
             state="normal" if len(paths) == 1 and not self.scanning else "disabled")
         states = {self.is_ignored(path) for path in paths}
@@ -692,7 +960,7 @@ class App(tk.Tk):
         lines = []
         for item in selected:
             values = self.tree.item(item, "values")
-            if len(values) == 5:
+            if len(values) == 6:
                 lines.append("\t".join(map(str, values)))
         if lines:
             self.clipboard_clear()
@@ -766,14 +1034,16 @@ class App(tk.Tk):
             f"Gesamtzahl auffälliger Einträge: {format_number(len(self.rows))}",
             f"GUI-Filter (Status): {self.filter_var.get()}",
             f"GUI-Filter (Dateiversion): {self.version_filter.get()}",
+            f"GUI-Filter (Ressourcen): {self.resource_filter.get()}",
+            f"Ressourcenkatalog SHA256: {getattr(self, 'resource_digest', None) or 'Nicht geladen'}",
             f"Zusammenfassung: {self.scan_summary or 'Keine Zusammenfassung verfügbar'}",
             "Hinweis: 'Erkannt' garantiert keine vollständige Texterkennung.",
             "Ein Nichttreffer beweist nicht, dass die Datei keinen Text enthält.",
             "",
-            "Status\tDateipfad\tHinweis\tDateiversion\tProgrammversion\tProgrammname",
+            "Status\tDateipfad\tHinweis\tDateiversion\tProgrammversion\tProgrammname\tRessourcenstatus",
         ]
         lines.extend(
-            f"{'Ignoriert (' + category + ')' if self.is_ignored(path) else category}\t{path}\t{detail}\t" + "\t".join((*self.version_values(path), self.metadata.get(path, {}).get("created_exe_name") or "Unbekannt"))
+            f"{'Ignoriert (' + category + ')' if self.is_ignored(path) else category}\t{path}\t{detail}\t" + "\t".join((*self.version_values(path), self.metadata.get(path, {}).get("created_exe_name") or "Unbekannt", self.resource_value(path)))
             for category, path, detail in self.rows
         )
         if self.access_issues:
@@ -967,6 +1237,7 @@ class App(tk.Tk):
             return
         self.rows = []
         self.metadata = {}
+        self.resource_results = {}
         self.version_filter.set("Alle Versionen")
         self.clear_button.configure(state="disabled")
         self.scan_summary = ""

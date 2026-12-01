@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import struct
 import sys
 import tempfile
 
@@ -37,6 +38,40 @@ def command(key, output, work):
     return cmd + ["--name", name, "--distpath", str(output),
                   "--workpath", str(work), "--specpath", str(work),
                   str(ROOT / (name + ".py"))]
+
+
+def icon_entries(data, group=False):
+    reserved, kind, count = struct.unpack_from("<HHH", data)
+    if reserved != 0 or kind != 1 or not count:
+        raise RuntimeError("Invalid icon directory")
+    stride = 14 if group else 16
+    if len(data) < 6 + count * stride:
+        raise RuntimeError("Truncated icon directory")
+    return {(data[p] or 256, data[p+1] or 256)
+            for p in range(6, 6 + count * stride, stride)}
+
+
+def verify_icon(exe):
+    import pefile
+    expected = {(n, n) for n in (16, 24, 32, 48, 64, 128, 256)}
+    source = icon_entries((ROOT / "images/logo.ico").read_bytes())
+    print(f"ICO source: {sorted(source)}", flush=True)
+    if not expected <= source:
+        raise RuntimeError(f"Source icon missing resolutions: {sorted(expected - source)}")
+    pe = pefile.PE(str(exe))
+    try:
+        groups = []
+        for entry in pe.DIRECTORY_ENTRY_RESOURCE.entries:
+            if entry.id == 14:  # RT_GROUP_ICON
+                for group in entry.directory.entries:
+                    for language in group.directory.entries:
+                        resource = language.data.struct
+                        groups.append(icon_entries(pe.get_data(resource.OffsetToData, resource.Size), group=True))
+        print(f"{exe.name} embedded icon groups: {groups}", flush=True)
+        if not any(expected <= group for group in groups):
+            raise RuntimeError(f"{exe.name}: embedded icon resolutions incomplete")
+    finally:
+        pe.close()
 
 
 def run(cmd):
@@ -97,6 +132,7 @@ def main():
             exe = output / (name + ".exe")
             if not exe.is_file() or exe.stat().st_size == 0:
                 raise RuntimeError(f"Missing or empty executable: {exe}")
+            verify_icon(exe)
         for key in keys:
             name, _ = TARGETS[key]
             exe = stage / "output" / (name + ".exe")

@@ -241,7 +241,9 @@ def _confirmed_counter_glyph(data, q, profile):
     if not (32 <= g[0] <= 126 or g[0] >= 128):
         return False
     if profile == "eva2neu854":
-        return (g[1], g[7:]) in ((0x80, b"\x81\xab\xaa"), (0x81, b"\x81\x8f\xe3"))
+        return (g[1], g[7:]) in ((0x80, b"\x81\xab\xaa"), (0x81, b"\x81\x8f\xe3"), (0x81, b"\x81\xab\xaa"), (0x80, b"\x81\x00\x00"),
+                                 (0x81, b"\x81\x00\x00"), (0x80, b"\x80\x00\x00"),
+                                 (0x81, b"\x81\xba\xe8"), (0x81, b"\x81\x8c\x2e"), (0x81, b"\x81\x92\x24"))
     if profile == "lucida98":
         return ((g[1] in (0x7F, 0x80, 0x81) and g[7:] == b"\x81\x00\x00")
                 or (g[1] == 0x80 and g[7:] in (b"\x80\x81\x64", b"\x80\x49\x10", b"\x80\x58\xa4", b"\x80\x1c\x0f"))
@@ -261,7 +263,8 @@ def _confirmed_counter_glyph(data, q, profile):
     if profile == "breitnut98":
         return g[1] in (0x80, 0x81) and g[7] in (0x80, 0x81)
     if profile == "ttf98":
-        return g[1] in (0x7F, 0x80, 0x81) and g[7:] == b"\x81\x00\x00"
+        # Historical TrueType lines also use marker 0x82 (ABCD0820).
+        return g[1] in (0x7F, 0x80, 0x81, 0x82) and g[7:] == b"\x81\x00\x00"
     if profile == "eva106":
         return ((g[1] in (0x7D, 0x80) and g[7:] == b"\x81\x00\x00")
                 or (g[1] == 0x7D and g[7:] == b"\x80\x27\xb7"))
@@ -289,8 +292,24 @@ def _counter_font_entries(data: bytes):
                 and all(data[q + 1] in (0x7E, 0x80, 0x81, 0x82)
                         and data[q + 7:q + 10] == b"\x81\x00\x00"
                         for q in (pos, pos + 106))):
-            entries.append((match.start(), match.group(1).decode("ascii"),
-                            pos, 106, False))
+            start = match.start()
+            font = match.group(1).decode("ascii")
+            # A validated length-prefixed header takes precedence over
+            # printable bytes left in the fixed-size font field.
+            if start:
+                length = data[start - 1]
+                prefix = len(b"Signum Standard\\")
+                if prefix + 2 <= length < len(match.group(0)):
+                    leaf = data[start + prefix:start + length]
+                    count = data[start + 285]
+                    if (re.fullmatch(rb"[A-Za-z][A-Za-z0-9_-]{1,30}", leaf)
+                            and count >= 2
+                            and pos + (count - 1) * 106 + 10 <= len(data)
+                            and all(data[q + 1] in (0x7E, 0x80, 0x81, 0x82)
+                                    and data[q + 7:q + 10] == b"\x81\x00\x00"
+                                    for q in range(pos, pos + count * 106, 106))):
+                        font = leaf.decode("ascii")
+            entries.append((start, font, pos, 106, False))
 
     # EVA2NEU V1.1 (Referenz: 2008 00 035.TB2): 98-Byte-Glyphen
     # mit Steuerbyte 0x7D und festem Abschlussmarker. Der Schriftname
@@ -315,9 +334,24 @@ def _counter_font_entries(data: bytes):
         raw = data[start:start + length]
         if _LEGACY_TEXT.fullmatch(raw) is None and raw not in (b"CG TIMES (W1)", b"STRASSACKER\\PR\xe4GNANT", b"STRASSACKER-2007\\PR\xe4GNANT"):
             continue
+        value = raw.decode("latin-1")
+        # Kurze Schriftnamen nur mit vollstaendig bestaetigter
+        # 106-Byte-Zeile akzeptieren; historische EK-Regel bleibt erhalten.
+        short_font = re.split(r"[\\/]", value)[-1]
+        if short_font != "EK" and re.fullmatch(r"[A-Za-z][A-Za-z0-9]", short_font):
+            pos = start + 343
+            if pos + 116 <= len(data):
+                count = data[start + 285]
+                if (count >= 2 and pos + (count - 1) * 106 + 10 <= len(data)
+                        and all(data[q] >= 32
+                                and data[q + 1] in (0x7E, 0x80, 0x81, 0x82)
+                                and data[q + 7:q + 10] == b"\x81\x00\x00"
+                                for q in range(pos, pos + count * 106, 106))):
+                    entries = [e for e in entries if e[0] != start]
+                    entries.append((start, short_font, pos, 106, "short106"))
+            continue
         if length == 2 and raw != b"EK":
             continue
-        value = raw.decode("latin-1")
         # Count-bounded profiles confirmed against Signum text entry.
         profile = None
         if raw == b"LUCIDA CALLIGRAPHY":
@@ -344,9 +378,10 @@ def _counter_font_entries(data: bytes):
                 _confirmed_counter_glyph(data, start + 343 + k * 98, "eva2neu854")
                 for k in range(data[start + 285])):
             profile, offset, stride, count_offset = "eva2neu854", 343, 98, 285
-        elif raw in (b"EVA12", b"EVA4", b"GROTESK3", b"EVA2NEU", b"KAPTALIS"):
+        elif raw in (b"EVA12", b"EVA4", b"GROTESK3", b"EVA2NEU", b"KAPTALIS", b"ANGIE-REGULAR"):
             profile, offset, stride, count_offset = "eva98", 343, 98, 285
-        elif raw in (b"STRASSACKER-2007\\ANTIQUA PRISMA", b"STRASSACKER-2007\\ANTIQUA PARABEL", b"EK",
+        elif raw in (b"STRASSACKER\\ANTIQUA PRISMA", b"STRASSACKER-2007\\ANTIQUA PRISMA", b"STRASSACKER-2007\\ANTIQUA PARABEL", b"EK",
+                     b"STRASSACKER\\ANTIQUA PARABEL_1", b"STRASSACKER\\SCHWERE BLOCK_1",
                      b"STRASSACKER\\PR\xe4GNANT", b"STRASSACKER-2007\\SCHWERE BLOCK",
                      b"STRASSACKER-2007\\PR\xe4GNANT"):
             profile, offset, stride, count_offset = "named98", 343, 98, 285
@@ -435,7 +470,7 @@ def _counter_font_entries(data: bytes):
                 continue
         if re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{2,30}", font) is None:
             continue
-        if font.endswith("SK"):
+        if font.endswith("SK") and value.casefold() != "ablage\\grotesk":
             font = font[:-2]
         if font.endswith("i") and font[:-1].upper().startswith("GROTESK"):
             font = font[:-1]
@@ -611,7 +646,7 @@ def extract_counter_lines(data: bytes):
         boundary = entries[i + 1][0] if i + 1 < len(entries) else len(data)
         glyphs = bytearray()
         confirmed = legacy in ("breitnut98", "ttf98", "ehrfried80", "eva98", "named98", "block98", "eva106", "cg98", "kaptal98", "lucida98", "bronze106", "eva4_106", "lapidar106", "eva2neu854")
-        limit = data[start + (47 if legacy == "ehrfried80" else 285)] if confirmed else data[start + 285] if stride == 587 or legacy in ('eva2p12', 'grotesk1_number', 'grotesk1_single') else 10000
+        limit = data[start + (47 if legacy == "ehrfried80" else 285)] if confirmed else data[start + 285] if stride == 587 or legacy in ('short106', 'eva2p12', 'grotesk1_number', 'grotesk1_single') else 10000
         while pos + 10 <= len(data) and pos < boundary and len(glyphs) < limit:
             if confirmed:
                 valid = _confirmed_counter_glyph(data, pos, legacy)
@@ -626,7 +661,7 @@ def extract_counter_lines(data: bytes):
             elif font == "EVA2NEU V1.1" and stride == 98:
                 valid = (data[pos + 1] in (0x7D, 0x80, 0x81)
                          and data[pos + 7:pos + 10] == b"\x81\x00\x00")
-            elif legacy:
+            elif legacy and legacy != 'short106':
                 valid = ((data[pos + 1] in (0x80, 0x81, 0x82)
                           and data[pos + 7] in (0x80, 0x81))
                          or (data[pos + 1] in (0x7E, 0x7F)
@@ -639,8 +674,20 @@ def extract_counter_lines(data: bytes):
             glyphs.append(data[pos])
             pos += stride
         if glyphs:
+            # Preserve the directory of the accepted font header, without
+            # changing glyph validation or the established leaf normalization.
+            raw = data[start:start + data[start - 1]] if start else b""
+            if b"\\" in raw or b"/" in raw:
+                value = raw.decode("latin-1").replace("/", "\\")
+                directory, leaf = value.rsplit("\\", 1)
+                if (directory and (leaf.casefold() == font.casefold()
+                        or leaf.casefold().startswith(font.casefold() + ".")
+                        or re.sub(r"D BT$", "", leaf).strip().casefold() == font.casefold())):
+                    font = directory + "\\" + font
+            elif data[start:start + 16] == b"Signum Standard\\":
+                font = "Signum Standard\\" + font
             lines.append((font, bytes(glyphs)))
-            if (confirmed or stride == 587 or legacy in ('eva2p12', 'grotesk1_number', 'grotesk1_single')) and len(glyphs) != limit:
+            if (confirmed or stride == 587 or legacy in ('short106', 'eva2p12', 'grotesk1_number', 'grotesk1_single')) and len(glyphs) != limit:
                 warnings.append(f"{font}: historische Zeile unvollstaendig.")
             if len(glyphs) == 10000:
                 warnings.append(f"{font}: Sicherheitslimit erreicht; moeglicherweise unvollstaendig.")
