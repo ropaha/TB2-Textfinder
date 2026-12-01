@@ -9,6 +9,7 @@ from tb2.analyzer import analyze, export_report
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
 from tb2 import dialogs
+from tb2.settings import load_folder, remember_folder
 from tb2.window_position import center_window
 from tb2.build_identity import window_title
 
@@ -23,7 +24,7 @@ class App(tk.Tk):
         apply_window_icon(self)
         center_window(self, 920, 600)
         self.minsize(720, 440)
-        self.folder = tk.StringVar()
+        self.folder = tk.StringVar(value=load_folder())
         self.status = tk.StringVar(value="Ordner auswählen.")
         self.report = None
         self.stop = Event()
@@ -70,15 +71,17 @@ class App(tk.Tk):
         self.after(100, self.poll)
 
     def pick(self):
-        path = filedialog.askdirectory(parent=self)
+        path = filedialog.askdirectory(parent=self, initialdir=self.folder.get() or None)
         if path:
             self.folder.set(path)
+            remember_folder(path)
 
     def run_scan(self):
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
             messagebox.showerror("Ordner", "Bitte einen gültigen Ordner auswählen.", parent=self)
             return
-        root = self.folder.get()
+        root = self.folder.get().strip()
+        remember_folder(root)
         self.report = None
         self.stop.clear()
         self.tree.delete(*self.tree.get_children())
