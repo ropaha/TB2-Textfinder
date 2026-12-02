@@ -4,7 +4,7 @@ import os
 from time import perf_counter
 
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog, messagebox, font as tkfont
 from threading import Thread, Event
 from queue import Queue, Empty
 from tb2.analyzer import analyze, WARNING_LABELS
@@ -13,7 +13,7 @@ from tb2.version import APP_VERSION
 from tb2 import dialogs, analyzer_review
 from tb2.formatting import format_number
 from tb2.result_rows import configure_result_rows, row_tags
-from tb2.settings import load_folder, remember_folder
+from tb2.settings import load_folder, remember_folder, load_option, bind_option
 from tb2.window_position import center_window
 from tb2.build_identity import window_title
 
@@ -30,6 +30,9 @@ class App(tk.Tk):
         self.minsize(850, 440)
         self.folder = tk.StringVar(value=load_folder())
         self.status = tk.StringVar(value="Ordner auswählen.")
+        self.include_ignored = tk.BooleanVar(value=load_option("analyzer_include_ignored", False))
+        bind_option(self.include_ignored, "analyzer_include_ignored")
+        self.review_summary = tk.StringVar(value="")
         self.report = None
         self.details = []
         self.fingerprints = {}
@@ -63,6 +66,11 @@ class App(tk.Tk):
         self.bar.pack(fill="x", pady=6)
         ttk.Label(frame, textvariable=self.status, wraplength=680).pack(anchor="w")
         ttk.Label(frame, text="Dateiformate – erkannte Werte, keine Vollständigkeitsgarantie").pack(anchor="w", pady=(12, 4))
+        options = ttk.Frame(frame)
+        options.pack(fill="x", pady=(0, 6))
+        self.include_checkbox = ttk.Checkbutton(options, text="Ignorierte Prüffälle berücksichtigen", variable=self.include_ignored, command=self.render_results)
+        self.include_checkbox.pack(side="left")
+        ttk.Label(options, textvariable=self.review_summary).pack(side="right")
         columns = ("version", "files", "chars", "lines", "warnings", "empty")
         table = ttk.Frame(frame)
         table.pack(fill="both", expand=True)
@@ -103,13 +111,24 @@ class App(tk.Tk):
         if self.report is None:
             return
         keys = ("files", "characters", "lines", "with_warnings", "without_lines")
-        rows = sorted(self.report["formats"].items(), key=lambda item: item[0].casefold())
+        groups = {version: dict(group) for version, group in self.report["formats"].items()}
+        totals = dict(self.report["totals"])
+        checked = 0
+        for path, version, chars, lines, warnings, codes in self.details:
+            if not self.is_reviewed(path):
+                continue
+            checked += 1
+            if not self.include_ignored.get():
+                for key, subtract in (("with_warnings", bool(warnings)), ("without_lines", not lines)):
+                    groups[version][key] = groups[version].get(key, 0) - subtract
+                    totals[key] = totals.get(key, 0) - subtract
+        self.review_summary.set(f"{format_number(len(self.details) - checked)} offen | {format_number(checked)} geprüft")
+        rows = sorted(groups.items(), key=lambda item: item[0].casefold())
         if self.sort_column == "version":
             rows.sort(key=lambda item: item[0].casefold(), reverse=self.sort_descending)
         else:
             key = dict(zip(("files", "chars", "lines", "warnings", "empty"), keys))[self.sort_column]
             rows.sort(key=lambda item: item[1].get(key, 0), reverse=self.sort_descending)
-        totals = self.report["totals"]
         self.tree.insert("", "end", values=("Gesamt", format_number(totals.get("processed", 0)),
                          *(format_number(totals.get(k, 0)) for k in keys[1:])), tags=("row_total",))
         for index, (version, group) in enumerate(rows):
@@ -190,8 +209,12 @@ class App(tk.Tk):
             open_button.configure(state="disabled")
             ignore_button.configure(state="disabled")
             undo_button.configure(state="disabled")
+        style = ttk.Style(tree)
+        body_font = tkfont.Font(root=tree, font=style.lookup("Treeview", "font") or "TkDefaultFont")
+        heading_font = tkfont.Font(root=tree, font=style.lookup("Treeview.Heading", "font") or "TkHeadingFont")
+        reason_width = max([heading_font.measure("Warnungsgrund ▼")] + [body_font.measure(reason(r[5], r[3])) for r in rows]) + 24
         for col in columns:
-            width = {"name": 145, "version": 95, "chars": 65, "lines": 60, "reason": 205, "status": 95, "path": 420}[col]
+            width = {"name": 145, "version": 95, "chars": 65, "lines": 60, "reason": reason_width, "status": 95, "path": 420}[col]
             tree.column(col, width=width, minwidth=45 if col in ("chars", "lines") else 70, stretch=col == "path",
                         anchor="e" if col in ("chars", "lines") else "w")
         def open_file(event=None):
@@ -223,6 +246,7 @@ class App(tk.Tk):
             except (OSError, ValueError) as exc:
                 messagebox.showerror("Prüfstatus", str(exc), parent=dialog)
                 return
+            self.render_results()
             for flag, refresh in list(self.review_renderers.items()):
                 if self.detail_windows[flag].winfo_exists():
                     refresh()
@@ -255,6 +279,7 @@ class App(tk.Tk):
         root = self.folder.get().strip()
         remember_folder(root)
         self.report = None
+        self.review_summary.set("")
         self.details = []
         for dialog in self.detail_windows.values():
             if dialog.winfo_exists():
@@ -271,7 +296,7 @@ class App(tk.Tk):
         self.stop.clear()
         self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
-        for widget in (self.start, self.choose, self.entry, self.review_button):
+        for widget in (self.start, self.choose, self.entry, self.review_button, self.include_checkbox):
             widget.configure(state="disabled")
         self.cancel.configure(state="normal")
         self.status.set("Dateien werden gesucht …")
@@ -303,7 +328,7 @@ class App(tk.Tk):
                     if self.closing:
                         self.destroy()
                         return
-                    for widget in (self.start, self.choose, self.entry):
+                    for widget in (self.start, self.choose, self.entry, self.include_checkbox):
                         widget.configure(state="normal")
                     self.cancel.configure(state="disabled")
                     if kind == "error":
