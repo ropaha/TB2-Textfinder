@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from threading import Thread, Event
 from queue import Queue, Empty
-from tb2.analyzer import analyze, export_report, WARNING_LABELS
+from tb2.analyzer import analyze, WARNING_LABELS
 from tb2.counter import counter_lines, SPACE_CODE
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
@@ -19,7 +19,7 @@ from tb2.window_position import center_window
 from tb2.build_identity import window_title
 
 APP_TITLE = "Signum Analyzer"
-INFO_TEXT = "Analysiert Signum-Dokumente und erstellt datensparsame technische Diagnosepakete. Quelldateien werden ausschließlich gelesen. Die Erkennung ist noch nicht vollständig."
+INFO_TEXT = "Analysiert Signum-Dokumente und verwaltet offene Prüffälle. Quelldateien werden ausschließlich gelesen. Die Erkennung ist noch nicht vollständig."
 
 
 class App(tk.Tk):
@@ -37,7 +37,6 @@ class App(tk.Tk):
         self.reviews = {}
         self.review_renderers = {}
         self.detail_windows = {}
-        self.result_filter = tk.StringVar(value="Alle")
         self.sort_column = "version"
         self.sort_descending = False
         self.started_at = None
@@ -58,23 +57,13 @@ class App(tk.Tk):
         row.pack(fill="x", pady=6)
         self.start = ttk.Button(row, text="Analyse starten", command=self.run_scan)
         self.cancel = ttk.Button(row, text="Abbrechen", command=self.stop.set, state="disabled")
-        self.export = ttk.Button(row, text="Diagnose-ZIP speichern …", command=self.save, state="disabled")
-        self.warning_button = ttk.Button(row, text="Dateien mit Warnungen",
-                                         command=lambda: self.show_details(True), state="disabled")
-        self.empty_button = ttk.Button(row, text="Dateien ohne Zeilen",
-                                       command=lambda: self.show_details(False), state="disabled")
-        for button in (self.start, self.cancel, self.warning_button, self.empty_button, self.export):
+        self.review_button = ttk.Button(row, text="Zu prüfende Dateien", command=self.show_details, state="disabled")
+        for button in (self.start, self.cancel, self.review_button):
             button.pack(side="left", padx=(0, 8))
         self.bar = ttk.Progressbar(frame, mode="determinate")
         self.bar.pack(fill="x", pady=6)
         ttk.Label(frame, textvariable=self.status, wraplength=680).pack(anchor="w")
         ttk.Label(frame, text="Dateiformate – erkannte Werte, keine Vollständigkeitsgarantie").pack(anchor="w", pady=(12, 4))
-        filter_row = ttk.Frame(frame)
-        filter_row.pack(fill="x", pady=(0, 6))
-        ttk.Label(filter_row, text="Filter:").pack(side="left", padx=(0, 8))
-        for option in ("Alle", "Mit Warnungen", "Ohne Zeilen"):
-            ttk.Radiobutton(filter_row, text=option, value=option, variable=self.result_filter,
-                            command=self.render_results).pack(side="left", padx=(0, 12))
         columns = ("version", "files", "chars", "lines", "warnings", "empty")
         table = ttk.Frame(frame)
         table.pack(fill="both", expand=True)
@@ -88,7 +77,7 @@ class App(tk.Tk):
         self.tree.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
-        ttk.Label(frame, text="Nur lesender Zugriff. Export enthält keine Namen, Pfade, Texte oder Binärdaten.").pack(anchor="w", pady=8)
+        ttk.Label(frame, text="Nur lesender Zugriff auf Signum-Dokumente. Prüfentscheidungen werden lokal gespeichert.").pack(anchor="w", pady=8)
         footer = ttk.Frame(frame)
         footer.pack(fill="x", pady=(10, 0))
         ttk.Button(footer, text="Programm beenden", command=self.close).pack(side="right")
@@ -121,18 +110,9 @@ class App(tk.Tk):
         else:
             key = dict(zip(("files", "chars", "lines", "warnings", "empty"), keys))[self.sort_column]
             rows.sort(key=lambda item: item[1].get(key, 0), reverse=self.sort_descending)
-        filter_key = {"Mit Warnungen": "with_warnings", "Ohne Zeilen": "without_lines"}.get(
-            self.result_filter.get())
-        if filter_key:
-            rows = [(version, group) for version, group in rows if group.get(filter_key, 0) > 0]
-        if filter_key:
-            self.tree.insert("", "end", values=("Teilsumme",
-                             *(format_number(sum(group.get(k, 0) for _, group in rows)) for k in keys)),
-                             tags=("row_total",))
-        else:
-            totals = self.report["totals"]
-            self.tree.insert("", "end", values=("Gesamt", format_number(totals.get("processed", 0)),
-                             *(format_number(totals.get(k, 0)) for k in keys[1:])), tags=("row_total",))
+        totals = self.report["totals"]
+        self.tree.insert("", "end", values=("Gesamt", format_number(totals.get("processed", 0)),
+                         *(format_number(totals.get(k, 0)) for k in keys[1:])), tags=("row_total",))
         for index, (version, group) in enumerate(rows):
             self.tree.insert("", "end", values=(version, *(format_number(group.get(k, 0)) for k in keys)),
                              tags=row_tags(index))
@@ -140,26 +120,16 @@ class App(tk.Tk):
     def is_reviewed(self, path):
         return analyzer_review.matching(self.reviews, path, self.fingerprints.get(path))
 
-    def update_review_stats(self):
-        if self.report is None:
-            return
-        stats = {}
-        for label, rows in (("warnings", [r for r in self.details if r[4]]),
-                            ("without_lines", [r for r in self.details if r[3] == 0]),
-                            ("unique", self.details)):
-            checked = sum(self.is_reviewed(r[0]) for r in rows)
-            stats[label] = {"total": len(rows), "reviewed_no_text": checked, "open": len(rows) - checked}
-        self.report["review_statistics"] = stats
-
-    def show_details(self, warnings):
+    def show_details(self):
+        warnings = "review"
         existing = self.detail_windows.get(warnings)
         if existing is not None and existing.winfo_exists():
             existing.lift()
             return
-        rows = [r for r in self.details if (r[4] if warnings else r[3] == 0)]
+        rows = list(self.details)
         dialog = tk.Toplevel(self)
         self.detail_windows[warnings] = dialog
-        title = "Dateien mit Warnungen" if warnings else "Dateien ohne Zeilen"
+        title = "Zu prüfende Dateien"
         dialog.title(f"{title} – {APP_TITLE}")
         center_window(dialog, 1050, 550, parent=self)
         dialog.minsize(650, 320)
@@ -181,7 +151,7 @@ class App(tk.Tk):
         table.pack(fill="both", expand=True)
         table.columnconfigure(0, weight=1)
         table.rowconfigure(0, weight=1)
-        columns = ("name", "version", "chars", "lines", "reason", "status", "path") if warnings else ("name", "version", "chars", "lines", "status", "path")
+        columns = ("name", "version", "chars", "lines", "reason", "status", "path")
         tree = ttk.Treeview(table, columns=columns, show="headings", selectmode="browse")
         configure_result_rows(tree)
         tree.grid(row=0, column=0, sticky="nsew")
@@ -195,8 +165,8 @@ class App(tk.Tk):
         titles = {"name": "Dateiname", "version": "Dateiversion", "chars": "Zeichen",
                   "lines": "Zeilen", "reason": "Warnungsgrund", "status": "Prüfstatus", "path": "Dateipfad"}
         titles = {col: titles[col] for col in columns}
-        def reason(codes):
-            return "; ".join(WARNING_LABELS[c] for c in codes)
+        def reason(codes, lines):
+            return "; ".join(([ "Keine Zeilen" ] if not lines else []) + [WARNING_LABELS[c] for c in codes])
         def render(column=None):
             if column is not None:
                 sort[1] = not sort[1] if sort[0] == column else column in ("chars", "lines")
@@ -209,14 +179,14 @@ class App(tk.Tk):
             def key(row):
                 path, version, chars, lines, _, codes = row
                 return {"name": Path(path).name.casefold(), "version": version.casefold(),
-                        "chars": chars, "lines": lines, "reason": reason(codes).casefold(), "status": self.is_reviewed(path), "path": path.casefold()}[sort[0]]
+                        "chars": chars, "lines": lines, "reason": reason(codes, lines).casefold(), "status": self.is_reviewed(path), "path": path.casefold()}[sort[0]]
             checked = sum(self.is_reviewed(r[0]) for r in rows)
             summary.set(f"{format_number(len(rows))} Dateien | {format_number(len(rows)-checked)} offen | {format_number(checked)} geprüft")
             visible = [r for r in rows if review_filter.get() == "all" or
                        self.is_reviewed(r[0]) == (review_filter.get() == "checked")]
             for index, (path, version, chars, lines, _, codes) in enumerate(sorted(visible, key=key, reverse=sort[1])):
                 item = tree.insert("", "end", values=(Path(path).name, version, format_number(chars),
-                                   format_number(lines), *((reason(codes),) if warnings else ()), "Kein Text" if self.is_reviewed(path) else "Offen", path), tags=row_tags(index))
+                                   format_number(lines), reason(codes, lines), "Kein Text" if self.is_reviewed(path) else "Offen", path), tags=row_tags(index))
                 paths[item] = path
             open_button.configure(state="disabled")
             data_button.configure(state="disabled")
@@ -261,7 +231,6 @@ class App(tk.Tk):
             except (OSError, ValueError) as exc:
                 messagebox.showerror("Prüfstatus", str(exc), parent=dialog)
                 return
-            self.update_review_stats()
             for flag, refresh in list(self.review_renderers.items()):
                 if self.detail_windows[flag].winfo_exists():
                     refresh()
@@ -368,7 +337,7 @@ class App(tk.Tk):
         self.stop.clear()
         self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
-        for widget in (self.start, self.choose, self.entry, self.export, self.warning_button, self.empty_button):
+        for widget in (self.start, self.choose, self.entry, self.review_button):
             widget.configure(state="disabled")
         self.cancel.configure(state="normal")
         self.status.set("Dateien werden gesucht …")
@@ -407,11 +376,9 @@ class App(tk.Tk):
                         self.status.set("Analyse fehlgeschlagen.")
                         continue
                     self.report, self.details, self.fingerprints = value
-                    self.update_review_stats()
                     value = self.report
                     totals = value["totals"]
-                    self.warning_button.configure(state="normal" if totals.get("with_warnings") else "disabled")
-                    self.empty_button.configure(state="normal" if totals.get("without_lines") else "disabled")
+                    self.review_button.configure(state="normal" if self.details else "disabled")
                     state = "Fertig" if value["complete"] else "Unvollständig / abgebrochen"
                     elapsed = perf_counter() - self.started_at
                     self.status.set(f"{state}: {format_number(totals.get('processed', 0))} Dateien | "
@@ -420,26 +387,9 @@ class App(tk.Tk):
                                     f"{format_number(sum(value['errors'].values()))} Fehler | "
                                     f"Dauer: {format_number(elapsed, 2)} s")
                     self.render_results()
-                    self.export.configure(state="normal")
         except Empty:
             pass
         self.after(100, self.poll)
-
-    def save(self):
-        if self.report is None:
-            return
-        if not messagebox.askyesno("Diagnoseexport", "Aggregierte technische Daten als ZIP speichern? "
-                                  "Bitte vor Weitergabe prüfen.", parent=self):
-            return
-        path = filedialog.asksaveasfilename(parent=self, defaultextension=".zip",
-                                            initialfile="Signum-Diagnose.zip", confirmoverwrite=True,
-                                            filetypes=[("ZIP", "*.zip")])
-        if path:
-            try:
-                export_report(self.report, path, overwrite=True)
-                messagebox.showinfo("Export", "Diagnosepaket gespeichert.", parent=self)
-            except OSError:
-                messagebox.showerror("Export", "Diagnosepaket konnte nicht gespeichert werden.", parent=self)
 
     def show_info(self):
         dialogs.show_info(self, APP_TITLE, INFO_TEXT)
