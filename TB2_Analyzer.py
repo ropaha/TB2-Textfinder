@@ -302,6 +302,19 @@ class App(tk.Tk):
             return
         root = self.folder.get().strip()
         remember_folder(root)
+        resource_root = None
+        if self.resource_enabled.get():
+            detected = find_resource_root(root)
+            resource_root = self.resource_root.get().strip() or detected
+            if not resource_root or not Path(resource_root).is_dir():
+                self.pick_resource()
+                resource_root = self.resource_root.get().strip()
+            if not resource_root or not Path(resource_root).is_dir():
+                messagebox.showerror("Ressourcen", "Bitte einen gültigen Signum-Stammordner auswählen.", parent=self)
+                return
+            self.resource_root.set(str(resource_root))
+        self.resource_details = []
+        self.resource_button.configure(state="disabled")
         self.report = None
         self.review_summary.set("")
         self.details = []
@@ -336,8 +349,8 @@ class App(tk.Tk):
                 report = analyze(root, self.stop, progress, details=details, fingerprints=fingerprints,
                                  resource_root=resource_root, resource_details=resource_details)
                 self.events.put(("done", (report, details, fingerprints, resource_details)))
-            except Exception:
-                self.events.put(("error", None))
+            except Exception as exc:
+                self.events.put(("error", f"{type(exc).__name__}: {exc}"))
         self.worker = Thread(target=work, daemon=True)
         self.worker.start()
 
@@ -359,6 +372,7 @@ class App(tk.Tk):
                     self.cancel.configure(state="disabled")
                     if kind == "error":
                         self.status.set("Analyse fehlgeschlagen.")
+                        messagebox.showerror("Analyse", value, parent=self)
                         continue
                     self.report, self.details, self.fingerprints, self.resource_details = value
                     self.resource_button.configure(state="normal" if self.report["resource_checked"] else "disabled")
