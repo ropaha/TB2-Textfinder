@@ -15,7 +15,7 @@ from tb2.version import APP_VERSION
 from tb2 import muster, counter, metadata, jpeg_fast, scanner
 
 
-def analyze(root, stop=None, progress=None):
+def analyze(root, stop=None, progress=None, *, details=None):
     root = Path(root)
     if not root.is_dir():
         raise NotADirectoryError(root)
@@ -45,6 +45,8 @@ def analyze(root, stop=None, progress=None):
             totals["lines"] += len(lines)
             totals["with_warnings"] += bool(warnings)
             totals["without_lines"] += not lines
+            if details is not None and (warnings or not lines):
+                details.append((str(path.absolute()), key, chars, len(lines), bool(warnings)))
         except OSError:
             errors["read_error"] += 1
         except Exception:
