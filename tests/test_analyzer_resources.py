@@ -35,3 +35,18 @@ def test_cancelled_inventory(tmp_path):
     stop.set()
     result = inventory_resources(tmp_path, stop)
     assert not any(result["complete_directories"].values())
+
+
+def test_reference_status(tmp_path):
+    from tb2.analyzer_resources import check_resources
+    from tb2.resource_validation import ResourceIndex
+
+    (tmp_path / "FNT").mkdir()
+    inventory = inventory_resources(tmp_path)
+    index = ResourceIndex(inventory)
+    refs = check_resources(index, inventory, b"", ["EVA4", "TTF\\Arial"], [])
+    assert {ref["path"]: ref["status"] for ref in refs} == {
+        "EVA4": "not_in_catalog", "TTF\\Arial": "system_font"}
+    path = b"ORN\\WAPPEN.ORN"
+    refs = check_resources(index, inventory, bytes([len(path)]) + path, [], [])
+    assert refs[0]["status"] == "unknown"
