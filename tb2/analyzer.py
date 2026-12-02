@@ -5,6 +5,8 @@ from threading import Event
 import hashlib
 import json
 import zipfile
+import os
+import tempfile
 
 from tb2.counter import counter_lines, SPACE_CODE
 from tb2.metadata import extract_metadata
@@ -64,7 +66,20 @@ def analyze(root, stop=None, progress=None):
     }
 
 
-def export_report(report, destination):
-    """Create a new ZIP only; never overwrite an existing file."""
-    with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("summary.json", json.dumps(report, ensure_ascii=True, indent=2))
+def export_report(report, destination, *, overwrite=False):
+    """Write a ZIP; replace an existing destination only when authorized."""
+    if not overwrite:
+        with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("summary.json", json.dumps(report, ensure_ascii=True, indent=2))
+        return
+    destination = Path(destination)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=destination.parent, suffix=".tmp", delete=False) as handle:
+            temporary = Path(handle.name)
+        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("summary.json", json.dumps(report, ensure_ascii=True, indent=2))
+        os.replace(temporary, destination)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
