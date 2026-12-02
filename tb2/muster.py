@@ -285,9 +285,9 @@ def _confirmed_counter_glyph(data, q, profile):
     return g[1] in (0x84, 0x85) and g[7:] == b"\x81\x00\x00"
 
 
-def _eva2neu_variable(data, start, boundary):
+def _eva2neu_variable(data, start, boundary, file_header=None):
     """ABCD0853: length-prefixed contour blocks followed by 72-byte glyphs."""
-    if data[:4] != b"\x53\x08\xcd\xab" or start + 359 > boundary:
+    if (file_header if file_header is not None else data[:4]) != b"\x53\x08\xcd\xab" or start + 359 > boundary:
         return None
     count = data[start + 285]
     if not count:
@@ -316,7 +316,7 @@ def _eva2neu_variable(data, start, boundary):
     return bytes(glyphs)
 
 
-def _counter_font_entries(data: bytes):
+def _counter_font_entries(data: bytes, file_header=None):
     """(Position, Schrift, erster Glyphenoffset, Abstand, Altformat).
 
     Die historischen Felder beginnen mit einem Laengenbyte. Ein Dateipfad
@@ -374,8 +374,8 @@ def _counter_font_entries(data: bytes):
         if _LEGACY_TEXT.fullmatch(raw) is None and raw not in (b"BRONZE\\STRASSACKER\\PR\xc4GNANT", b"CG TIMES (W1)", b"STRASSACKER\\PR\xe4GNANT", b"STRASSACKER-2007\\PR\xe4GNANT"):
             continue
         value = raw.decode("latin-1")
-        if raw == b"EVA2NEU" and data[:4] == b"\x53\x08\xcd\xab":
-            if _eva2neu_variable(data, start, len(data)) is not None:
+        if raw == b"EVA2NEU" and (file_header if file_header is not None else data[:4]) == b"\x53\x08\xcd\xab":
+            if _eva2neu_variable(data, start, len(data), file_header) is not None:
                 entries = [e for e in entries if e[0] != start]
                 entries.append((start, value, start + 355, 0, "eva2neu_variable"))
                 continue
@@ -692,11 +692,11 @@ def historical_resource_document(data):
     return tuple(result)
 
 
-def extract_counter_lines(data: bytes):
+def extract_counter_lines(data: bytes, *, file_header=None):
     """Liefert ([(Schriftsatz, Glyphenbytes)], Warnungen)."""
     if historical_resource_document(data) is not None:
         return [], []
-    entries = _counter_font_entries(data)
+    entries = _counter_font_entries(data, file_header)
     lines = []
     warnings = []
     if not entries:
@@ -706,7 +706,7 @@ def extract_counter_lines(data: bytes):
     for i, (start, font, pos, stride, legacy) in enumerate(entries):
         boundary = entries[i + 1][0] if i + 1 < len(entries) else len(data)
         if legacy == "eva2neu_variable":
-            variable = _eva2neu_variable(data, start, boundary)
+            variable = _eva2neu_variable(data, start, boundary, file_header)
             if variable is None:
                 warnings.append(f"{font}: historische Zeile unvollstaendig.")
             else:
