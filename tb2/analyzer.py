@@ -36,7 +36,7 @@ def warning_code(message):
     return "other"
 
 
-def analyze(root, stop=None, progress=None, *, details=None):
+def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None):
     root = Path(root)
     if not root.is_dir():
         raise NotADirectoryError(root)
@@ -74,6 +74,8 @@ def analyze(root, stop=None, progress=None, *, details=None):
                 format_warning_counts.setdefault(key, Counter()).update(codes)
             if details is not None and (warnings or not lines):
                 details.append((str(path.absolute()), key, chars, len(lines), bool(warnings), codes))
+                if fingerprints is not None:
+                    fingerprints[str(path.absolute())] = hashlib.sha256(data).hexdigest()
         except OSError:
             errors["read_error"] += 1
         except Exception:
