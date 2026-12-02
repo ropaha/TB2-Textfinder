@@ -191,8 +191,8 @@ class App(tk.Tk):
                 paths[item] = path
             open_button.configure(state="disabled")
         for col in columns:
-            width = {"name": 150, "version": 110, "chars": 80, "lines": 80, "reason": 260, "path": 550}[col]
-            tree.column(col, width=width, minwidth=60, stretch=col == "path",
+            width = {"name": 145, "version": 95, "chars": 65, "lines": 60, "reason": 205, "path": 420}[col]
+            tree.column(col, width=width, minwidth=45 if col in ("chars", "lines") else 70, stretch=col == "path",
                         anchor="e" if col in ("chars", "lines") else "w")
         def open_file(event=None):
             if event is not None:
