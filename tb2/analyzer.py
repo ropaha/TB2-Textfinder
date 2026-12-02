@@ -15,6 +15,27 @@ from tb2.version import APP_VERSION
 from tb2 import muster, counter, metadata, jpeg_fast, scanner
 
 
+WARNING_LABELS = {
+    "unknown_font_format": "Kein bekanntes Schriftformat",
+    "incomplete_historical_line": "Historische Zeile unvollständig",
+    "safety_limit": "Sicherheitslimit erreicht",
+    "unknown_structure": "Unbekannte Struktur",
+    "other": "Sonstige Warnung",
+}
+
+
+def warning_code(message):
+    if message.startswith("Kein bekanntes Schriftformat gefunden:"):
+        return "unknown_font_format"
+    if message.endswith(": historische Zeile unvollstaendig."):
+        return "incomplete_historical_line"
+    if message.endswith(": Sicherheitslimit erreicht; moeglicherweise unvollstaendig."):
+        return "safety_limit"
+    if message.endswith(": unbekannte Struktur, nicht gezaehlt."):
+        return "unknown_structure"
+    return "other"
+
+
 def analyze(root, stop=None, progress=None, *, details=None):
     root = Path(root)
     if not root.is_dir():
@@ -25,6 +46,8 @@ def analyze(root, stop=None, progress=None, *, details=None):
         root, True, stop, lambda exc: errors.update(["directory_error"]))
     formats = {}
     totals = Counter()
+    warning_counts = Counter()
+    format_warning_counts = {}
     for index, path in enumerate(paths, 1):
         if stop.is_set():
             break
@@ -45,8 +68,12 @@ def analyze(root, stop=None, progress=None, *, details=None):
             totals["lines"] += len(lines)
             totals["with_warnings"] += bool(warnings)
             totals["without_lines"] += not lines
+            codes = tuple(sorted({warning_code(w) for w in warnings}))
+            warning_counts.update(codes)
+            if codes:
+                format_warning_counts.setdefault(key, Counter()).update(codes)
             if details is not None and (warnings or not lines):
-                details.append((str(path.absolute()), key, chars, len(lines), bool(warnings)))
+                details.append((str(path.absolute()), key, chars, len(lines), bool(warnings), codes))
         except OSError:
             errors["read_error"] += 1
         except Exception:
@@ -54,7 +81,7 @@ def analyze(root, stop=None, progress=None, *, details=None):
         if progress:
             progress(index, len(paths))
     return {
-        "schema": 1,
+        "schema": 2,
         "analyzer_version": APP_VERSION,
         "mode": "fast",
         "parser_hashes": {m.__name__: hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
@@ -64,6 +91,8 @@ def analyze(root, stop=None, progress=None, *, details=None):
         "directories": directories,
         "totals": dict(totals),
         "formats": {key: dict(value) for key, value in formats.items()},
+        "warning_counts": dict(warning_counts),
+        "format_warning_counts": {key: dict(counts) for key, counts in format_warning_counts.items()},
         "errors": dict(errors),
     }
 
