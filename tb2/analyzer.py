@@ -1,19 +1,13 @@
-"""Privacy-first aggregate diagnostics; no source paths or document text exported."""
+"""Local aggregate analysis and review candidates."""
 from collections import Counter
 from pathlib import Path
 from threading import Event
 import hashlib
-import json
-import zipfile
-import os
-import tempfile
-import sys
 
 from tb2.counter import counter_lines, SPACE_CODE
 from tb2.metadata import extract_metadata
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
-from tb2 import muster, counter, metadata, jpeg_fast, scanner
 
 
 WARNING_LABELS = {
@@ -87,9 +81,6 @@ def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None):
         "schema": 2,
         "analyzer_version": APP_VERSION,
         "mode": "fast",
-        "parser_hashes": ({} if getattr(sys, "frozen", False) else
-                          {m.__name__: hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
-                           for m in (muster, counter, metadata, jpeg_fast, scanner)}),
         "complete": not stop.is_set() and not errors and totals["processed"] == len(paths),
         "discovered": len(paths),
         "directories": directories,
@@ -100,21 +91,3 @@ def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None):
         "errors": dict(errors),
     }
 
-
-def export_report(report, destination, *, overwrite=False):
-    """Write a ZIP; replace an existing destination only when authorized."""
-    if not overwrite:
-        with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr("summary.json", json.dumps(report, ensure_ascii=True, indent=2))
-        return
-    destination = Path(destination)
-    temporary = None
-    try:
-        with tempfile.NamedTemporaryFile(dir=destination.parent, suffix=".tmp", delete=False) as handle:
-            temporary = Path(handle.name)
-        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr("summary.json", json.dumps(report, ensure_ascii=True, indent=2))
-        os.replace(temporary, destination)
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
