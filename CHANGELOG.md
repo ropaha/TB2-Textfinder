@@ -6,6 +6,8 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unveröffentlicht] – Entwicklungsbranch dev
 
+## [2.1.0] – Release (2026-12-02)
+
 - Neues Anwenderprogramm Signum Analyzer: lokale Bestandsanalyse, Dateiversionsstatistik, offene Prüffälle und dauerhaft gespeicherte manuelle Prüfentscheidungen mit Filter.
 - Erweiterte historische Schriftprofile einschließlich BRUSH, EVA2NEU, EVA4, KAPTALIS, CLASSICA BOLD, GROTESK1 und Bronzevarianten sowie Einzelzeichenprofile für PAPE und RUSTIKAL.
 - Einheitliche Programmnamen; lokaler Build und GitHub-Workflows für drei Anwender-EXEs.
