@@ -55,4 +55,12 @@ def show_resources(parent, report, details):
 
     tree.bind("<Double-1>", open_file)
     ttk.Button(body, text="Schließen", command=dialog.destroy).pack(side="right")
-    ttk.Button(body, text="Datei öffnen", command=open_file).pack(side="right", padx=8)
+    open_button = ttk.Button(body, text="Datei öffnen", command=open_file, state="disabled")
+    open_button.pack(side="right", padx=8)
+
+    def selection_changed(_event):
+        selected = tree.selection()
+        open_button.configure(state="normal" if len(selected) == 1 and selected[0] in paths else "disabled")
+
+    tree.configure(selectmode="browse")
+    tree.bind("<<TreeviewSelect>>", selection_changed)
