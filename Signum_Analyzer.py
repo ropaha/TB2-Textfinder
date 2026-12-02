@@ -1,5 +1,6 @@
 """Local Signum Analyzer prototype (Tkinter)."""
 from pathlib import Path
+import os
 from time import perf_counter
 
 import tkinter as tk
@@ -30,6 +31,8 @@ class App(tk.Tk):
         self.folder = tk.StringVar(value=load_folder())
         self.status = tk.StringVar(value="Ordner auswählen.")
         self.report = None
+        self.details = []
+        self.detail_windows = {}
         self.result_filter = tk.StringVar(value="Alle")
         self.sort_column = "version"
         self.sort_descending = False
@@ -53,6 +56,14 @@ class App(tk.Tk):
         self.cancel = ttk.Button(row, text="Abbrechen", command=self.stop.set, state="disabled")
         self.export = ttk.Button(row, text="Diagnose-ZIP speichern …", command=self.save, state="disabled")
         for button in (self.start, self.cancel, self.export):
+            button.pack(side="left", padx=(0, 8))
+        detail_row = ttk.Frame(frame)
+        detail_row.pack(fill="x", pady=(0, 6))
+        self.warning_button = ttk.Button(detail_row, text="Dateien mit Warnungen",
+                                         command=lambda: self.show_details(True), state="disabled")
+        self.empty_button = ttk.Button(detail_row, text="Dateien ohne Zeilen",
+                                       command=lambda: self.show_details(False), state="disabled")
+        for button in (self.warning_button, self.empty_button):
             button.pack(side="left", padx=(0, 8))
         self.bar = ttk.Progressbar(frame, mode="determinate")
         self.bar.pack(fill="x", pady=6)
@@ -126,6 +137,84 @@ class App(tk.Tk):
             self.tree.insert("", "end", values=(version, *(format_number(group.get(k, 0)) for k in keys)),
                              tags=row_tags(index))
 
+    def show_details(self, warnings):
+        existing = self.detail_windows.get(warnings)
+        if existing is not None and existing.winfo_exists():
+            existing.lift()
+            return
+        rows = [r for r in self.details if (r[4] if warnings else r[3] == 0)]
+        dialog = tk.Toplevel(self)
+        self.detail_windows[warnings] = dialog
+        title = "Dateien mit Warnungen" if warnings else "Dateien ohne Zeilen"
+        dialog.title(f"{title} – {APP_TITLE}")
+        center_window(dialog, 1050, 550, parent=self)
+        dialog.minsize(650, 320)
+        dialog.transient(self)
+        apply_window_icon(dialog)
+        body = ttk.Frame(dialog, padding=12)
+        body.pack(fill="both", expand=True)
+        ttk.Label(body, text=f"{format_number(len(rows))} {title}").pack(anchor="w", pady=(0, 8))
+        footer = ttk.Frame(body)
+        footer.pack(side="bottom", fill="x", pady=(8, 0))
+        table = ttk.Frame(body)
+        table.pack(fill="both", expand=True)
+        table.columnconfigure(0, weight=1)
+        table.rowconfigure(0, weight=1)
+        columns = ("name", "version", "chars", "lines", "path")
+        tree = ttk.Treeview(table, columns=columns, show="headings", selectmode="browse")
+        configure_result_rows(tree)
+        tree.grid(row=0, column=0, sticky="nsew")
+        vertical = ttk.Scrollbar(table, orient="vertical", command=tree.yview)
+        vertical.grid(row=0, column=1, sticky="ns")
+        horizontal = ttk.Scrollbar(table, orient="horizontal", command=tree.xview)
+        horizontal.grid(row=1, column=0, sticky="ew")
+        tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+        paths = {}
+        sort = ["name", False]
+        titles = dict(zip(columns, ("Dateiname", "Dateiversion", "Zeichen", "Zeilen", "Dateipfad")))
+        def render(column=None):
+            if column is not None:
+                sort[1] = not sort[1] if sort[0] == column else column in ("chars", "lines")
+                sort[0] = column
+            tree.delete(*tree.get_children())
+            paths.clear()
+            for key, label in titles.items():
+                arrow = (" ▼" if sort[1] else " ▲") if key == sort[0] else ""
+                tree.heading(key, text=label + arrow, command=lambda c=key: render(c))
+            def key(row):
+                path, version, chars, lines, _ = row
+                return {"name": Path(path).name.casefold(), "version": version.casefold(),
+                        "chars": chars, "lines": lines, "path": path.casefold()}[sort[0]]
+            for index, (path, version, chars, lines, _) in enumerate(sorted(rows, key=key, reverse=sort[1])):
+                item = tree.insert("", "end", values=(Path(path).name, version, format_number(chars),
+                                   format_number(lines), path), tags=row_tags(index))
+                paths[item] = path
+            open_button.configure(state="disabled")
+        for col, width in zip(columns, (150, 110, 80, 80, 550)):
+            tree.column(col, width=width, minwidth=60, stretch=col == "path",
+                        anchor="e" if col in ("chars", "lines") else "w")
+        def open_file(event=None):
+            if event is not None:
+                item = tree.identify_row(event.y)
+                if tree.identify_region(event.x, event.y) != "cell" or not item:
+                    return
+            else:
+                selected = tree.selection()
+                if not selected:
+                    return
+                item = selected[0]
+            try:
+                os.startfile(paths[item])
+            except (OSError, AttributeError):
+                messagebox.showerror("Öffnen", "Datei konnte nicht geöffnet werden. Bitte Dateizuordnung und Pfad prüfen.", parent=dialog)
+        ttk.Button(footer, text="Schließen", command=dialog.destroy).pack(side="right")
+        open_button = ttk.Button(footer, text="Öffnen", command=open_file, state="disabled")
+        open_button.pack(side="right", padx=(0, 8))
+        tree.bind("<<TreeviewSelect>>", lambda _: open_button.configure(
+            state="normal" if tree.selection() else "disabled"))
+        tree.bind("<Double-1>", open_file)
+        render()
+
     def pick(self):
         path = filedialog.askdirectory(parent=self, initialdir=self.folder.get() or None)
         if path:
@@ -139,10 +228,15 @@ class App(tk.Tk):
         root = self.folder.get().strip()
         remember_folder(root)
         self.report = None
+        self.details = []
+        for dialog in self.detail_windows.values():
+            if dialog.winfo_exists():
+                dialog.destroy()
+        self.detail_windows.clear()
         self.stop.clear()
         self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
-        for widget in (self.start, self.choose, self.entry, self.export):
+        for widget in (self.start, self.choose, self.entry, self.export, self.warning_button, self.empty_button):
             widget.configure(state="disabled")
         self.cancel.configure(state="normal")
         self.status.set("Dateien werden gesucht …")
@@ -152,7 +246,9 @@ class App(tk.Tk):
                 def progress(i, total):
                     if i == 1 or i == total or i % 20 == 0:
                         self.events.put(("progress", (i, total)))
-                self.events.put(("done", analyze(root, self.stop, progress)))
+                details = []
+                report = analyze(root, self.stop, progress, details=details)
+                self.events.put(("done", (report, details)))
             except Exception:
                 self.events.put(("error", None))
         self.worker = Thread(target=work, daemon=True)
@@ -177,8 +273,11 @@ class App(tk.Tk):
                     if kind == "error":
                         self.status.set("Analyse fehlgeschlagen.")
                         continue
-                    self.report = value
+                    self.report, self.details = value
+                    value = self.report
                     totals = value["totals"]
+                    self.warning_button.configure(state="normal" if totals.get("with_warnings") else "disabled")
+                    self.empty_button.configure(state="normal" if totals.get("without_lines") else "disabled")
                     state = "Fertig" if value["complete"] else "Unvollständig / abgebrochen"
                     elapsed = perf_counter() - self.started_at
                     self.status.set(f"{state}: {format_number(totals.get('processed', 0))} Dateien | "
