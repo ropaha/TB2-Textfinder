@@ -23,6 +23,10 @@ APP_TITLE = "Signum Analyzer"
 INFO_TEXT = "Analysiert Signum-Dokumente und verwaltet offene Prüffälle. Quelldateien werden ausschließlich gelesen. Die Erkennung ist noch nicht vollständig."
 
 
+def normalize_path(path):
+    return os.path.normpath(path) if path else ""
+
+
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -30,14 +34,14 @@ class App(tk.Tk):
         apply_window_icon(self)
         center_window(self, 920, 600)
         self.minsize(850, 440)
-        self.folder = tk.StringVar(value=load_folder())
+        self.folder = tk.StringVar(value=normalize_path(load_folder()))
         self.status = tk.StringVar(value="Ordner auswählen.")
         self.include_ignored = tk.BooleanVar(value=load_option("analyzer_include_ignored", False))
         bind_option(self.include_ignored, "analyzer_include_ignored")
         self.review_summary = tk.StringVar(value="")
         self.resource_enabled = tk.BooleanVar(value=load_option("analyzer_resource_enabled", False))
         bind_option(self.resource_enabled, "analyzer_resource_enabled")
-        self.resource_root = tk.StringVar(value=load_option("analyzer_resource_root", ""))
+        self.resource_root = tk.StringVar(value=normalize_path(load_option("analyzer_resource_root", "")))
         bind_option(self.resource_root, "analyzer_resource_root")
         self.resource_details = []
         self.report = None
@@ -285,13 +289,13 @@ class App(tk.Tk):
     def pick(self):
         path = filedialog.askdirectory(parent=self, initialdir=self.folder.get() or None)
         if path:
-            self.folder.set(path)
+            self.folder.set(normalize_path(path))
             remember_folder(path)
 
     def pick_resource(self):
         path = filedialog.askdirectory(parent=self, initialdir=self.resource_root.get() or self.folder.get() or None)
         if path:
-            self.resource_root.set(path)
+            self.resource_root.set(normalize_path(path))
 
     def show_resource_results(self):
         show_resources(self, self.report, self.resource_details)
@@ -300,7 +304,8 @@ class App(tk.Tk):
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
             messagebox.showerror("Ordner", "Bitte einen gültigen Ordner auswählen.", parent=self)
             return
-        root = self.folder.get().strip()
+        root = normalize_path(self.folder.get().strip())
+        self.folder.set(root)
         remember_folder(root)
         resource_root = None
         if self.resource_enabled.get():
@@ -312,7 +317,7 @@ class App(tk.Tk):
             if not resource_root or not Path(resource_root).is_dir():
                 messagebox.showerror("Ressourcen", "Bitte einen gültigen Signum-Stammordner auswählen.", parent=self)
                 return
-            self.resource_root.set(str(resource_root))
+            self.resource_root.set(normalize_path(str(resource_root)))
         self.resource_details = []
         self.resource_button.configure(state="disabled")
         self.report = None
