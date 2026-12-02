@@ -4,6 +4,7 @@ import re
 DESCRIPTIONS = {
     "textfinder": "Signum TB2-Textfinder",
     "textcounter": "Signum TB2-Textcounter",
+    "analyzer": "Signum Analyzer",
 }
 
 
