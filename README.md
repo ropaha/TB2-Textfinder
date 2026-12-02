@@ -4,7 +4,7 @@
 
 Ein kleines Windows-Programm zum Durchsuchen von `.TB2`-Dateien nach Texten, die in unterschiedlichen Signum-/SignumNext-Dateigenerationen gespeichert sein können.
 
-**Aktueller Entwicklungsstand:** 2.1.0-dev (letztes Release: 2.0.1). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
+**Aktuelles Release:** 2.1.0. · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
 
 ![TB2-Textfinder Projektbanner](images/banner.svg)
 
