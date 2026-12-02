@@ -259,6 +259,14 @@ def _confirmed_counter_glyph(data, q, profile):
     if profile == "bronze106":
         return ((g[1] in (0x80, 0x81) and g[7:] == b"\x81\x00\x00")
                 or (g[0] == 0x2E and g[1] == 0x81 and g[7:] == b"\x81\xdb\xb6"))
+    if profile == "classica106":
+        return g[1] in (0x80, 0x81) and g[7:] == b"\x81\x00\x00"
+    if profile == "grotesk1_106":
+        return g[1] == 0x7D and g[7:] == b"\x81\x00\x00"
+    if profile == "rustikal_single":
+        return g[1] == 0x82 and g[7:] == b"\x81\x00\x00"
+    if profile == "pape_single":
+        return g[1] == 0x83 and g[7:] == b"\x81\x00\x00"
     if profile == "marker7f106":
         return g[1] == 0x7F and g[7:] == b"\x81\x00\x00"
     if profile == "eva4_106":
@@ -417,7 +425,17 @@ def _counter_font_entries(data: bytes, file_header=None):
             profile, offset, stride, count_offset = "cg98", 343, 98, 285
         elif raw == b"KAPTAL2":
             profile, offset, stride, count_offset = "kaptal98", 343, 98, 285
-        elif raw in (b"BRONZE\\STRASSACKER\\SCHWERE BLOCK", b"BRONZE\\STRASSACKER\\PR\xc4GNANT"):
+        elif raw == b"ZUSATZSCHRIFTEN\\CLASSICA BOLD":
+            profile, offset, stride, count_offset = "classica106", 343, 106, 285
+        elif raw == b"GROTESK1" and start + 285 < len(data) and data[start + 285] >= 2 and all(
+                _confirmed_counter_glyph(data, start + 343 + k * 106, "grotesk1_106")
+                for k in range(data[start + 285])):
+            profile, offset, stride, count_offset = "grotesk1_106", 343, 106, 285
+        elif raw == b"BRONZE\\STRASSACKER\\RUSTIKAL" and (file_header if file_header is not None else data[:4]) == b"\x14\x11\xcd\xab":
+            profile, offset, stride, count_offset = "rustikal_single", 343, 106, 285
+        elif raw == b"PAPE" and (file_header if file_header is not None else data[:4]) == b"\x54\x08\xcd\xab":
+            profile, offset, stride, count_offset = "pape_single", 343, 106, 285
+        elif raw in (b"BRONZE\\STRASSACKER\\SCHWERE BLOCK HELL DUNKEL", b"BRONZE\\STRASSACKER\\SCHWERE BLOCK", b"BRONZE\\STRASSACKER\\PR\xc4GNANT"):
             profile, offset, stride, count_offset = "bronze106", 343, 106, 285
         elif raw == b"LAPIDAR1":
             profile, offset, stride, count_offset = "lapidar106", 343, 106, 285
@@ -453,7 +471,7 @@ def _counter_font_entries(data: bytes, file_header=None):
         if profile and start + count_offset < len(data):
             count = data[start + count_offset]
             pos = start + offset
-            if (2 <= count <= 255
+            if ((count == 1 if profile in ("rustikal_single", "pape_single") else 2 <= count <= 255)
                     and pos + (count - 1) * stride + 10 <= len(data)
                     and all(_confirmed_counter_glyph(data, pos + k * stride, profile)
                             for k in range(count))):
@@ -713,7 +731,7 @@ def extract_counter_lines(data: bytes, *, file_header=None):
                 lines.append((font, variable))
             continue
         glyphs = bytearray()
-        confirmed = legacy in ("breitnut98", "ttf98", "ehrfried80", "eva98", "named98", "block98", "eva106", "cg98", "kaptal98", "lucida98", "bronze106", "eva4_106", "lapidar106", "eva2neu854", "marker7f106", "brush587")
+        confirmed = legacy in ("breitnut98", "ttf98", "ehrfried80", "eva98", "named98", "block98", "eva106", "cg98", "kaptal98", "lucida98", "bronze106", "eva4_106", "lapidar106", "eva2neu854", "marker7f106", "brush587", "classica106", "grotesk1_106", "rustikal_single", "pape_single")
         limit = data[start + (47 if legacy == "ehrfried80" else 285)] if confirmed else data[start + 285] if stride == 587 or legacy in ('short106', 'eva2p12', 'grotesk1_number', 'grotesk1_single') else 10000
         while pos + 10 <= len(data) and pos < boundary and len(glyphs) < limit:
             if confirmed:
