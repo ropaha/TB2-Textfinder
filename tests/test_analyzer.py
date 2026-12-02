@@ -31,6 +31,19 @@ class AnalyzerTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 export_report(report, target)
 
+    def test_confirmed_overwrite_replaces_zip(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "report.zip"
+            export_report({"old": True}, target)
+            export_report({"new": True}, target, overwrite=True)
+            with zipfile.ZipFile(target) as archive:
+                self.assertEqual(archive.namelist(), ["summary.json"])
+                self.assertEqual(json.loads(archive.read("summary.json")), {"new": True})
+            with self.assertRaises(TypeError):
+                export_report({"invalid": object()}, target, overwrite=True)
+            with zipfile.ZipFile(target) as archive:
+                self.assertEqual(json.loads(archive.read("summary.json")), {"new": True})
+
     def test_cancelled_scan_is_incomplete(self):
         with tempfile.TemporaryDirectory() as folder:
             stop = Event()
