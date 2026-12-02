@@ -6,7 +6,7 @@ from pathlib import Path
 from threading import Event
 from unittest.mock import patch
 
-from tb2.analyzer import analyze, export_report
+from tb2.analyzer import analyze, export_report, warning_code
 
 
 class AnalyzerTests(unittest.TestCase):
@@ -18,7 +18,9 @@ class AnalyzerTests(unittest.TestCase):
                     [("PRIVATE_FONT", b"ABC\xfa")], ["PRIVATE_WARNING"])):
                 details = []
                 report = analyze(root, details=details)
-            self.assertEqual(details, [(str(root / "PRIVATE_CUSTOMER.TB2"), "unknown", 3, 1, True)])
+            self.assertEqual(details, [(str(root / "PRIVATE_CUSTOMER.TB2"), "unknown", 3, 1, True, ("other",))])
+            self.assertEqual(report["warning_counts"], {"other": 1})
+            self.assertEqual(report["format_warning_counts"], {"unknown": {"other": 1}})
             self.assertTrue(report["complete"])
             self.assertEqual(report["totals"]["characters"], 3)
             self.assertEqual(report["totals"]["lines"], 1)
@@ -32,6 +34,16 @@ class AnalyzerTests(unittest.TestCase):
                 self.assertNotIn(str(root), raw)
             with self.assertRaises(FileExistsError):
                 export_report(report, target)
+
+    def test_warning_categories(self):
+        for message, code in (
+            ("Kein bekanntes Schriftformat gefunden: nicht als 0 Zeichen interpretieren.", "unknown_font_format"),
+            ("PRIVATE_FONT: historische Zeile unvollstaendig.", "incomplete_historical_line"),
+            ("PRIVATE_FONT: Sicherheitslimit erreicht; moeglicherweise unvollstaendig.", "safety_limit"),
+            ("PRIVATE_FONT bei Offset 42: unbekannte Struktur, nicht gezaehlt.", "unknown_structure"),
+            ("PRIVATE_WARNING", "other"),
+        ):
+            self.assertEqual(warning_code(message), code)
 
     def test_confirmed_overwrite_replaces_zip(self):
         with tempfile.TemporaryDirectory() as folder:
