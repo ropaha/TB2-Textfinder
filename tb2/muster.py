@@ -257,7 +257,7 @@ def _confirmed_counter_glyph(data, q, profile):
     if profile == "bronze106":
         return g[1] in (0x80, 0x81) and g[7:] == b"\x81\x00\x00"
     if profile == "eva4_106":
-        return g[1] == 0x7D and g[7:] == b"\x81\x00\x00"
+        return g[1] in (0x7D, 0x7F) and g[7:] == b"\x81\x00\x00"
     if profile == "lapidar106":
         return g[1] == 0x84 and g[7:] == b"\x81\x00\x00"
     if profile == "breitnut98":
