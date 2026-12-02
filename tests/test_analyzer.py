@@ -16,7 +16,9 @@ class AnalyzerTests(unittest.TestCase):
             (root / "PRIVATE_CUSTOMER.TB2").write_bytes(b"PRIVATE_TEXT")
             with patch("tb2.analyzer.counter_lines", return_value=(
                     [("PRIVATE_FONT", b"ABC\xfa")], ["PRIVATE_WARNING"])):
-                report = analyze(root)
+                details = []
+                report = analyze(root, details=details)
+            self.assertEqual(details, [(str(root / "PRIVATE_CUSTOMER.TB2"), "unknown", 3, 1, True)])
             self.assertTrue(report["complete"])
             self.assertEqual(report["totals"]["characters"], 3)
             self.assertEqual(report["totals"]["lines"], 1)
