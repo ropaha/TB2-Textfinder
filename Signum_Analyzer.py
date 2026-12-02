@@ -27,7 +27,7 @@ class App(tk.Tk):
         self.title(window_title(APP_TITLE, APP_VERSION))
         apply_window_icon(self)
         center_window(self, 920, 600)
-        self.minsize(720, 440)
+        self.minsize(850, 440)
         self.folder = tk.StringVar(value=load_folder())
         self.status = tk.StringVar(value="Ordner auswählen.")
         self.report = None
@@ -55,15 +55,11 @@ class App(tk.Tk):
         self.start = ttk.Button(row, text="Analyse starten", command=self.run_scan)
         self.cancel = ttk.Button(row, text="Abbrechen", command=self.stop.set, state="disabled")
         self.export = ttk.Button(row, text="Diagnose-ZIP speichern …", command=self.save, state="disabled")
-        for button in (self.start, self.cancel, self.export):
-            button.pack(side="left", padx=(0, 8))
-        detail_row = ttk.Frame(frame)
-        detail_row.pack(fill="x", pady=(0, 6))
-        self.warning_button = ttk.Button(detail_row, text="Dateien mit Warnungen",
+        self.warning_button = ttk.Button(row, text="Dateien mit Warnungen",
                                          command=lambda: self.show_details(True), state="disabled")
-        self.empty_button = ttk.Button(detail_row, text="Dateien ohne Zeilen",
+        self.empty_button = ttk.Button(row, text="Dateien ohne Zeilen",
                                        command=lambda: self.show_details(False), state="disabled")
-        for button in (self.warning_button, self.empty_button):
+        for button in (self.start, self.cancel, self.warning_button, self.empty_button, self.export):
             button.pack(side="left", padx=(0, 8))
         self.bar = ttk.Progressbar(frame, mode="determinate")
         self.bar.pack(fill="x", pady=6)
