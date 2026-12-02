@@ -8,6 +8,8 @@ from tb2.counter import counter_lines, SPACE_CODE
 from tb2.metadata import extract_metadata
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
+from tb2.analyzer_resources import inventory_resources, check_resources
+from tb2.resource_validation import ResourceIndex
 
 
 WARNING_LABELS = {
@@ -31,7 +33,7 @@ def warning_code(message):
     return "other"
 
 
-def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None):
+def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None, resource_root=None, resource_details=None):
     root = Path(root)
     if not root.is_dir():
         raise NotADirectoryError(root)
@@ -39,6 +41,9 @@ def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None):
     errors = Counter()
     paths, directories = discover_files(
         root, True, stop, lambda exc: errors.update(["directory_error"]))
+    inventory = inventory_resources(resource_root, stop) if resource_root is not None else None
+    index_resources = ResourceIndex(inventory) if inventory is not None else None
+    resource_counts = Counter()
     formats = {}
     totals = Counter()
     warning_counts = Counter()
@@ -54,6 +59,11 @@ def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None):
             group = formats.setdefault(key, Counter())
             group["files"] += 1
             lines, warnings = counter_lines(data, "fast")
+            if index_resources is not None:
+                for ref in check_resources(index_resources, inventory, data, [font for font, _ in lines], warnings):
+                    resource_counts[ref["status"]] += 1
+                    if resource_details is not None and ref["status"] not in ("found", "system_font"):
+                        resource_details.append((str(path.absolute()), ref))
             chars = sum(sum(c != SPACE_CODE for c in glyphs) for _, glyphs in lines)
             group["characters"] += chars
             group["lines"] += len(lines)
@@ -89,5 +99,8 @@ def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None):
         "warning_counts": dict(warning_counts),
         "format_warning_counts": {key: dict(counts) for key, counts in format_warning_counts.items()},
         "errors": dict(errors),
+        "resource_counts": dict(resource_counts),
+        "resource_errors": inventory["errors"] if inventory is not None else [],
+        "resource_checked": inventory is not None,
     }
 
