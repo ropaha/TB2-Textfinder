@@ -285,6 +285,37 @@ def _confirmed_counter_glyph(data, q, profile):
     return g[1] in (0x84, 0x85) and g[7:] == b"\x81\x00\x00"
 
 
+def _eva2neu_variable(data, start, boundary):
+    """ABCD0853: length-prefixed contour blocks followed by 72-byte glyphs."""
+    if data[:4] != b"\x53\x08\xcd\xab" or start + 359 > boundary:
+        return None
+    count = data[start + 285]
+    if not count:
+        return None
+    p = start + 355
+    glyphs = bytearray()
+    signature = None
+    for _ in range(count):
+        if p + 8 > boundary:
+            return None
+        size = int.from_bytes(data[p:p + 4], "little")
+        q = p + 8 + size
+        if not size or size % 5 or q + 72 > boundary:
+            return None
+        g = data[q:q + 72]
+        if (not (32 <= g[0] <= 126 or g[0] >= 128)
+                or g[1] != 0x80 or g[7:10] != b"\x81\x00\x00"
+                or g[51] != g[0] or g[52:56] * 5 != g[52:72]):
+            return None
+        if signature is None:
+            signature = g[2:7]
+        elif g[2:7] != signature:
+            return None
+        glyphs.append(g[0])
+        p = q + 141
+    return bytes(glyphs)
+
+
 def _counter_font_entries(data: bytes):
     """(Position, Schrift, erster Glyphenoffset, Abstand, Altformat).
 
@@ -343,6 +374,11 @@ def _counter_font_entries(data: bytes):
         if _LEGACY_TEXT.fullmatch(raw) is None and raw not in (b"BRONZE\\STRASSACKER\\PR\xc4GNANT", b"CG TIMES (W1)", b"STRASSACKER\\PR\xe4GNANT", b"STRASSACKER-2007\\PR\xe4GNANT"):
             continue
         value = raw.decode("latin-1")
+        if raw == b"EVA2NEU" and data[:4] == b"\x53\x08\xcd\xab":
+            if _eva2neu_variable(data, start, len(data)) is not None:
+                entries = [e for e in entries if e[0] != start]
+                entries.append((start, value, start + 355, 0, "eva2neu_variable"))
+                continue
         # Count-bounded 106-byte records with marker 0x7F, independent of font.
         pos = start + 343
         if (pos + 116 <= len(data)
@@ -669,6 +705,13 @@ def extract_counter_lines(data: bytes):
         )
     for i, (start, font, pos, stride, legacy) in enumerate(entries):
         boundary = entries[i + 1][0] if i + 1 < len(entries) else len(data)
+        if legacy == "eva2neu_variable":
+            variable = _eva2neu_variable(data, start, boundary)
+            if variable is None:
+                warnings.append(f"{font}: historische Zeile unvollstaendig.")
+            else:
+                lines.append((font, variable))
+            continue
         glyphs = bytearray()
         confirmed = legacy in ("breitnut98", "ttf98", "ehrfried80", "eva98", "named98", "block98", "eva106", "cg98", "kaptal98", "lucida98", "bronze106", "eva4_106", "lapidar106", "eva2neu854", "marker7f106", "brush587")
         limit = data[start + (47 if legacy == "ehrfried80" else 285)] if confirmed else data[start + 285] if stride == 587 or legacy in ('short106', 'eva2p12', 'grotesk1_number', 'grotesk1_single') else 10000
