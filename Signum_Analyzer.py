@@ -104,9 +104,6 @@ class App(tk.Tk):
         if self.report is None:
             return
         keys = ("files", "characters", "lines", "with_warnings", "without_lines")
-        totals = self.report["totals"]
-        self.tree.insert("", "end", values=("Gesamt", format_number(totals.get("processed", 0)),
-                         *(format_number(totals.get(k, 0)) for k in keys[1:])), tags=("row_total",))
         rows = sorted(self.report["formats"].items(), key=lambda item: item[0].casefold())
         if self.sort_column == "version":
             rows.sort(key=lambda item: item[0].casefold(), reverse=self.sort_descending)
@@ -117,6 +114,14 @@ class App(tk.Tk):
             self.result_filter.get())
         if filter_key:
             rows = [(version, group) for version, group in rows if group.get(filter_key, 0) > 0]
+        if filter_key:
+            self.tree.insert("", "end", values=("Teilsumme",
+                             *(format_number(sum(group.get(k, 0) for _, group in rows)) for k in keys)),
+                             tags=("row_total",))
+        else:
+            totals = self.report["totals"]
+            self.tree.insert("", "end", values=("Gesamt", format_number(totals.get("processed", 0)),
+                             *(format_number(totals.get(k, 0)) for k in keys[1:])), tags=("row_total",))
         for index, (version, group) in enumerate(rows):
             self.tree.insert("", "end", values=(version, *(format_number(group.get(k, 0)) for k in keys)),
                              tags=row_tags(index))
