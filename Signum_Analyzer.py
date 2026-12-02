@@ -1,5 +1,6 @@
 """Local Signum Analyzer prototype (Tkinter)."""
 from pathlib import Path
+from time import perf_counter
 
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
@@ -9,6 +10,8 @@ from tb2.analyzer import analyze, export_report
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
 from tb2 import dialogs
+from tb2.formatting import format_number
+from tb2.result_rows import configure_result_rows, row_tags
 from tb2.settings import load_folder, remember_folder
 from tb2.window_position import center_window
 from tb2.build_identity import window_title
@@ -27,6 +30,9 @@ class App(tk.Tk):
         self.folder = tk.StringVar(value=load_folder())
         self.status = tk.StringVar(value="Ordner auswählen.")
         self.report = None
+        self.sort_column = "version"
+        self.sort_descending = False
+        self.started_at = None
         self.stop = Event()
         self.events = Queue()
         self.worker = None
@@ -55,9 +61,11 @@ class App(tk.Tk):
         table = ttk.Frame(frame)
         table.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(table, columns=columns, show="headings")
-        for key, title in zip(columns, ("Dateiversion", "Dateien", "Zeichen", "Zeilen", "Mit Warnung", "Ohne Zeilen")):
-            self.tree.heading(key, text=title)
+        self.headings = dict(zip(columns, ("Dateiversion", "Dateien", "Zeichen", "Zeilen", "Mit Warnung", "Ohne Zeilen")))
+        configure_result_rows(self.tree, total=True)
+        for key in columns:
             self.tree.column(key, width=110, anchor="w" if key == "version" else "e")
+        self.update_sort_headings()
         scroll = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
@@ -69,6 +77,38 @@ class App(tk.Tk):
         ttk.Button(footer, text="Info", command=self.show_info).pack(side="right", padx=(0, 8))
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.after(100, self.poll)
+
+    def update_sort_headings(self):
+        for key, title in self.headings.items():
+            arrow = (" ▼" if self.sort_descending else " ▲") if key == self.sort_column else ""
+            self.tree.heading(key, text=title + arrow, command=lambda col=key: self.sort_results(col))
+
+    def sort_results(self, column):
+        if column == self.sort_column:
+            self.sort_descending = not self.sort_descending
+        else:
+            self.sort_column = column
+            self.sort_descending = column != "version"
+        self.update_sort_headings()
+        self.render_results()
+
+    def render_results(self):
+        self.tree.delete(*self.tree.get_children())
+        if self.report is None:
+            return
+        keys = ("files", "characters", "lines", "with_warnings", "without_lines")
+        totals = self.report["totals"]
+        self.tree.insert("", "end", values=("Gesamt", format_number(totals.get("processed", 0)),
+                         *(format_number(totals.get(k, 0)) for k in keys[1:])), tags=("row_total",))
+        rows = sorted(self.report["formats"].items(), key=lambda item: item[0].casefold())
+        if self.sort_column == "version":
+            rows.sort(key=lambda item: item[0].casefold(), reverse=self.sort_descending)
+        else:
+            key = dict(zip(("files", "chars", "lines", "warnings", "empty"), keys))[self.sort_column]
+            rows.sort(key=lambda item: item[1].get(key, 0), reverse=self.sort_descending)
+        for index, (version, group) in enumerate(rows):
+            self.tree.insert("", "end", values=(version, *(format_number(group.get(k, 0)) for k in keys)),
+                             tags=row_tags(index))
 
     def pick(self):
         path = filedialog.askdirectory(parent=self, initialdir=self.folder.get() or None)
@@ -84,6 +124,7 @@ class App(tk.Tk):
         remember_folder(root)
         self.report = None
         self.stop.clear()
+        self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
         for widget in (self.start, self.choose, self.entry, self.export):
             widget.configure(state="disabled")
@@ -108,7 +149,7 @@ class App(tk.Tk):
                 if kind == "progress":
                     i, total = value
                     self.bar.configure(maximum=max(total, 1), value=i)
-                    self.status.set(f"Analysiere {i:,} / {total:,} Dateien")
+                    self.status.set(f"Analysiere {format_number(i)} / {format_number(total)} Dateien")
                 else:
                     self.worker = None
                     if self.closing:
@@ -123,13 +164,13 @@ class App(tk.Tk):
                     self.report = value
                     totals = value["totals"]
                     state = "Fertig" if value["complete"] else "Unvollständig / abgebrochen"
-                    self.status.set(f"{state}: {totals.get('processed', 0)} Dateien | "
-                                    f"{totals.get('characters', 0)} Zeichen | "
-                                    f"{totals.get('lines', 0)} Zeilen | "
-                                    f"{sum(value['errors'].values())} Fehler")
-                    for version, group in sorted(value["formats"].items()):
-                        self.tree.insert("", "end", values=(version, *(group.get(k, 0) for k in
-                            ("files", "characters", "lines", "with_warnings", "without_lines"))))
+                    elapsed = perf_counter() - self.started_at
+                    self.status.set(f"{state}: {format_number(totals.get('processed', 0))} Dateien | "
+                                    f"{format_number(totals.get('characters', 0))} Zeichen | "
+                                    f"{format_number(totals.get('lines', 0))} Zeilen | "
+                                    f"{format_number(sum(value['errors'].values()))} Fehler | "
+                                    f"Dauer: {format_number(elapsed, 2)} s")
+                    self.render_results()
                     self.export.configure(state="normal")
         except Empty:
             pass
