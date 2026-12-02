@@ -223,6 +223,8 @@ def _single_glyph(raw, data, pos):
     if pos + 10 > len(data) or data[pos + 7:pos + 10] != b"\x81\x00\x00":
         return False
     char, marker = data[pos:pos + 2]
+    if raw == b"EK":
+        return data[:4] == b"\x25\x07\xcd\xab" and 32 <= char <= 126 and data[pos + 1:pos + 10] == b"\x81\x00\x00\x00\x00\x00\x81\x00\x00"
     if raw == b"GROTESK1":
         return 65 <= char <= 90 and (marker == 0x7D or data[pos + 1:pos + 10] == bytes.fromhex("810000000020810000"))
     if raw == b"BERENTZ1":
@@ -264,7 +266,10 @@ def _confirmed_counter_glyph(data, q, profile):
     if profile == "lapidar106":
         return g[1] == 0x84 and g[7:] == b"\x81\x00\x00"
     if profile == "breitnut98":
-        return g[1] in (0x80, 0x81) and g[7] in (0x80, 0x81)
+        return ((g[1] in (0x80, 0x81) and g[7] in (0x80, 0x81))
+                or (g[1] in (0x84, 0x85) and g[7:] == b"\x81\x00\x00"))
+    if profile == "brush587":
+        return g[1] in (0x80, 0x81, 0x82) and g[7:] == b"\x81\x00\x00"
     if profile == "ttf98":
         # Historical TrueType lines also use marker 0x82 (ABCD0820).
         return g[1] in (0x7F, 0x80, 0x81, 0x82) and g[7:] == b"\x81\x00\x00"
@@ -386,6 +391,10 @@ def _counter_font_entries(data: bytes):
             profile, offset, stride, count_offset = "eva4_106", 343, 106, 285
         elif raw == b"BREITNUT":
             profile, offset, stride, count_offset = "breitnut98", 343, 98, 285
+        elif raw == b"TTF\\BRUSH" and start + 285 < len(data) and data[start + 285] >= 2 and all(
+                _confirmed_counter_glyph(data, start + 343 + k * 587, "brush587")
+                for k in range(data[start + 285])):
+            profile, offset, stride, count_offset = "brush587", 343, 587, 285
         elif raw.startswith(b"TTF\\") and re.fullmatch(rb"[A-Za-z0-9_. -]{3,64}", raw[4:]):
             profile, offset, stride, count_offset = "ttf98", 343, 98, 285
         elif raw == b"EVA2NEU V1.1":
@@ -661,7 +670,7 @@ def extract_counter_lines(data: bytes):
     for i, (start, font, pos, stride, legacy) in enumerate(entries):
         boundary = entries[i + 1][0] if i + 1 < len(entries) else len(data)
         glyphs = bytearray()
-        confirmed = legacy in ("breitnut98", "ttf98", "ehrfried80", "eva98", "named98", "block98", "eva106", "cg98", "kaptal98", "lucida98", "bronze106", "eva4_106", "lapidar106", "eva2neu854", "marker7f106")
+        confirmed = legacy in ("breitnut98", "ttf98", "ehrfried80", "eva98", "named98", "block98", "eva106", "cg98", "kaptal98", "lucida98", "bronze106", "eva4_106", "lapidar106", "eva2neu854", "marker7f106", "brush587")
         limit = data[start + (47 if legacy == "ehrfried80" else 285)] if confirmed else data[start + 285] if stride == 587 or legacy in ('short106', 'eva2p12', 'grotesk1_number', 'grotesk1_single') else 10000
         while pos + 10 <= len(data) and pos < boundary and len(glyphs) < limit:
             if confirmed:
