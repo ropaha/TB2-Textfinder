@@ -9,10 +9,11 @@ from tb2.resource_paths import classify_resource_name
 _PATH = re.compile(rb"(?:[A-Za-z]:\\)?(?:[A-Za-z0-9_\x80-\xff .#-]+\\)+[A-Za-z0-9_\x80-\xff .#-]+\.(?:FNT|FN2|FN3|ORN|BAU|STN)", re.I)
 
 
-def resource_references(data):
+def resource_references(data, *, spans=None):
     """Only length-prefixed explicit paths outside recognized JPEG streams."""
     from tb2.jpeg_fast import jpeg_ranges
-    spans = jpeg_ranges(data)
+    if spans is None:
+        spans = jpeg_ranges(data)
     result = set()
     # Search fixed suffixes first. A length-prefixed field cannot exceed
     # 255 bytes; never run the path regex over an unbounded binary stream.
@@ -38,13 +39,14 @@ def resource_references(data):
     return sorted(result, key=lambda x: (x.casefold(), x))
 
 
-def font_references(data):
+def font_references(data, *, spans=None):
     """Length-prefixed historical font fields with count-bounded glyph evidence.
 
     Independent of the counter's supported font names; no arbitrary string search.
     """
     from tb2.jpeg_fast import jpeg_ranges
-    spans = jpeg_ranges(data)
+    if spans is None:
+        spans = jpeg_ranges(data)
     result = set()
     for match in re.finditer(rb"(?=[A-Za-z][A-Za-z0-9_ .\\()-]{2,89})", data):
         start = match.start()
@@ -138,11 +140,14 @@ class ResourceIndex:
                 key = entry["name"].casefold()
                 self.entries.setdefault(key, []).append(entry)
 
-    def check(self, data, fonts=None, *, fallback=False):
+    def check(self, data, fonts=None, *, fallback=False, spans=None):
         """Reuse validated counter names; retain independent detection for uncertain rows."""
         references = []
-        explicit = resource_references(data)
-        detected = font_references(data) if fonts is None or fallback else []
+        if spans is None:
+            from tb2.jpeg_fast import jpeg_ranges
+            spans = jpeg_ranges(data)
+        explicit = resource_references(data, spans=spans)
+        detected = font_references(data, spans=spans) if fonts is None or fallback else []
         paths = {}
         for path in explicit + detected + list(fonts or ()):
             paths.setdefault(path.replace("/", "\\").casefold(), path)

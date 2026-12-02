@@ -50,10 +50,10 @@ def inventory_resources(root, stop=None):
             "errors": errors, "complete_directories": complete}
 
 
-def check_resources(index, inventory, data, fonts, warnings):
+def check_resources(index, inventory, data, fonts, warnings, *, spans=None):
     """Distinguish unavailable directories from missing references."""
     kinds = {"Schrift": "FNT", "Stein": "STN", "Ornament": "ORN", "Baustein": "BAU"}
-    references = index.check(data, fonts, fallback=bool(warnings))
+    references = index.check(data, fonts, fallback=bool(warnings), spans=spans)
     for ref in references:
         if ref["status"] in ("unknown", "not_in_catalog"):
             ref["status"] = ("not_in_catalog" if inventory["complete_directories"].get(

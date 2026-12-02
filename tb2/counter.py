@@ -3,11 +3,12 @@ from tb2.muster import extract_counter_lines
 
 SPACE_CODE = 0xFA
 
-def counter_lines(data, mode):
+def counter_lines(data, mode, *, spans=None):
     if mode != "fast":
         return extract_counter_lines(data)
     from tb2.jpeg_fast import jpeg_ranges
-    spans = jpeg_ranges(data)
+    if spans is None:
+        spans = jpeg_ranges(data)
     if not spans:
         return extract_counter_lines(data)
     lines, warnings = [], []

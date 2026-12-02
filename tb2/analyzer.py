@@ -58,9 +58,11 @@ def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None, 
             key = meta["file_version"] or "unknown"
             group = formats.setdefault(key, Counter())
             group["files"] += 1
-            lines, warnings = counter_lines(data, "fast")
+            from tb2.jpeg_fast import jpeg_ranges
+            spans = jpeg_ranges(data)
+            lines, warnings = counter_lines(data, "fast", spans=spans)
             if index_resources is not None:
-                for ref in check_resources(index_resources, inventory, data, [font for font, _ in lines], warnings):
+                for ref in check_resources(index_resources, inventory, data, [font for font, _ in lines], warnings, spans=spans):
                     resource_counts[ref["status"]] += 1
                     if resource_details is not None and ref["status"] not in ("found", "system_font"):
                         resource_details.append((str(path.absolute()), ref))

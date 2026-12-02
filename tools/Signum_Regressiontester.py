@@ -107,7 +107,11 @@ def scan(root, mode, stop, notify):
             row["size"] = len(data)
             row["metadata"] = extract_metadata(data)
             resources = historical_resource_document(data)
-            lines, warnings = ([], []) if resources is not None else counter_lines(data, mode)
+            spans = None
+            if resources is None and mode == "fast":
+                from tb2.jpeg_fast import jpeg_ranges
+                spans = jpeg_ranges(data)
+            lines, warnings = ([], []) if resources is not None else counter_lines(data, mode, spans=spans)
             counts = Counter()
             sequence = hashlib.sha256()
             for font, glyphs in lines:
@@ -123,7 +127,7 @@ def scan(root, mode, stop, notify):
         if catalog.digest and row.get("status") != "Fehler":
             try:
                 row["resource_references"] = catalog.check(data, row.get("fonts", {}),
-                                                          fallback=row["status"] in ("Prüfen", "Ressourcen"))
+                                                          fallback=row["status"] in ("Prüfen", "Ressourcen"), spans=spans)
                 resource_counts.update(ref["status"] for ref in row["resource_references"])
                 checked += 1
             except Exception as exc:
