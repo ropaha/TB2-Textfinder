@@ -1,26 +1,16 @@
 # Signum Analyzer
 
-## Ziel
-Portable, lokale Diagnose fremder Signum-Archive zur Verbesserung der gemeinsamen Parser.
-Keine Netzwerkübertragung, keine Änderungen an Quelldateien.
+Lokales Anwenderprogramm zur Qualitätskontrolle von TB2-/TBL-Beständen. Start über `Start_TB2_Analyzer.bat` oder `TB2_Analyzer.exe`.
 
-## Phase 1
-Aggregierte Dateiformat-, Zeilen-, Zeichen- und Warnungsstatistik, Parser-Prüfsummen,
-Abbruchstatus und Fehlerkategorien. ZIP mit versioniertem summary.json.
-Keine Dateinamen, Pfade, Texte, Schriftnamen, Rohdaten oder Fehlermeldungen im Export.
-Keine Aussage über Vollständigkeit der Texterkennung: Dateien ohne erkannte Zeilen
-können legitime Ressourcendokumente sein.
+## Bedienung
 
-## Folgephasen
-- Strukturdiagnostik und sichere, kategorisierte Parser-Telemetrie.
-- Lokaler Ressourcenkatalog, Export ausschließlich freigegebener technischer Daten.
-- Lokale Zuordnung von Diagnose-IDs zu Dateien für gezielte Gegenproben.
-- GUI mit Vorschau, Abbruch und explizitem Export; keine automatische Übertragung.
-- Originaldateien oder Binärausschnitte ausschließlich nach separater Freigabe.
-- Vergleich unabhängiger Diagnosepakete und Test gegen SignumNext.
-- Portable EXE nach erfolgreichem Datenschutz- und Funktionstest.
+1. Ordner auswählen und Analyse starten.
+2. Statistik nach Dateiversion prüfen.
+3. **Zu prüfende Dateien** öffnen und auffällige Dateien in Signum kontrollieren.
+4. Bestätigte textlose Dateien ignorieren; bei Bedarf Ignorieren aufheben.
 
-## Datenschutz
-Unbekannte Binärdaten können personenbezogene Informationen enthalten. Deshalb
-kein automatischer Rohdatenexport. Aggregierte Statistiken sind datensparsam,
-aber nicht als garantiert anonym zu bezeichnen. Vor Weitergabe prüfen.
+Ignorierte Prüffälle werden standardmäßig aus den Warnungs- und Prüfzahlen herausgerechnet. Die Checkbox blendet sie wieder ein. Datei-, Zeichen- und Zeilensummen bleiben unverändert. Prüfentscheidungen werden lokal gespeichert; geänderte Dateien können erneut zur Prüfung erscheinen.
+
+## Grenzen und Datenschutz
+
+Keine Netzwerkübertragung, keine Änderungen an Originaldateien. Kein Diagnose-ZIP. Die Erkennung beruht auf empirisch untersuchten Formaten; null offene Prüffälle garantieren keine vollständige Texterkennung in anderen Beständen oder bereits teilweise erkannten Dateien.
