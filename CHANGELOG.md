@@ -4,7 +4,7 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
-## [Unveröffentlicht] – Entwicklungsbranch dev
+## [2.1.0] – Release (2026-12-02)
 
 - Neues Anwenderprogramm Signum Analyzer: lokale Bestandsanalyse, Dateiversionsstatistik, offene Prüffälle und dauerhaft gespeicherte manuelle Prüfentscheidungen mit Filter.
 - Erweiterte historische Schriftprofile einschließlich BRUSH, EVA2NEU, EVA4, KAPTALIS, CLASSICA BOLD, GROTESK1 und Bronzevarianten sowie Einzelzeichenprofile für PAPE und RUSTIKAL.
