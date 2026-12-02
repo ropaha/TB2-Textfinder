@@ -90,7 +90,7 @@ def main():
     keys = args.targets or ["all"]
     if any(key not in (*TARGETS, "all") for key in keys):
         parser.error("Unknown build target")
-    keys = (list(TARGETS) if args.local else ["textfinder", "textcounter"]) if "all" in keys else list(dict.fromkeys(keys))
+    keys = list(TARGETS) if "all" in keys else list(dict.fromkeys(keys))
     if args.dry_run:
         for key in keys:
             print(subprocess.list2cmdline(command(key, ROOT / "dist" / ".tb2-build-preview" / "output", ROOT / "dist" / ".tb2-build-preview" / key)))
