@@ -7,6 +7,7 @@ import json
 import zipfile
 import os
 import tempfile
+import sys
 
 from tb2.counter import counter_lines, SPACE_CODE
 from tb2.metadata import extract_metadata
@@ -86,8 +87,9 @@ def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None):
         "schema": 2,
         "analyzer_version": APP_VERSION,
         "mode": "fast",
-        "parser_hashes": {m.__name__: hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
-                          for m in (muster, counter, metadata, jpeg_fast, scanner)},
+        "parser_hashes": ({} if getattr(sys, "frozen", False) else
+                          {m.__name__: hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
+                           for m in (muster, counter, metadata, jpeg_fast, scanner)}),
         "complete": not stop.is_set() and not errors and totals["processed"] == len(paths),
         "discovered": len(paths),
         "directories": directories,
