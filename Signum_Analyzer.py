@@ -8,6 +8,7 @@ from tkinter import ttk, filedialog, messagebox
 from threading import Thread, Event
 from queue import Queue, Empty
 from tb2.analyzer import analyze, export_report, WARNING_LABELS
+from tb2.counter import counter_lines, SPACE_CODE
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
 from tb2 import dialogs
@@ -190,6 +191,7 @@ class App(tk.Tk):
                                    format_number(lines), *((reason(codes),) if warnings else ()), path), tags=row_tags(index))
                 paths[item] = path
             open_button.configure(state="disabled")
+            data_button.configure(state="disabled")
         for col in columns:
             width = {"name": 145, "version": 95, "chars": 65, "lines": 60, "reason": 205, "path": 420}[col]
             tree.column(col, width=width, minwidth=45 if col in ("chars", "lines") else 70, stretch=col == "path",
@@ -211,9 +213,75 @@ class App(tk.Tk):
         ttk.Button(footer, text="Schließen", command=dialog.destroy).pack(side="right")
         open_button = ttk.Button(footer, text="Öffnen", command=open_file, state="disabled")
         open_button.pack(side="right", padx=(0, 8))
-        tree.bind("<<TreeviewSelect>>", lambda _: open_button.configure(
-            state="normal" if tree.selection() else "disabled"))
+        def show_data():
+            selected = tree.selection()
+            if selected:
+                self.show_found_data(dialog, paths[selected[0]])
+        data_button = ttk.Button(footer, text="Gefundene Daten", command=show_data, state="disabled")
+        data_button.pack(side="right", padx=(0, 8))
+        def selection_changed(_):
+            state = "normal" if tree.selection() else "disabled"
+            open_button.configure(state=state)
+            data_button.configure(state=state)
+        tree.bind("<<TreeviewSelect>>", selection_changed)
         tree.bind("<Double-1>", open_file)
+        render()
+
+    def show_found_data(self, parent, path):
+        try:
+            lines, warnings = counter_lines(Path(path).read_bytes(), "fast")
+        except Exception:
+            messagebox.showerror("Gefundene Daten", "Datei konnte nicht ausgewertet werden.", parent=parent)
+            return
+        dialog = tk.Toplevel(parent)
+        dialog.title(f"Gefundene Daten – {Path(path).name}")
+        center_window(dialog, 900, 480, parent=parent)
+        dialog.minsize(550, 300)
+        dialog.transient(parent)
+        apply_window_icon(dialog)
+        body = ttk.Frame(dialog, padding=12)
+        body.pack(fill="both", expand=True)
+        ttk.Label(body, text=path, wraplength=800).pack(anchor="w", pady=(0, 6))
+        count = sum(sum(c != SPACE_CODE for c in glyphs) for _, glyphs in lines)
+        ttk.Label(body, text=f"{format_number(len(lines))} erkannte Zeilen | {format_number(count)} Zeichen").pack(anchor="w")
+        options = ttk.Frame(body)
+        options.pack(fill="x", pady=8)
+        ttk.Label(options, text="Zeichencodierung:").pack(side="left", padx=(0, 8))
+        encoding = tk.StringVar(value="cp850")
+        combo = ttk.Combobox(options, textvariable=encoding, values=("cp850", "cp437", "cp1252", "latin-1"),
+                             state="readonly", width=12)
+        combo.pack(side="left")
+        ttk.Label(options, text="Textdarstellung kann je nach Schrift abweichen.").pack(side="left", padx=8)
+        footer = ttk.Frame(body)
+        footer.pack(side="bottom", fill="x", pady=(8, 0))
+        ttk.Button(footer, text="Schließen", command=dialog.destroy).pack(side="right")
+        if not lines:
+            ttk.Label(body, text="Keine Textzeilen erkannt.").pack(anchor="w", pady=6)
+        table = ttk.Frame(body)
+        table.pack(fill="both", expand=True)
+        table.columnconfigure(0, weight=1)
+        table.rowconfigure(0, weight=1)
+        tree = ttk.Treeview(table, columns=("line", "font", "text", "count"), show="headings")
+        configure_result_rows(tree)
+        for col, label, width in (("line", "Zeile", 65), ("font", "Schriftart", 220),
+                                  ("text", "Erkannter Text", 480), ("count", "Zeichen", 80)):
+            tree.heading(col, text=label)
+            tree.column(col, width=width, minwidth=50, stretch=col == "text",
+                        anchor="e" if col in ("line", "count") else "w")
+        tree.grid(row=0, column=0, sticky="nsew")
+        vertical = ttk.Scrollbar(table, orient="vertical", command=tree.yview)
+        vertical.grid(row=0, column=1, sticky="ns")
+        horizontal = ttk.Scrollbar(table, orient="horizontal", command=tree.xview)
+        horizontal.grid(row=1, column=0, sticky="ew")
+        tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+        def render(event=None):
+            tree.delete(*tree.get_children())
+            for index, (font, glyphs) in enumerate(lines):
+                decoded = bytes(glyphs).replace(bytes([SPACE_CODE]), b" ").decode(encoding.get(), errors="replace")
+                decoded = "".join(c if c.isprintable() else f"\\x{ord(c):02X}" for c in decoded)
+                tree.insert("", "end", values=(format_number(index + 1), font, decoded,
+                            format_number(sum(c != SPACE_CODE for c in glyphs))), tags=row_tags(index))
+        combo.bind("<<ComboboxSelected>>", render)
         render()
 
     def pick(self):
