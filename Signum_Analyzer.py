@@ -11,7 +11,7 @@ from tb2.analyzer import analyze, export_report, WARNING_LABELS
 from tb2.counter import counter_lines, SPACE_CODE
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
-from tb2 import dialogs
+from tb2 import dialogs, analyzer_review
 from tb2.formatting import format_number
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.settings import load_folder, remember_folder
@@ -33,6 +33,9 @@ class App(tk.Tk):
         self.status = tk.StringVar(value="Ordner auswählen.")
         self.report = None
         self.details = []
+        self.fingerprints = {}
+        self.reviews = {}
+        self.review_renderers = {}
         self.detail_windows = {}
         self.result_filter = tk.StringVar(value="Alle")
         self.sort_column = "version"
@@ -134,6 +137,20 @@ class App(tk.Tk):
             self.tree.insert("", "end", values=(version, *(format_number(group.get(k, 0)) for k in keys)),
                              tags=row_tags(index))
 
+    def is_reviewed(self, path):
+        return analyzer_review.matching(self.reviews, path, self.fingerprints.get(path))
+
+    def update_review_stats(self):
+        if self.report is None:
+            return
+        stats = {}
+        for label, rows in (("warnings", [r for r in self.details if r[4]]),
+                            ("without_lines", [r for r in self.details if r[3] == 0]),
+                            ("unique", self.details)):
+            checked = sum(self.is_reviewed(r[0]) for r in rows)
+            stats[label] = {"total": len(rows), "reviewed_no_text": checked, "open": len(rows) - checked}
+        self.report["review_statistics"] = stats
+
     def show_details(self, warnings):
         existing = self.detail_windows.get(warnings)
         if existing is not None and existing.winfo_exists():
@@ -150,14 +167,21 @@ class App(tk.Tk):
         apply_window_icon(dialog)
         body = ttk.Frame(dialog, padding=12)
         body.pack(fill="both", expand=True)
-        ttk.Label(body, text=f"{format_number(len(rows))} {title}").pack(anchor="w", pady=(0, 8))
+        summary = tk.StringVar()
+        ttk.Label(body, textvariable=summary).pack(anchor="w", pady=(0, 8))
+        filter_row = ttk.Frame(body)
+        filter_row.pack(fill="x", pady=(0, 6))
+        review_filter = tk.StringVar(value="open")
+        for label, value in (("Offene Prüffälle", "open"), ("Ignorierte Dateien", "checked"), ("Alle", "all")):
+            ttk.Radiobutton(filter_row, text=label, value=value, variable=review_filter,
+                            command=lambda: render()).pack(side="left", padx=(0, 12))
         footer = ttk.Frame(body)
         footer.pack(side="bottom", fill="x", pady=(8, 0))
         table = ttk.Frame(body)
         table.pack(fill="both", expand=True)
         table.columnconfigure(0, weight=1)
         table.rowconfigure(0, weight=1)
-        columns = ("name", "version", "chars", "lines", "reason", "path") if warnings else ("name", "version", "chars", "lines", "path")
+        columns = ("name", "version", "chars", "lines", "reason", "status", "path") if warnings else ("name", "version", "chars", "lines", "status", "path")
         tree = ttk.Treeview(table, columns=columns, show="headings", selectmode="browse")
         configure_result_rows(tree)
         tree.grid(row=0, column=0, sticky="nsew")
@@ -169,7 +193,7 @@ class App(tk.Tk):
         paths = {}
         sort = ["name", False]
         titles = {"name": "Dateiname", "version": "Dateiversion", "chars": "Zeichen",
-                  "lines": "Zeilen", "reason": "Warnungsgrund", "path": "Dateipfad"}
+                  "lines": "Zeilen", "reason": "Warnungsgrund", "status": "Prüfstatus", "path": "Dateipfad"}
         titles = {col: titles[col] for col in columns}
         def reason(codes):
             return "; ".join(WARNING_LABELS[c] for c in codes)
@@ -185,15 +209,21 @@ class App(tk.Tk):
             def key(row):
                 path, version, chars, lines, _, codes = row
                 return {"name": Path(path).name.casefold(), "version": version.casefold(),
-                        "chars": chars, "lines": lines, "reason": reason(codes).casefold(), "path": path.casefold()}[sort[0]]
-            for index, (path, version, chars, lines, _, codes) in enumerate(sorted(rows, key=key, reverse=sort[1])):
+                        "chars": chars, "lines": lines, "reason": reason(codes).casefold(), "status": self.is_reviewed(path), "path": path.casefold()}[sort[0]]
+            checked = sum(self.is_reviewed(r[0]) for r in rows)
+            summary.set(f"{format_number(len(rows))} Dateien | {format_number(len(rows)-checked)} offen | {format_number(checked)} geprüft")
+            visible = [r for r in rows if review_filter.get() == "all" or
+                       self.is_reviewed(r[0]) == (review_filter.get() == "checked")]
+            for index, (path, version, chars, lines, _, codes) in enumerate(sorted(visible, key=key, reverse=sort[1])):
                 item = tree.insert("", "end", values=(Path(path).name, version, format_number(chars),
-                                   format_number(lines), *((reason(codes),) if warnings else ()), path), tags=row_tags(index))
+                                   format_number(lines), *((reason(codes),) if warnings else ()), "Kein Text" if self.is_reviewed(path) else "Offen", path), tags=row_tags(index))
                 paths[item] = path
             open_button.configure(state="disabled")
             data_button.configure(state="disabled")
+            ignore_button.configure(state="disabled")
+            undo_button.configure(state="disabled")
         for col in columns:
-            width = {"name": 145, "version": 95, "chars": 65, "lines": 60, "reason": 205, "path": 420}[col]
+            width = {"name": 145, "version": 95, "chars": 65, "lines": 60, "reason": 205, "status": 95, "path": 420}[col]
             tree.column(col, width=width, minwidth=45 if col in ("chars", "lines") else 70, stretch=col == "path",
                         anchor="e" if col in ("chars", "lines") else "w")
         def open_file(event=None):
@@ -219,12 +249,37 @@ class App(tk.Tk):
                 self.show_found_data(dialog, paths[selected[0]])
         data_button = ttk.Button(footer, text="Gefundene Daten", command=show_data, state="disabled")
         data_button.pack(side="right", padx=(0, 8))
+        def toggle_review(checked):
+            selected = tree.selection()
+            if not selected:
+                return
+            path = paths[selected[0]]
+            if checked and not messagebox.askyesno("Manuelle Prüfung", "Bestätigen, dass diese Datei keinen Text enthält?", parent=dialog):
+                return
+            try:
+                self.reviews = analyzer_review.toggle(path, self.fingerprints.get(path), checked, self.scan_root)
+            except (OSError, ValueError) as exc:
+                messagebox.showerror("Prüfstatus", str(exc), parent=dialog)
+                return
+            self.update_review_stats()
+            for flag, refresh in list(self.review_renderers.items()):
+                if self.detail_windows[flag].winfo_exists():
+                    refresh()
+        undo_button = ttk.Button(footer, text="Ignorieren aufheben", command=lambda: toggle_review(False), state="disabled")
+        undo_button.pack(side="right", padx=(0, 8))
+        ignore_button = ttk.Button(footer, text="Ignorieren", command=lambda: toggle_review(True), state="disabled")
+        ignore_button.pack(side="right", padx=(0, 8))
         def selection_changed(_):
             state = "normal" if tree.selection() else "disabled"
             open_button.configure(state=state)
             data_button.configure(state=state)
+            selected = tree.selection()
+            checked = bool(selected and self.is_reviewed(paths.get(selected[0], "")))
+            ignore_button.configure(state="normal" if selected and not checked else "disabled")
+            undo_button.configure(state="normal" if checked else "disabled")
         tree.bind("<<TreeviewSelect>>", selection_changed)
         tree.bind("<Double-1>", open_file)
+        self.review_renderers[warnings] = render
         render()
 
     def show_found_data(self, parent, path):
@@ -302,6 +357,14 @@ class App(tk.Tk):
             if dialog.winfo_exists():
                 dialog.destroy()
         self.detail_windows.clear()
+        self.review_renderers.clear()
+        self.fingerprints = {}
+        self.scan_root = root
+        try:
+            self.reviews = analyzer_review.load()
+        except (OSError, ValueError):
+            self.reviews = {}
+            messagebox.showwarning("Prüfliste", "Prüfliste konnte nicht geladen werden. Alle Fälle werden als offen angezeigt.", parent=self)
         self.stop.clear()
         self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
@@ -316,8 +379,9 @@ class App(tk.Tk):
                     if i == 1 or i == total or i % 20 == 0:
                         self.events.put(("progress", (i, total)))
                 details = []
-                report = analyze(root, self.stop, progress, details=details)
-                self.events.put(("done", (report, details)))
+                fingerprints = {}
+                report = analyze(root, self.stop, progress, details=details, fingerprints=fingerprints)
+                self.events.put(("done", (report, details, fingerprints)))
             except Exception:
                 self.events.put(("error", None))
         self.worker = Thread(target=work, daemon=True)
@@ -342,7 +406,8 @@ class App(tk.Tk):
                     if kind == "error":
                         self.status.set("Analyse fehlgeschlagen.")
                         continue
-                    self.report, self.details = value
+                    self.report, self.details, self.fingerprints = value
+                    self.update_review_stats()
                     value = self.report
                     totals = value["totals"]
                     self.warning_button.configure(state="normal" if totals.get("with_warnings") else "disabled")
