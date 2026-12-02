@@ -223,6 +223,8 @@ def _single_glyph(raw, data, pos):
     if pos + 10 > len(data) or data[pos + 7:pos + 10] != b"\x81\x00\x00":
         return False
     char, marker = data[pos:pos + 2]
+    if raw == b"EK":
+        return data[:4] == b"\x25\x07\xcd\xab" and 32 <= char <= 126 and data[pos + 1:pos + 10] == b"\x81\x00\x00\x00\x00\x00\x81\x00\x00"
     if raw == b"GROTESK1":
         return 65 <= char <= 90 and (marker == 0x7D or data[pos + 1:pos + 10] == bytes.fromhex("810000000020810000"))
     if raw == b"BERENTZ1":
@@ -255,13 +257,27 @@ def _confirmed_counter_glyph(data, q, profile):
                                 (0x81, b"\x80\x19\x9c"), (0x7F, b"\x80\x55\x55"),
                                 (0x7F, b"\x81\x00\x00"))
     if profile == "bronze106":
+        return ((g[1] in (0x80, 0x81) and g[7:] == b"\x81\x00\x00")
+                or (g[0] == 0x2E and g[1] == 0x81 and g[7:] == b"\x81\xdb\xb6"))
+    if profile == "classica106":
         return g[1] in (0x80, 0x81) and g[7:] == b"\x81\x00\x00"
-    if profile == "eva4_106":
+    if profile == "grotesk1_106":
         return g[1] == 0x7D and g[7:] == b"\x81\x00\x00"
+    if profile == "rustikal_single":
+        return g[1] == 0x82 and g[7:] == b"\x81\x00\x00"
+    if profile == "pape_single":
+        return g[1] == 0x83 and g[7:] == b"\x81\x00\x00"
+    if profile == "marker7f106":
+        return g[1] == 0x7F and g[7:] == b"\x81\x00\x00"
+    if profile == "eva4_106":
+        return g[1] in (0x7D, 0x7F) and g[7:] == b"\x81\x00\x00"
     if profile == "lapidar106":
         return g[1] == 0x84 and g[7:] == b"\x81\x00\x00"
     if profile == "breitnut98":
-        return g[1] in (0x80, 0x81) and g[7] in (0x80, 0x81)
+        return ((g[1] in (0x80, 0x81) and g[7] in (0x80, 0x81))
+                or (g[1] in (0x84, 0x85) and g[7:] == b"\x81\x00\x00"))
+    if profile == "brush587":
+        return g[1] in (0x80, 0x81, 0x82) and g[7:] == b"\x81\x00\x00"
     if profile == "ttf98":
         # Historical TrueType lines also use marker 0x82 (ABCD0820).
         return g[1] in (0x7F, 0x80, 0x81, 0x82) and g[7:] == b"\x81\x00\x00"
@@ -277,7 +293,38 @@ def _confirmed_counter_glyph(data, q, profile):
     return g[1] in (0x84, 0x85) and g[7:] == b"\x81\x00\x00"
 
 
-def _counter_font_entries(data: bytes):
+def _eva2neu_variable(data, start, boundary, file_header=None):
+    """ABCD0853: length-prefixed contour blocks followed by 72-byte glyphs."""
+    if (file_header if file_header is not None else data[:4]) != b"\x53\x08\xcd\xab" or start + 359 > boundary:
+        return None
+    count = data[start + 285]
+    if not count:
+        return None
+    p = start + 355
+    glyphs = bytearray()
+    signature = None
+    for _ in range(count):
+        if p + 8 > boundary:
+            return None
+        size = int.from_bytes(data[p:p + 4], "little")
+        q = p + 8 + size
+        if not size or size % 5 or q + 72 > boundary:
+            return None
+        g = data[q:q + 72]
+        if (not (32 <= g[0] <= 126 or g[0] >= 128)
+                or g[1] != 0x80 or g[7:10] != b"\x81\x00\x00"
+                or g[51] != g[0] or g[52:56] * 5 != g[52:72]):
+            return None
+        if signature is None:
+            signature = g[2:7]
+        elif g[2:7] != signature:
+            return None
+        glyphs.append(g[0])
+        p = q + 141
+    return bytes(glyphs)
+
+
+def _counter_font_entries(data: bytes, file_header=None):
     """(Position, Schrift, erster Glyphenoffset, Abstand, Altformat).
 
     Die historischen Felder beginnen mit einem Laengenbyte. Ein Dateipfad
@@ -332,9 +379,27 @@ def _counter_font_entries(data: bytes):
                 and 65 <= data[start] <= 122):
             continue
         raw = data[start:start + length]
-        if _LEGACY_TEXT.fullmatch(raw) is None and raw not in (b"CG TIMES (W1)", b"STRASSACKER\\PR\xe4GNANT", b"STRASSACKER-2007\\PR\xe4GNANT"):
+        if _LEGACY_TEXT.fullmatch(raw) is None and raw not in (b"BRONZE\\STRASSACKER\\PR\xc4GNANT", b"CG TIMES (W1)", b"STRASSACKER\\PR\xe4GNANT", b"STRASSACKER-2007\\PR\xe4GNANT"):
             continue
         value = raw.decode("latin-1")
+        if raw == b"EVA2NEU" and (file_header if file_header is not None else data[:4]) == b"\x53\x08\xcd\xab":
+            if _eva2neu_variable(data, start, len(data), file_header) is not None:
+                entries = [e for e in entries if e[0] != start]
+                entries.append((start, value, start + 355, 0, "eva2neu_variable"))
+                continue
+        # Count-bounded 106-byte records with marker 0x7F, independent of font.
+        pos = start + 343
+        if (pos + 116 <= len(data)
+                and classify_resource_name(value) is None
+                and re.fullmatch(r"[A-Za-z0-9_ .-]+(?:[\\/][A-Za-z0-9_ .-]+)*", value)
+                and re.fullmatch(r"[A-Za-z][A-Za-z0-9_ .-]{1,63}", re.split(r"[\\/]", value)[-1])):
+            count = data[start + 285]
+            if (count >= 2 and pos + (count - 1) * 106 + 10 <= len(data)
+                    and all(_confirmed_counter_glyph(data, pos + k * 106, "marker7f106")
+                            for k in range(count))):
+                entries = [e for e in entries if e[0] != start]
+                entries.append((start, re.split(r"[\\/]", value)[-1], pos, 106, "marker7f106"))
+                continue
         # Kurze Schriftnamen nur mit vollstaendig bestaetigter
         # 106-Byte-Zeile akzeptieren; historische EK-Regel bleibt erhalten.
         short_font = re.split(r"[\\/]", value)[-1]
@@ -360,7 +425,17 @@ def _counter_font_entries(data: bytes):
             profile, offset, stride, count_offset = "cg98", 343, 98, 285
         elif raw == b"KAPTAL2":
             profile, offset, stride, count_offset = "kaptal98", 343, 98, 285
-        elif raw == b"BRONZE\\STRASSACKER\\SCHWERE BLOCK":
+        elif raw == b"ZUSATZSCHRIFTEN\\CLASSICA BOLD":
+            profile, offset, stride, count_offset = "classica106", 343, 106, 285
+        elif raw == b"GROTESK1" and start + 285 < len(data) and data[start + 285] >= 2 and all(
+                _confirmed_counter_glyph(data, start + 343 + k * 106, "grotesk1_106")
+                for k in range(data[start + 285])):
+            profile, offset, stride, count_offset = "grotesk1_106", 343, 106, 285
+        elif raw == b"BRONZE\\STRASSACKER\\RUSTIKAL" and (file_header if file_header is not None else data[:4]) == b"\x14\x11\xcd\xab":
+            profile, offset, stride, count_offset = "rustikal_single", 343, 106, 285
+        elif raw == b"PAPE" and (file_header if file_header is not None else data[:4]) == b"\x54\x08\xcd\xab":
+            profile, offset, stride, count_offset = "pape_single", 343, 106, 285
+        elif raw in (b"BRONZE\\STRASSACKER\\SCHWERE BLOCK HELL DUNKEL", b"BRONZE\\STRASSACKER\\SCHWERE BLOCK", b"BRONZE\\STRASSACKER\\PR\xc4GNANT"):
             profile, offset, stride, count_offset = "bronze106", 343, 106, 285
         elif raw == b"LAPIDAR1":
             profile, offset, stride, count_offset = "lapidar106", 343, 106, 285
@@ -370,6 +445,10 @@ def _counter_font_entries(data: bytes):
             profile, offset, stride, count_offset = "eva4_106", 343, 106, 285
         elif raw == b"BREITNUT":
             profile, offset, stride, count_offset = "breitnut98", 343, 98, 285
+        elif raw == b"TTF\\BRUSH" and start + 285 < len(data) and data[start + 285] >= 2 and all(
+                _confirmed_counter_glyph(data, start + 343 + k * 587, "brush587")
+                for k in range(data[start + 285])):
+            profile, offset, stride, count_offset = "brush587", 343, 587, 285
         elif raw.startswith(b"TTF\\") and re.fullmatch(rb"[A-Za-z0-9_. -]{3,64}", raw[4:]):
             profile, offset, stride, count_offset = "ttf98", 343, 98, 285
         elif raw == b"EVA2NEU V1.1":
@@ -392,7 +471,7 @@ def _counter_font_entries(data: bytes):
         if profile and start + count_offset < len(data):
             count = data[start + count_offset]
             pos = start + offset
-            if (2 <= count <= 255
+            if ((count == 1 if profile in ("rustikal_single", "pape_single") else 2 <= count <= 255)
                     and pos + (count - 1) * stride + 10 <= len(data)
                     and all(_confirmed_counter_glyph(data, pos + k * stride, profile)
                             for k in range(count))):
@@ -631,11 +710,11 @@ def historical_resource_document(data):
     return tuple(result)
 
 
-def extract_counter_lines(data: bytes):
+def extract_counter_lines(data: bytes, *, file_header=None):
     """Liefert ([(Schriftsatz, Glyphenbytes)], Warnungen)."""
     if historical_resource_document(data) is not None:
         return [], []
-    entries = _counter_font_entries(data)
+    entries = _counter_font_entries(data, file_header)
     lines = []
     warnings = []
     if not entries:
@@ -644,8 +723,15 @@ def extract_counter_lines(data: bytes):
         )
     for i, (start, font, pos, stride, legacy) in enumerate(entries):
         boundary = entries[i + 1][0] if i + 1 < len(entries) else len(data)
+        if legacy == "eva2neu_variable":
+            variable = _eva2neu_variable(data, start, boundary, file_header)
+            if variable is None:
+                warnings.append(f"{font}: historische Zeile unvollstaendig.")
+            else:
+                lines.append((font, variable))
+            continue
         glyphs = bytearray()
-        confirmed = legacy in ("breitnut98", "ttf98", "ehrfried80", "eva98", "named98", "block98", "eva106", "cg98", "kaptal98", "lucida98", "bronze106", "eva4_106", "lapidar106", "eva2neu854")
+        confirmed = legacy in ("breitnut98", "ttf98", "ehrfried80", "eva98", "named98", "block98", "eva106", "cg98", "kaptal98", "lucida98", "bronze106", "eva4_106", "lapidar106", "eva2neu854", "marker7f106", "brush587", "classica106", "grotesk1_106", "rustikal_single", "pape_single")
         limit = data[start + (47 if legacy == "ehrfried80" else 285)] if confirmed else data[start + 285] if stride == 587 or legacy in ('short106', 'eva2p12', 'grotesk1_number', 'grotesk1_single') else 10000
         while pos + 10 <= len(data) and pos < boundary and len(glyphs) < limit:
             if confirmed:

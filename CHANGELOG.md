@@ -4,7 +4,14 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
-## [2.0.1] – Release
+## [2.1.0] – Release (2026-12-02)
+
+- Neues Anwenderprogramm Signum Analyzer: lokale Bestandsanalyse, Dateiversionsstatistik, offene Prüffälle und dauerhaft gespeicherte manuelle Prüfentscheidungen mit Filter.
+- Erweiterte historische Schriftprofile einschließlich BRUSH, EVA2NEU, EVA4, KAPTALIS, CLASSICA BOLD, GROTESK1 und Bronzevarianten sowie Einzelzeichenprofile für PAPE und RUSTIKAL.
+- Einheitliche Programmnamen; lokaler Build und GitHub-Workflows für drei Anwender-EXEs.
+- Praxistest: 14.542 Dateien, 623.985 Zeichen, 60.650 Zeilen (+1.139 Zeichen und +173 Zeilen gegenüber 2.0.1), keine offenen Analyzer-Prüffälle nach manueller Kontrolle. Regressionstest ohne Erkennungsverluste; zusätzliche Zählung in Signum bestätigt. Keine Garantie für andere Bestände.
+
+## [2.0.1] – Release (2026-12-01)
 
 - Textcounter: kurze Schriftnamen (z. B. G4) anhand validierter 106-Byte-Strukturen erkennen; Verzeichnispfade akzeptierter Schriften erhalten, damit gleichnamige Schriften unterscheidbar bleiben.
 - Textcounter: historische Schriftbezeichnungen und überlappende Schriftkandidaten anhand untersuchter Binärstrukturen korrigiert; TrueType-Schriftzuordnung verbessert. Signum-Gegenproben bestätigen ausgewählte Korrekturen.
