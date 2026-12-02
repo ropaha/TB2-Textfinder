@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from threading import Thread, Event
 from queue import Queue, Empty
-from tb2.analyzer import analyze, export_report
+from tb2.analyzer import analyze, export_report, WARNING_LABELS
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
 from tb2 import dialogs
@@ -156,7 +156,7 @@ class App(tk.Tk):
         table.pack(fill="both", expand=True)
         table.columnconfigure(0, weight=1)
         table.rowconfigure(0, weight=1)
-        columns = ("name", "version", "chars", "lines", "path")
+        columns = ("name", "version", "chars", "lines", "reason", "path") if warnings else ("name", "version", "chars", "lines", "path")
         tree = ttk.Treeview(table, columns=columns, show="headings", selectmode="browse")
         configure_result_rows(tree)
         tree.grid(row=0, column=0, sticky="nsew")
@@ -167,7 +167,11 @@ class App(tk.Tk):
         tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
         paths = {}
         sort = ["name", False]
-        titles = dict(zip(columns, ("Dateiname", "Dateiversion", "Zeichen", "Zeilen", "Dateipfad")))
+        titles = {"name": "Dateiname", "version": "Dateiversion", "chars": "Zeichen",
+                  "lines": "Zeilen", "reason": "Warnungsgrund", "path": "Dateipfad"}
+        titles = {col: titles[col] for col in columns}
+        def reason(codes):
+            return "; ".join(WARNING_LABELS[c] for c in codes)
         def render(column=None):
             if column is not None:
                 sort[1] = not sort[1] if sort[0] == column else column in ("chars", "lines")
@@ -178,15 +182,16 @@ class App(tk.Tk):
                 arrow = (" ▼" if sort[1] else " ▲") if key == sort[0] else ""
                 tree.heading(key, text=label + arrow, command=lambda c=key: render(c))
             def key(row):
-                path, version, chars, lines, _ = row
+                path, version, chars, lines, _, codes = row
                 return {"name": Path(path).name.casefold(), "version": version.casefold(),
-                        "chars": chars, "lines": lines, "path": path.casefold()}[sort[0]]
-            for index, (path, version, chars, lines, _) in enumerate(sorted(rows, key=key, reverse=sort[1])):
+                        "chars": chars, "lines": lines, "reason": reason(codes).casefold(), "path": path.casefold()}[sort[0]]
+            for index, (path, version, chars, lines, _, codes) in enumerate(sorted(rows, key=key, reverse=sort[1])):
                 item = tree.insert("", "end", values=(Path(path).name, version, format_number(chars),
-                                   format_number(lines), path), tags=row_tags(index))
+                                   format_number(lines), *((reason(codes),) if warnings else ()), path), tags=row_tags(index))
                 paths[item] = path
             open_button.configure(state="disabled")
-        for col, width in zip(columns, (150, 110, 80, 80, 550)):
+        for col in columns:
+            width = {"name": 150, "version": 110, "chars": 80, "lines": 80, "reason": 260, "path": 550}[col]
             tree.column(col, width=width, minwidth=60, stretch=col == "path",
                         anchor="e" if col in ("chars", "lines") else "w")
         def open_file(event=None):
