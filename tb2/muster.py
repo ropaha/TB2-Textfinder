@@ -255,7 +255,8 @@ def _confirmed_counter_glyph(data, q, profile):
                                 (0x81, b"\x80\x19\x9c"), (0x7F, b"\x80\x55\x55"),
                                 (0x7F, b"\x81\x00\x00"))
     if profile == "bronze106":
-        return g[1] in (0x80, 0x81) and g[7:] == b"\x81\x00\x00"
+        return ((g[1] in (0x80, 0x81) and g[7:] == b"\x81\x00\x00")
+                or (g[0] == 0x2E and g[1] == 0x81 and g[7:] == b"\x81\xdb\xb6"))
     if profile == "marker7f106":
         return g[1] == 0x7F and g[7:] == b"\x81\x00\x00"
     if profile == "eva4_106":
@@ -334,7 +335,7 @@ def _counter_font_entries(data: bytes):
                 and 65 <= data[start] <= 122):
             continue
         raw = data[start:start + length]
-        if _LEGACY_TEXT.fullmatch(raw) is None and raw not in (b"CG TIMES (W1)", b"STRASSACKER\\PR\xe4GNANT", b"STRASSACKER-2007\\PR\xe4GNANT"):
+        if _LEGACY_TEXT.fullmatch(raw) is None and raw not in (b"BRONZE\\STRASSACKER\\PR\xc4GNANT", b"CG TIMES (W1)", b"STRASSACKER\\PR\xe4GNANT", b"STRASSACKER-2007\\PR\xe4GNANT"):
             continue
         value = raw.decode("latin-1")
         # Count-bounded 106-byte records with marker 0x7F, independent of font.
@@ -375,7 +376,7 @@ def _counter_font_entries(data: bytes):
             profile, offset, stride, count_offset = "cg98", 343, 98, 285
         elif raw == b"KAPTAL2":
             profile, offset, stride, count_offset = "kaptal98", 343, 98, 285
-        elif raw == b"BRONZE\\STRASSACKER\\SCHWERE BLOCK":
+        elif raw in (b"BRONZE\\STRASSACKER\\SCHWERE BLOCK", b"BRONZE\\STRASSACKER\\PR\xc4GNANT"):
             profile, offset, stride, count_offset = "bronze106", 343, 106, 285
         elif raw == b"LAPIDAR1":
             profile, offset, stride, count_offset = "lapidar106", 343, 106, 285
