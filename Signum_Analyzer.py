@@ -30,6 +30,7 @@ class App(tk.Tk):
         self.folder = tk.StringVar(value=load_folder())
         self.status = tk.StringVar(value="Ordner auswählen.")
         self.report = None
+        self.result_filter = tk.StringVar(value="Alle")
         self.sort_column = "version"
         self.sort_descending = False
         self.started_at = None
@@ -57,6 +58,12 @@ class App(tk.Tk):
         self.bar.pack(fill="x", pady=6)
         ttk.Label(frame, textvariable=self.status, wraplength=680).pack(anchor="w")
         ttk.Label(frame, text="Dateiformate – erkannte Werte, keine Vollständigkeitsgarantie").pack(anchor="w", pady=(12, 4))
+        filter_row = ttk.Frame(frame)
+        filter_row.pack(fill="x", pady=(0, 6))
+        ttk.Label(filter_row, text="Filter:").pack(side="left", padx=(0, 8))
+        for option in ("Alle", "Mit Warnungen", "Ohne Zeilen"):
+            ttk.Radiobutton(filter_row, text=option, value=option, variable=self.result_filter,
+                            command=self.render_results).pack(side="left", padx=(0, 12))
         columns = ("version", "files", "chars", "lines", "warnings", "empty")
         table = ttk.Frame(frame)
         table.pack(fill="both", expand=True)
@@ -106,6 +113,10 @@ class App(tk.Tk):
         else:
             key = dict(zip(("files", "chars", "lines", "warnings", "empty"), keys))[self.sort_column]
             rows.sort(key=lambda item: item[1].get(key, 0), reverse=self.sort_descending)
+        filter_key = {"Mit Warnungen": "with_warnings", "Ohne Zeilen": "without_lines"}.get(
+            self.result_filter.get())
+        if filter_key:
+            rows = [(version, group) for version, group in rows if group.get(filter_key, 0) > 0]
         for index, (version, group) in enumerate(rows):
             self.tree.insert("", "end", values=(version, *(format_number(group.get(k, 0)) for k in keys)),
                              tags=row_tags(index))
