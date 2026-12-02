@@ -8,6 +8,8 @@ from tkinter import ttk, filedialog, messagebox, font as tkfont
 from threading import Thread, Event
 from queue import Queue, Empty
 from tb2.analyzer import analyze, WARNING_LABELS
+from tb2.analyzer_resources import find_resource_root
+from tb2.analyzer_resource_dialog import show_resources
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
 from tb2 import dialogs, analyzer_review
@@ -21,6 +23,10 @@ APP_TITLE = "Signum Analyzer"
 INFO_TEXT = "Analysiert Signum-Dokumente und verwaltet offene Prüffälle. Quelldateien werden ausschließlich gelesen. Die Erkennung ist noch nicht vollständig."
 
 
+def normalize_path(path):
+    return os.path.normpath(path) if path else ""
+
+
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -28,11 +34,16 @@ class App(tk.Tk):
         apply_window_icon(self)
         center_window(self, 920, 600)
         self.minsize(850, 440)
-        self.folder = tk.StringVar(value=load_folder())
+        self.folder = tk.StringVar(value=normalize_path(load_folder()))
         self.status = tk.StringVar(value="Ordner auswählen.")
         self.include_ignored = tk.BooleanVar(value=load_option("analyzer_include_ignored", False))
         bind_option(self.include_ignored, "analyzer_include_ignored")
         self.review_summary = tk.StringVar(value="")
+        self.resource_enabled = tk.BooleanVar(value=load_option("analyzer_resource_enabled", False))
+        bind_option(self.resource_enabled, "analyzer_resource_enabled")
+        self.resource_root = tk.StringVar(value=normalize_path(load_option("analyzer_resource_root", "")))
+        bind_option(self.resource_root, "analyzer_resource_root")
+        self.resource_details = []
         self.report = None
         self.details = []
         self.fingerprints = {}
@@ -48,19 +59,27 @@ class App(tk.Tk):
         self.closing = False
         frame = ttk.Frame(self, padding=12)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="Signum-Dokumentordner (TB2/TBL):").pack(anchor="w")
         row = ttk.Frame(frame)
         row.pack(fill="x", pady=6)
         self.entry = ttk.Entry(row, textvariable=self.folder)
         self.entry.pack(side="left", fill="x", expand=True)
-        self.choose = ttk.Button(row, text="Ordner wählen …", command=self.pick)
+        self.choose = ttk.Button(row, text="Signum-TBL-Ordner …", command=self.pick, width=24)
         self.choose.pack(side="left", padx=(8, 0))
+        row = ttk.Frame(frame)
+        row.pack(fill="x", pady=6)
+        self.resource_check = ttk.Checkbutton(row, text="Ressourcen überprüfen", variable=self.resource_enabled)
+        self.resource_check.pack(side="left")
+        self.resource_entry = ttk.Entry(row, textvariable=self.resource_root)
+        self.resource_entry.pack(side="left", fill="x", expand=True, padx=8)
+        self.resource_choose = ttk.Button(row, text="Signum-Stammordner …", command=self.pick_resource, width=24)
+        self.resource_choose.pack(side="left")
         row = ttk.Frame(frame)
         row.pack(fill="x", pady=6)
         self.start = ttk.Button(row, text="Analyse starten", command=self.run_scan)
         self.cancel = ttk.Button(row, text="Abbrechen", command=self.stop.set, state="disabled")
         self.review_button = ttk.Button(row, text="Zu prüfende Dateien", command=self.show_details, state="disabled")
-        for button in (self.start, self.cancel, self.review_button):
+        self.resource_button = ttk.Button(row, text="Ressourcen", command=self.show_resource_results, state="disabled")
+        for button in (self.start, self.cancel, self.review_button, self.resource_button):
             button.pack(side="left", padx=(0, 8))
         self.bar = ttk.Progressbar(frame, mode="determinate")
         self.bar.pack(fill="x", pady=6)
@@ -269,15 +288,37 @@ class App(tk.Tk):
     def pick(self):
         path = filedialog.askdirectory(parent=self, initialdir=self.folder.get() or None)
         if path:
-            self.folder.set(path)
+            self.folder.set(normalize_path(path))
             remember_folder(path)
+
+    def pick_resource(self):
+        path = filedialog.askdirectory(parent=self, initialdir=self.resource_root.get() or self.folder.get() or None)
+        if path:
+            self.resource_root.set(normalize_path(path))
+
+    def show_resource_results(self):
+        show_resources(self, self.report, self.resource_details)
 
     def run_scan(self):
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
             messagebox.showerror("Ordner", "Bitte einen gültigen Ordner auswählen.", parent=self)
             return
-        root = self.folder.get().strip()
+        root = normalize_path(self.folder.get().strip())
+        self.folder.set(root)
         remember_folder(root)
+        resource_root = None
+        if self.resource_enabled.get():
+            detected = find_resource_root(root)
+            resource_root = self.resource_root.get().strip() or detected
+            if not resource_root or not Path(resource_root).is_dir():
+                self.pick_resource()
+                resource_root = self.resource_root.get().strip()
+            if not resource_root or not Path(resource_root).is_dir():
+                messagebox.showerror("Ressourcen", "Bitte einen gültigen Signum-Stammordner auswählen.", parent=self)
+                return
+            self.resource_root.set(normalize_path(str(resource_root)))
+        self.resource_details = []
+        self.resource_button.configure(state="disabled")
         self.report = None
         self.review_summary.set("")
         self.details = []
@@ -296,7 +337,7 @@ class App(tk.Tk):
         self.stop.clear()
         self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
-        for widget in (self.start, self.choose, self.entry, self.review_button, self.include_checkbox):
+        for widget in (self.start, self.choose, self.entry, self.review_button, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose):
             widget.configure(state="disabled")
         self.cancel.configure(state="normal")
         self.status.set("Dateien werden gesucht …")
@@ -308,10 +349,12 @@ class App(tk.Tk):
                         self.events.put(("progress", (i, total)))
                 details = []
                 fingerprints = {}
-                report = analyze(root, self.stop, progress, details=details, fingerprints=fingerprints)
-                self.events.put(("done", (report, details, fingerprints)))
-            except Exception:
-                self.events.put(("error", None))
+                resource_details = []
+                report = analyze(root, self.stop, progress, details=details, fingerprints=fingerprints,
+                                 resource_root=resource_root, resource_details=resource_details)
+                self.events.put(("done", (report, details, fingerprints, resource_details)))
+            except Exception as exc:
+                self.events.put(("error", f"{type(exc).__name__}: {exc}"))
         self.worker = Thread(target=work, daemon=True)
         self.worker.start()
 
@@ -328,13 +371,15 @@ class App(tk.Tk):
                     if self.closing:
                         self.destroy()
                         return
-                    for widget in (self.start, self.choose, self.entry, self.include_checkbox):
+                    for widget in (self.start, self.choose, self.entry, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose):
                         widget.configure(state="normal")
                     self.cancel.configure(state="disabled")
                     if kind == "error":
                         self.status.set("Analyse fehlgeschlagen.")
+                        messagebox.showerror("Analyse", value, parent=self)
                         continue
-                    self.report, self.details, self.fingerprints = value
+                    self.report, self.details, self.fingerprints, self.resource_details = value
+                    self.resource_button.configure(state="normal" if self.report["resource_checked"] else "disabled")
                     value = self.report
                     totals = value["totals"]
                     self.review_button.configure(state="normal" if self.details else "disabled")
