@@ -256,6 +256,8 @@ def _confirmed_counter_glyph(data, q, profile):
                                 (0x7F, b"\x81\x00\x00"))
     if profile == "bronze106":
         return g[1] in (0x80, 0x81) and g[7:] == b"\x81\x00\x00"
+    if profile == "marker7f106":
+        return g[1] == 0x7F and g[7:] == b"\x81\x00\x00"
     if profile == "eva4_106":
         return g[1] in (0x7D, 0x7F) and g[7:] == b"\x81\x00\x00"
     if profile == "lapidar106":
@@ -335,6 +337,19 @@ def _counter_font_entries(data: bytes):
         if _LEGACY_TEXT.fullmatch(raw) is None and raw not in (b"CG TIMES (W1)", b"STRASSACKER\\PR\xe4GNANT", b"STRASSACKER-2007\\PR\xe4GNANT"):
             continue
         value = raw.decode("latin-1")
+        # Count-bounded 106-byte records with marker 0x7F, independent of font.
+        pos = start + 343
+        if (pos + 116 <= len(data)
+                and classify_resource_name(value) is None
+                and re.fullmatch(r"[A-Za-z0-9_ .-]+(?:[\\/][A-Za-z0-9_ .-]+)*", value)
+                and re.fullmatch(r"[A-Za-z][A-Za-z0-9_ .-]{1,63}", re.split(r"[\\/]", value)[-1])):
+            count = data[start + 285]
+            if (count >= 2 and pos + (count - 1) * 106 + 10 <= len(data)
+                    and all(_confirmed_counter_glyph(data, pos + k * 106, "marker7f106")
+                            for k in range(count))):
+                entries = [e for e in entries if e[0] != start]
+                entries.append((start, re.split(r"[\\/]", value)[-1], pos, 106, "marker7f106"))
+                continue
         # Kurze Schriftnamen nur mit vollstaendig bestaetigter
         # 106-Byte-Zeile akzeptieren; historische EK-Regel bleibt erhalten.
         short_font = re.split(r"[\\/]", value)[-1]
@@ -645,7 +660,7 @@ def extract_counter_lines(data: bytes):
     for i, (start, font, pos, stride, legacy) in enumerate(entries):
         boundary = entries[i + 1][0] if i + 1 < len(entries) else len(data)
         glyphs = bytearray()
-        confirmed = legacy in ("breitnut98", "ttf98", "ehrfried80", "eva98", "named98", "block98", "eva106", "cg98", "kaptal98", "lucida98", "bronze106", "eva4_106", "lapidar106", "eva2neu854")
+        confirmed = legacy in ("breitnut98", "ttf98", "ehrfried80", "eva98", "named98", "block98", "eva106", "cg98", "kaptal98", "lucida98", "bronze106", "eva4_106", "lapidar106", "eva2neu854", "marker7f106")
         limit = data[start + (47 if legacy == "ehrfried80" else 285)] if confirmed else data[start + 285] if stride == 587 or legacy in ('short106', 'eva2p12', 'grotesk1_number', 'grotesk1_single') else 10000
         while pos + 10 <= len(data) and pos < boundary and len(glyphs) < limit:
             if confirmed:
