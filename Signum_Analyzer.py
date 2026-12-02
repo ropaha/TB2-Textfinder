@@ -183,14 +183,12 @@ class App(tk.Tk):
                                   "Bitte vor Weitergabe prüfen.", parent=self):
             return
         path = filedialog.asksaveasfilename(parent=self, defaultextension=".zip",
-                                            initialfile="Signum-Diagnose.zip",
+                                            initialfile="Signum-Diagnose.zip", confirmoverwrite=True,
                                             filetypes=[("ZIP", "*.zip")])
         if path:
             try:
-                export_report(self.report, path)
+                export_report(self.report, path, overwrite=True)
                 messagebox.showinfo("Export", "Diagnosepaket gespeichert.", parent=self)
-            except FileExistsError:
-                messagebox.showerror("Export", "Datei existiert bereits. Bitte neuen Namen wählen.", parent=self)
             except OSError:
                 messagebox.showerror("Export", "Diagnosepaket konnte nicht gespeichert werden.", parent=self)
 
