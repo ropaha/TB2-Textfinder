@@ -33,3 +33,12 @@ class VariableEvaTests(unittest.TestCase):
         data, start = self.fixture()
         data[start+355] = 11
         self.assertIsNone(_eva2neu_variable(data, start, len(data)))
+
+    def test_jpeg_skip_preserves_version(self):
+        from unittest.mock import patch
+        from tb2.counter import counter_lines
+        data, _ = self.fixture()
+        prefix = bytes.fromhex("5308cdab") + bytes(100)
+        document = prefix + bytes(data[4:])
+        with patch("tb2.jpeg_fast.jpeg_ranges", return_value=[(4, len(prefix))]):
+            self.assertEqual(counter_lines(document, "fast"), ([("EVA2NEU", b"ABC")], []))
