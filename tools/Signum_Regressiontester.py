@@ -24,11 +24,13 @@ from tb2 import dialogs
 from tb2.formatting import format_number
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.resource_catalog_dialog import show_resource_catalog
+from tb2.resource_catalog import load_catalog
+from tb2.resource_validation import ResourceIndex
 from tb2.settings import load_folder, remember_folder, load_json_folder, remember_json_folder, load_option, bind_option
 
 def parser_hashes():
     base = Path(__file__).resolve().parents[1]
-    names = ("TB2_Textcounter.py", "tb2/counter.py", "tb2/scanner.py", "tb2/metadata.py", "tb2/muster.py", "tb2/jpeg_fast.py", "tb2/resource_paths.py", "tools/Signum_Regressiontester.py")
+    names = ("TB2_Textcounter.py", "tb2/counter.py", "tb2/scanner.py", "tb2/metadata.py", "tb2/muster.py", "tb2/jpeg_fast.py", "tb2/resource_paths.py", "tb2/resource_validation.py", "tb2/resource_catalog.py", "tools/Signum_Regressiontester.py")
     return {name: hashlib.sha256((base / name).read_bytes()).hexdigest()
             for name in names if (base / name).is_file()}
 
@@ -43,13 +45,53 @@ def compact_report(result):
     return dict(report_type="compact_comparison", reference_version=result["reference_version"],
                 reference_parser_hashes=result.get("reference_parser_hashes"),
                 current={k: v for k, v in current.items() if k != "files"},
-                summary=summary, metadata_summary=summarize_metadata(rows), changes=result["changes"])
+                summary=summary, metadata_summary=summarize_metadata(rows), changes=result["changes"],
+                resource_comparison=result.get("resource_comparison"))
+
+def compare_resources(old, new):
+    a, b = old.get("resource_check"), new.get("resource_check")
+    if not a or not b or not a.get("complete") or not b.get("complete"):
+        return dict(comparable=False, reason="Keine vollständigen Ressourcendaten in beiden Läufen.", changes=[])
+    changes = []
+    compared = 0
+    for path in sorted(old["files"].keys() & new["files"].keys()):
+        x, y = old["files"][path], new["files"][path]
+        if x.get("sha256") != y.get("sha256") or "resource_references" not in x or "resource_references" not in y:
+            continue
+        compared += 1
+        def reference_key(ref):
+            return (ref["path"], ref["kind"], ref["status"])
+        if sorted(map(reference_key, x["resource_references"])) != sorted(map(reference_key, y["resource_references"])):
+            changes.append(dict(path=path, before=x["resource_references"], after=y["resource_references"]))
+    return dict(comparable=True, compared=compared, changes=changes, reference_catalog=a["digest"], current_catalog=b["digest"])
+
+def resource_display_rows(current, comparison=None, show_all=False):
+    """Return one display row per reference, including removed references."""
+    changed = {}
+    for change in (comparison or {}).get("changes", []):
+        before = {(r["path"], r["kind"]): r["status"] for r in change["before"]}
+        after = {(r["path"], r["kind"]): r["status"] for r in change["after"]}
+        for key in before.keys() | after.keys():
+            if before.get(key) != after.get(key):
+                changed[(change["path"], *key)] = (before.get(key, "—"), after.get(key, "—"))
+    rows = dict(changed)
+    for path, row in current["files"].items():
+        for ref in row.get("resource_references", []):
+            key = (path, ref["path"], ref["kind"])
+            if show_all or ref["status"] not in ("found", "system_font"):
+                rows.setdefault(key, ("", ref["status"]))
+    return [(path, reference, before, after)
+            for (path, reference, kind), (before, after) in sorted(rows.items())]
 
 def scan(root, mode, stop, notify):
     rows = {}
     errors = []
     started = perf_counter()
     hashes = parser_hashes()
+    catalog = ResourceIndex(load_catalog())
+    resource_counts = Counter()
+    resource_errors = []
+    checked = 0
     paths, _ = discover_files(root, True, stop, lambda e: errors.append(str(e)))
     if stop.is_set():
         return None
@@ -78,12 +120,22 @@ def scan(root, mode, stop, notify):
                        "Leer" if not data else "Prüfen" if warnings or not lines else "Gezählt")
         except Exception as exc:
             row.update(status="Fehler", error=str(exc))
+        if catalog.digest and row.get("status") != "Fehler":
+            try:
+                row["resource_references"] = catalog.check(data, row.get("fonts", {}),
+                                                          fallback=row["status"] in ("Prüfen", "Ressourcen"))
+                resource_counts.update(ref["status"] for ref in row["resource_references"])
+                checked += 1
+            except Exception as exc:
+                resource_errors.append(dict(path=key, error=str(exc)))
         row["seconds"] = perf_counter()-t
         rows[key] = row
         if i == 1 or i % 10 == 0 or i == len(paths):
             notify(("progress", i, len(paths)))
     return dict(schema=1, version=APP_VERSION, mode=mode, root=str(root),
-                seconds=perf_counter()-started, walk_errors=errors, files=rows, parser_hashes=hashes, metadata_summary=summarize_metadata(rows.values()))
+                seconds=perf_counter()-started, walk_errors=errors, files=rows, parser_hashes=hashes, metadata_summary=summarize_metadata(rows.values()),
+                resource_check=dict(digest=catalog.digest, complete=catalog.complete and not resource_errors and not errors and checked == len(rows),
+                                    scope="Alle Dateien", checked=checked, statuses=dict(resource_counts), errors=resource_errors))
 
 def compare(old, new):
     if old["schema"] != new["schema"] or old["mode"] != new["mode"]:
@@ -182,8 +234,14 @@ class App(tk.Tk):
         footer.pack(side="bottom", fill="x", pady=(10,0))
         ttk.Button(footer, text="Programm beenden", command=self.close).pack(side="right")
         ttk.Button(footer, text="Info", command=self.show_info).pack(side="right", padx=(0,8))
-        ttk.Button(footer, text="Ressourcen", command=lambda: show_resource_catalog(self)).pack(side="right", padx=(0, 8))
-        ttk.Button(footer, text="Dateiversionen", command=self.show_metadata).pack(side="right", padx=(0, 8))
+        self.resources_button = ttk.Button(footer, text="Ressourcen", command=lambda: show_resource_catalog(self))
+        self.resources_button.pack(side="right", padx=(0, 8))
+        self.controls.append(self.resources_button)
+        self.resource_check_button = ttk.Button(footer, text="Ressourcenprüfung", command=self.show_resource_check, state="disabled")
+        self.resource_check_button.pack(side="right", padx=(0, 8))
+        self.metadata_button = ttk.Button(footer, text="Dateiversionen", command=self.show_metadata, state="disabled")
+        self.metadata_button.pack(side="right", padx=(0, 8))
+        self.result_controls = (self.resource_check_button, self.metadata_button)
         results = ttk.Frame(frame)
         results.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(results, columns=("category","path","old","new"), show="headings")
@@ -199,6 +257,61 @@ class App(tk.Tk):
         self.tree.bind("<Double-1>", lambda _: self.open_selected())
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.after(100,self.poll)
+
+    def show_resource_check(self):
+        if self.running or not self.result:
+            messagebox.showinfo("Ressourcenprüfung", "Bitte zuerst einen Scan durchführen.", parent=self)
+            return
+        current = self.result.get("current", self.result)
+        info = current.get("resource_check", {})
+        comparison = self.result.get("resource_comparison")
+        window = tk.Toplevel(self)
+        window.title("Ressourcenprüfung")
+        center_window(window, 850, 420, parent=self)
+        labels = {"found": "Gefunden", "ambiguous": "Mehrdeutig", "not_in_catalog": "Nicht im Katalog", "unknown": "Unbekannt", "system_font": "Systemschrift (nicht geprüft)"}
+        summary = "Katalog: " + ("vollständig" if info.get("complete") else "fehlt / unvollständig")
+        summary += f" | Geprüfte Dokumente: {info.get('checked', 0)}"
+        summary += " | " + ", ".join(f"{labels.get(k,k)}: {v}" for k,v in sorted(info.get("statuses", {}).items()))
+        if comparison:
+            summary += "\n" + (f"Verglichene Dokumente: {comparison['compared']} | Ressourcenänderungen: {len(comparison['changes'])}" if comparison["comparable"] else comparison["reason"])
+        ttk.Label(window, text=summary, wraplength=810).pack(fill="x", padx=10, pady=10)
+        tree = ttk.Treeview(window, columns=("file","reference","before","after"), show="headings", selectmode="browse")
+        for key, label, width in (("file","Datei",320),("reference","Ressource",240),("before","Vorher",120),("after","Aktuell",120)):
+            tree.heading(key,text=label)
+            tree.column(key,width=width)
+        configure_result_rows(tree)
+        show_all = tk.BooleanVar(window, value=False)
+        source = Path(current["root"]).resolve()
+
+        def open_selected():
+            selected = tree.selection()
+            if selected:
+                self.open_document(tree.item(selected[0], "values")[0], source, window)
+
+        def on_double_click(event):
+            item = tree.identify_row(event.y)
+            if item and tree.identify_region(event.x, event.y) == "cell":
+                tree.selection_set(item)
+                open_selected()
+
+        def refresh():
+            tree.delete(*tree.get_children())
+            open_button.configure(state="disabled")
+            for index, (path, reference, before, after) in enumerate(resource_display_rows(current, comparison, show_all.get())):
+                tree.insert("", "end", values=(path, reference, labels.get(before, before or ""), labels.get(after, after or "—")), tags=row_tags(index))
+        ttk.Checkbutton(window, text="Alle Ressourcen anzeigen", variable=show_all, command=refresh).pack(anchor="w", padx=10)
+        scrollbar = ttk.Scrollbar(window, orient="vertical", command=tree.yview)
+        scrollbar.pack(side="right", fill="y")
+        tree.configure(yscrollcommand=scrollbar.set)
+        tree.pack(fill="both", expand=True, padx=10)
+        buttons = ttk.Frame(window)
+        buttons.pack(pady=10)
+        open_button = ttk.Button(buttons, text="Datei öffnen", command=open_selected, state="disabled")
+        open_button.pack(side="left", padx=4)
+        ttk.Button(buttons, text="Schließen", command=window.destroy).pack(side="left", padx=4)
+        tree.bind("<<TreeviewSelect>>", lambda _: open_button.configure(state="normal" if tree.selection() else "disabled"))
+        tree.bind("<Double-1>", on_double_click)
+        refresh()
 
     def show_metadata(self):
         if self.running or not self.result:
@@ -237,14 +350,18 @@ class App(tk.Tk):
         if self.running or not self.result or not self.tree.selection():
             return
         rel = self.tree.item(self.tree.selection()[0], "values")[1]
-        path = (self.source / rel).resolve()
-        if self.source not in path.parents or not path.is_file():
-            messagebox.showwarning("Öffnen", "Datei nicht vorhanden oder außerhalb des Quellordners.", parent=self)
-            return
+        self.open_document(rel, self.source, self)
+
+    def open_document(self, rel, source, parent):
         try:
+            source = source.resolve()
+            path = (source / rel).resolve()
+            if source not in path.parents or not path.is_file():
+                messagebox.showwarning("Öffnen", "Datei nicht vorhanden oder außerhalb des Quellordners.", parent=parent)
+                return
             os.startfile(str(path))
-        except (OSError, AttributeError) as exc:
-            messagebox.showerror("Öffnen", str(exc), parent=self)
+        except (OSError, AttributeError, RuntimeError) as exc:
+            messagebox.showerror("Öffnen", str(exc), parent=parent)
 
     def render_results(self):
         self.tree.delete(*self.tree.get_children())
@@ -313,6 +430,7 @@ class App(tk.Tk):
         self.filter.configure(state="disabled")
         self.stop.clear()
         self.result = None
+        for w in self.result_controls: w.configure(state="disabled")
         self.save.configure(state="disabled")
         self.compact.configure(state="disabled")
         for w in self.controls: w.configure(state="disabled")
@@ -325,7 +443,7 @@ class App(tk.Tk):
                 if new is None or self.stop.is_set():
                     self.events.put(("done",None,root))
                 else:
-                    result = new if old is None else dict(reference_version=old["version"], reference_parser_hashes=old.get("parser_hashes"), current=new, changes=compare(old,new))
+                    result = new if old is None else dict(reference_version=old["version"], reference_parser_hashes=old.get("parser_hashes"), current=new, changes=compare(old,new), resource_comparison=compare_resources(old,new))
                     self.events.put(("done",result,root))
             except Exception as e:
                 self.events.put(("error",str(e)))
@@ -349,6 +467,7 @@ class App(tk.Tk):
                     if self.result is None:
                         self.status.set("Abgebrochen – kein Ergebnis gespeichert.")
                         continue
+                    for w in self.result_controls: w.configure(state="normal")
                     self.save.configure(state="normal")
                     self.compact.configure(state="normal" if "changes" in self.result else "disabled")
                     current = self.result.get("current",self.result)

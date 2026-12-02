@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""TB2-Textfinder
+"""Signum Textfinder
 
 Durchsucht .TB2-Dateien nach lesbarem Text und bislang beobachteten
 SignumNext-Glyphenprofilen mehrerer Formatgenerationen. Treffer werden
@@ -29,7 +29,7 @@ from tb2.app_identity import configure_app_identity, apply_window_icon
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk, font as tkfont
 
-APP_TITLE = "TB2-Textfinder"
+APP_TITLE = "Signum Textfinder"
 
 
 INFO_TEXT = (

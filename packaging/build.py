@@ -1,4 +1,4 @@
-"""Central Windows executable build for the two public TB2 tools."""
+"""Central Windows executable build for the TB2 tools."""
 import argparse
 import importlib.util
 import json
@@ -18,6 +18,7 @@ from windows_version import version_resource
 TARGETS = {
     "textfinder": ("TB2_Textfinder", ()),
     "textcounter": ("TB2_Textcounter", ()),
+    "analyzer": ("TB2_Analyzer", ()),
 }
 RESOURCES = ("images/logo.ico", "CHANGELOG.md")
 
@@ -81,7 +82,7 @@ def run(cmd):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("targets", nargs="*", metavar="TARGET",
-                        help="all, textfinder, textcounter")
+                        help="all, textfinder, textcounter, analyzer")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--local", action="store_true",
                         help="Use the project's virtual environment and install build requirements")

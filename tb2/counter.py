@@ -14,7 +14,7 @@ def counter_lines(data, mode):
     previous = 0
     for begin, end in spans + [(len(data), len(data))]:
         if begin > previous:
-            part_lines, part_warnings = extract_counter_lines(data[previous:begin])
+            part_lines, part_warnings = extract_counter_lines(data[previous:begin], file_header=data[:4])
             lines.extend(part_lines)
             warnings.extend(w for w in part_warnings if not w.startswith("Kein bekanntes Schriftformat gefunden:"))
         previous = max(previous, end)

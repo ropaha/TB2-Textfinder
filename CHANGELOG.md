@@ -6,6 +6,26 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unveröffentlicht] – Entwicklungsbranch dev
 
+## [2.1.0] – Release (2026-12-02)
+
+- Neues Anwenderprogramm Signum Analyzer: lokale Bestandsanalyse, Dateiversionsstatistik, offene Prüffälle und dauerhaft gespeicherte manuelle Prüfentscheidungen mit Filter.
+- Erweiterte historische Schriftprofile einschließlich BRUSH, EVA2NEU, EVA4, KAPTALIS, CLASSICA BOLD, GROTESK1 und Bronzevarianten sowie Einzelzeichenprofile für PAPE und RUSTIKAL.
+- Einheitliche Programmnamen; lokaler Build und GitHub-Workflows für drei Anwender-EXEs.
+- Praxistest: 14.542 Dateien, 623.985 Zeichen, 60.650 Zeilen (+1.139 Zeichen und +173 Zeilen gegenüber 2.0.1), keine offenen Analyzer-Prüffälle nach manueller Kontrolle. Regressionstest ohne Erkennungsverluste; zusätzliche Zählung in Signum bestätigt. Keine Garantie für andere Bestände.
+
+## [2.0.1] – Release (2026-12-01)
+
+- Textcounter: kurze Schriftnamen (z. B. G4) anhand validierter 106-Byte-Strukturen erkennen; Verzeichnispfade akzeptierter Schriften erhalten, damit gleichnamige Schriften unterscheidbar bleiben.
+- Textcounter: historische Schriftbezeichnungen und überlappende Schriftkandidaten anhand untersuchter Binärstrukturen korrigiert; TrueType-Schriftzuordnung verbessert. Signum-Gegenproben bestätigen ausgewählte Korrekturen.
+- Regressionstester: Ressourcenprüfung auf alle Dokumente erweitert, validierte Schriftreferenzen wiederverwendet, Systemschriften separat als ungeprüft ausgewiesen. Längenbegrenzte Pfadsuche vermeidet unbeschränkte Regex-Läufe in Binärdaten; explizite Ressourcenpfade werden als Windows-1252 dekodiert.
+- Regressionstester: Ressourcen- und Ergebnisfunktionen während laufender Scans deaktiviert.
+- Abschließender Referenzvergleich im lokalen Testbestand: 14.542 Dateien, 622.846 Zeichen, 60.477 Zeilen, keine Text- oder Ressourcenabweichungen und keine Ordnerfehler. 28.059 Ressourcenreferenzen eindeutig gefunden, 71 nicht im Katalog, 24 mehrdeutig, 145 Systemschriftreferenzen ungeprüft. 89 Dateien bleiben zur Prüfung; diese Ergebnisse sind keine Garantie für andere Signum-Installationen.
+
+
+- Ressourcenprüfung im Negativtester und Regressionstester: lokale Katalogauflösung, SHA-256-identische Kopien, manuell bestätigte Schriftreparatur ohne Überschreiben und separater Ressourcenvergleich für Prüfen/Ressourcen. Anzeige aller Referenzen optional; automatisierte Vergleichstests. Praxistest: fehlende ATOS.BAU erkannt, keine Textabweichungen.
+- Textcounter: STRASSACKER\\SCHWERE BLOCK_1 und ANTIQUA PARABEL_1 erkannt; drei zusätzliche gezählte Dateien, 125 Zeichen und 13 Zeilen. Regressionstest: 14.540 Dateien, 622.810 Zeichen, 60.468 Zeilen.
+- CI: Python 3.14 ergänzt.
+
 - Hochauflösendes Windows-Programmsymbol mit sieben Größen (16–256 Pixel); Build prüft eingebettete Icon-Auflösungen.
 
 - Textcounter: Weitere historische 98-Byte-Schriftstrukturen für EVA2NEU, ANGIE-REGULAR und ANTIQUA PRISMA erkannt. Regressionstest mit 14.540 Dateien: drei neu erkannte Dateien, 14 korrigierte Zählungen, 382 zusätzliche Zeichen und 20 zusätzliche Zeilen; Sollwerte in Signum bestätigt.

@@ -2,7 +2,7 @@
 
 A small Windows utility for searching text in `.TB2` files from different Signum / SignumNext file-format generations.
 
-**Current development version:** 2.0.1-dev (latest release: 2.0.0)
+**Current development version:** 2.1.1-dev (latest release: 2.1.0)
 
 ![TB2-Textfinder project banner](images/banner.svg)
 
@@ -19,6 +19,8 @@ A small Windows utility for searching text in `.TB2` files from different Signum
 ## Additional tools and settings
 
 - Text counter: count characters (excluding spaces) and lines by font.
+
+- Signum Analyzer: review file versions, character and line counts, and unresolved cases; persist manually confirmed review decisions. Start with `Start_TB2_Analyzer.bat`.
 
 ### Internal developer tools
 
@@ -47,11 +49,11 @@ No third-party packages are required to run the Python script directly. Keep the
 1. Install Python 3.10 or newer.
 2. Double-click `packaging/Build_EXE.bat`.
 3. On the first run, an internet connection is needed to install PyInstaller.
-4. The two executables are created in `dist`: `TB2_Textfinder.exe` and `TB2_Textcounter.exe`.
+4. The three executables are created in `dist`: `TB2_Textfinder.exe`, `TB2_Textcounter.exe` and `TB2_Analyzer.exe`.
 
 The build script creates a local virtual environment in `.venv`, installs PyInstaller there, and builds a single-file, windowed executable. The Python runtime is bundled, so Python does not need to be installed on the target computer.
 
-The manual GitHub Actions test build uploads both executables in one artifact; official releases publish both as individual assets. Starting with 2.0.0, both the negative tester and regression tester are internal Python tools. Previous releases remain unchanged. Old executables in `dist` are not automatically deleted.
+The manual GitHub Actions test build uploads all three executables in one artifact; official releases publish all three as individual assets. Starting with 2.0.0, both the negative tester and regression tester are internal Python tools. Previous releases remain unchanged. Old executables in `dist` are not automatically deleted.
 
 ## Known format observations
 
@@ -87,7 +89,7 @@ This is an independent community project for investigating TB2 files. It is not 
 
 ## Central build system
 
-`packaging/build.py` defines the shared PyInstaller configuration for local builds and both GitHub workflows. `packaging/Build_EXE.bat` is the single batch build launcher. Alternatively use `python packaging/build.py all --local`; individual targets are `textfinder` and `textcounter`. Use `--dry-run` to preview commands without building.
+`packaging/build.py` defines the shared PyInstaller configuration for local builds and both GitHub workflows. `packaging/Build_EXE.bat` is the single batch build launcher. Alternatively use `python packaging/build.py all --local`; individual targets are `textfinder`, `textcounter` and `analyzer`. Use `--dry-run` to preview commands without building.
 
 ## Code signing policy
 
