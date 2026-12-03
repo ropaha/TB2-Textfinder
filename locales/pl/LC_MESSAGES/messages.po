@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: TB2_Textfinder.py:664
+#: TB2_Textfinder.py:688
 #, python-brace-format
 msgid " {errors} Datei(en) konnten nicht gelesen werden."
 msgstr " Nie można odczytać plików: {errors}."
@@ -34,11 +34,11 @@ msgstr " | Czas: {seconds} s"
 msgid " | Geprüfte Dokumente: {count}"
 msgstr " | Sprawdzone dokumenty: {count}"
 
-#: TB2_Analyzer.py:81 TB2_Textcounter.py:205 tb2/settings_dialog.py:134 tools/Signum_Regressiontester.py:234 tools/TB2_Negativtester.py:788 tools/TB2_Negativtester.py:1139
+#: TB2_Analyzer.py:81 TB2_Textcounter.py:205 tb2/settings_dialog.py:130 tools/Signum_Regressiontester.py:234 tools/TB2_Negativtester.py:788 tools/TB2_Negativtester.py:1139
 msgid "Abbrechen"
 msgstr "Anuluj"
 
-#: TB2_Textfinder.py:502 tools/TB2_Negativtester.py:441
+#: TB2_Textfinder.py:524 tools/TB2_Negativtester.py:441
 msgid ""
 "Abbruch angefordert – laufender Verzeichniszugriff bzw. aktuelle Datei "
 "wird abgeschlossen …"
@@ -52,7 +52,7 @@ msgstr "Zażądano anulowania …"
 msgid "Abbruch angefordert. Nach Ende erneut schließen."
 msgstr "Zażądano anulowania. Zamknij ponownie po zakończeniu."
 
-#: TB2_Textfinder.py:493 TB2_Textfinder.py:501 tools/TB2_Negativtester.py:407
+#: TB2_Textfinder.py:515 TB2_Textfinder.py:523 tools/TB2_Negativtester.py:407
 msgid "Abbruch läuft …"
 msgstr "Anulowanie …"
 
@@ -60,7 +60,7 @@ msgstr "Anulowanie …"
 msgid "Abgebrochen"
 msgstr "Anulowano"
 
-#: TB2_Textfinder.py:655
+#: TB2_Textfinder.py:679
 #, python-brace-format
 msgid ""
 "Abgebrochen ({mode}): {processed}/{total} Dateien geprüft, {found} "
@@ -88,7 +88,7 @@ msgstr "Bieżący"
 msgid "Alle"
 msgstr "Wszystkie"
 
-#: TB2_Textfinder.py:771
+#: TB2_Textfinder.py:797
 msgid "Alle Dateien"
 msgstr "Wszystkie pliki"
 
@@ -160,7 +160,7 @@ msgstr "Gotowe. Wybierz folder i rozpocznij sprawdzanie."
 msgid "Bereit. Ordner auswählen und Zählung starten."
 msgstr "Gotowe. Wybierz folder i rozpocznij zliczanie."
 
-#: TB2_Textfinder.py:410
+#: TB2_Textfinder.py:418
 msgid "Bereit. Suchtext und Ordner auswählen."
 msgstr "Gotowe. Wpisz szukany tekst i wybierz folder."
 
@@ -184,11 +184,11 @@ msgstr "Wybierz kandydata."
 msgid "Bitte einen Ordner auswählen."
 msgstr "Wybierz folder."
 
-#: TB2_Textfinder.py:516
+#: TB2_Textfinder.py:538
 msgid "Bitte einen Suchtext eingeben."
 msgstr "Wpisz szukany tekst."
 
-#: TB2_Analyzer.py:303 TB2_Textcounter.py:198 TB2_Textfinder.py:513 tb2/settings_dialog.py:121 tools/TB2_Negativtester.py:458
+#: TB2_Analyzer.py:303 TB2_Textcounter.py:198 TB2_Textfinder.py:535 tb2/settings_dialog.py:117 tools/TB2_Negativtester.py:458
 msgid "Bitte einen gültigen Ordner auswählen."
 msgstr "Wybierz prawidłowy folder."
 
@@ -212,7 +212,7 @@ msgstr "Poczekaj na zakończenie sprawdzania lub eksportu."
 msgid "Bitte warten, bis TXT und ZIP gespeichert sind."
 msgstr "Poczekaj na zapisanie TXT i ZIP."
 
-#: TB2_Textfinder.py:713
+#: TB2_Textfinder.py:739
 msgid "Bitte zuerst eine Datei in der Trefferliste markieren."
 msgstr "Najpierw zaznacz plik na liście wyników."
 
@@ -232,7 +232,7 @@ msgstr "Bajty"
 msgid "Das Öffnen über Dateizuordnung benötigt Windows."
 msgstr "Otwieranie przez skojarzenia plików wymaga systemu Windows."
 
-#: TB2_Textfinder.py:744
+#: TB2_Textfinder.py:770
 msgid "Das Öffnen über die Dateizuordnung ist nur unter Windows verfügbar."
 msgstr "Otwieranie przez skojarzenia plików jest dostępne tylko w systemie Windows."
 
@@ -240,16 +240,16 @@ msgstr "Otwieranie przez skojarzenia plików jest dostępne tylko w systemie Win
 msgid "Datei"
 msgstr "Plik"
 
-#: TB2_Textfinder.py:712
+#: TB2_Textfinder.py:738
 msgid "Datei auswählen"
 msgstr "Wybierz plik"
 
-#: TB2_Textfinder.py:750
+#: TB2_Textfinder.py:776
 #, python-brace-format
 msgid "Datei geöffnet: {path}"
 msgstr "Otwarto plik: {path}"
 
-#: TB2_Textfinder.py:753
+#: TB2_Textfinder.py:779
 msgid "Datei konnte nicht geöffnet werden"
 msgstr "Nie można otworzyć pliku"
 
@@ -269,7 +269,7 @@ msgid ""
 "{path}"
 msgstr "Plik niedostępny:\n\n{path}"
 
-#: TB2_Textfinder.py:735 tools/TB2_Negativtester.py:1061
+#: TB2_Textfinder.py:761 tools/TB2_Negativtester.py:1061
 msgid "Datei nicht gefunden"
 msgstr "Nie znaleziono pliku"
 
@@ -281,7 +281,7 @@ msgstr "Plik nie istnieje lub znajduje się poza folderem źródłowym."
 msgid "Datei verändert"
 msgstr "Plik zmieniony"
 
-#: TB2_Textfinder.py:634
+#: TB2_Textfinder.py:656
 #, python-brace-format
 msgid "Datei {current}/{total}: {filename}"
 msgstr "Plik {current}/{total}: {filename}"
@@ -291,7 +291,7 @@ msgstr "Plik {current}/{total}: {filename}"
 msgid "Datei {current}/{total}: {name}"
 msgstr "Plik {current}/{total}: {name}"
 
-#: TB2_Textfinder.py:398 tb2/analyzer_resource_dialog.py:65 tools/Signum_Regressiontester.py:329 tools/TB2_Negativtester.py:274
+#: TB2_Textfinder.py:406 tb2/analyzer_resource_dialog.py:65 tools/Signum_Regressiontester.py:329 tools/TB2_Negativtester.py:274
 msgid "Datei öffnen"
 msgstr "Otwórz plik"
 
@@ -319,7 +319,7 @@ msgstr "Formaty plików – rozpoznane wartości, bez gwarancji kompletności"
 msgid "Dateiname"
 msgstr "Nazwa pliku"
 
-#: TB2_Analyzer.py:201 TB2_Textfinder.py:423 TB2_Textfinder.py:695 tools/TB2_Negativtester.py:320
+#: TB2_Analyzer.py:201 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:320
 msgid "Dateipfad"
 msgstr "Ścieżka pliku"
 
@@ -330,7 +330,7 @@ msgid ""
 "Datei(en). Prüfung läuft …"
 msgstr "Zakończono wyszukiwanie plików: foldery: {directories}, pliki TB2/TBL: {total}. Sprawdzanie …"
 
-#: TB2_Textfinder.py:628
+#: TB2_Textfinder.py:650
 #, python-brace-format
 msgid ""
 "Dateisuche abgeschlossen: {directories} Ordner, {total} TB2-/TBL-"
@@ -379,7 +379,7 @@ msgid ""
 "Überschreiben?"
 msgstr "Plik ZIP już istnieje:\n{path}\n\nNadpisać?"
 
-#: TB2_Textfinder.py:736
+#: TB2_Textfinder.py:762
 #, python-brace-format
 msgid ""
 "Die gefundene Datei ist nicht mehr vorhanden oder nicht erreichbar:\n"
@@ -398,14 +398,14 @@ msgid ""
 "Datenschutz-Grundverordnung (DSGVO) verstoßen."
 msgstr "Eksportowane dane mogą zawierać dane osobowe.\n\nCzy na pewno chcesz kontynuować?\n\nNieuprawnione przetwarzanie lub przekazywanie może naruszać ogólne rozporządzenie o ochronie danych (RODO)."
 
-#: TB2_Textfinder.py:619 tools/TB2_Negativtester.py:565
+#: TB2_Textfinder.py:641 tools/TB2_Negativtester.py:565
 #, python-brace-format
 msgid ""
 "Durchsuche Verzeichnisse: {directories} Ordner, {found} TB2-/TBL-"
 "Datei(en) gefunden …"
 msgstr "Przeszukiwanie folderów: foldery: {directories}, znalezione pliki TB2/TBL: {found} …"
 
-#: TB2_Textfinder.py:538 tools/TB2_Negativtester.py:488
+#: TB2_Textfinder.py:560 tools/TB2_Negativtester.py:488
 msgid "Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"
 msgstr "Przeszukiwanie struktury folderów w poszukiwaniu plików TB2/TBL …"
 
@@ -417,7 +417,7 @@ msgstr "Prawdopodobnie nie zawiera tekstu"
 msgid "Ergebnis verändert"
 msgstr "Wynik zmieniony"
 
-#: TB2_Textfinder.py:798 tools/TB2_Negativtester.py:1304
+#: TB2_Textfinder.py:824 tools/TB2_Negativtester.py:1304
 msgid "Ergebnisliste geleert."
 msgstr "Wyczyszczono listę wyników."
 
@@ -486,7 +486,7 @@ msgstr "Błąd"
 msgid "Fertig"
 msgstr "Gotowe"
 
-#: TB2_Textfinder.py:660
+#: TB2_Textfinder.py:684
 #, python-brace-format
 msgid "Fertig ({mode}): {found} Treffer in {total} Datei(en) – {seconds} s."
 msgstr "Gotowe ({mode}): trafienia: {found}, pliki: {total} – {seconds} s."
@@ -516,7 +516,7 @@ msgstr "RAZEM (rozpoznane znaki)"
 msgid "Gefunden"
 msgstr "Znaleziono"
 
-#: TB2_Textfinder.py:415
+#: TB2_Textfinder.py:427
 msgid "Gefundene Dateien (vollständiger Pfad):"
 msgstr "Znalezione pliki (pełna ścieżka):"
 
@@ -551,7 +551,7 @@ msgid ""
 "Soll die Schrift unter dem fehlenden Namen kopiert werden?"
 msgstr "Szukana czcionka (brak w katalogu):\n{reference}\n\nDostępna czcionka ({reason}):\n{source}\n\nMiejsce docelowe kopii:\n{target}\n\nNie można potwierdzić zgodności z pierwotnie używaną czcionką.\n\nSkopiować czcionkę pod brakującą nazwą?"
 
-#: TB2_Textfinder.py:360
+#: TB2_Textfinder.py:368
 msgid "Gesuchter Text:"
 msgstr "Szukany tekst:"
 
@@ -559,7 +559,7 @@ msgstr "Szukany tekst:"
 msgid "Gezählt"
 msgstr "Zliczono"
 
-#: tb2/settings_dialog.py:96
+#: tb2/settings_dialog.py:92
 msgid "Groß-/Kleinschreibung beachten"
 msgstr "Uwzględnij wielkość liter"
 
@@ -595,11 +595,11 @@ msgstr "Ignorowane"
 msgid "Ignorierte Dateien"
 msgstr "Ignorowane pliki"
 
-#: TB2_Analyzer.py:92 tb2/settings_dialog.py:99
+#: TB2_Analyzer.py:92 tb2/settings_dialog.py:95
 msgid "Ignorierte Prüffälle berücksichtigen"
 msgstr "Uwzględnij ignorowane przypadki"
 
-#: TB2_Analyzer.py:112 TB2_Textcounter.py:133 TB2_Textfinder.py:442 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:346
+#: TB2_Analyzer.py:112 TB2_Textcounter.py:133 TB2_Textfinder.py:455 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:346
 msgid "Info"
 msgstr "O programie"
 
@@ -652,7 +652,7 @@ msgstr "Nie rozpoznano tekstu"
 msgid "Kein bekanntes Schriftformat"
 msgstr "Brak znanego formatu czcionki"
 
-#: TB2_Textfinder.py:682
+#: TB2_Textfinder.py:708
 msgid "Keine Ergebnisse – Suche fehlgeschlagen."
 msgstr "Brak wyników – wyszukiwanie nie powiodło się."
 
@@ -663,7 +663,7 @@ msgid ""
 "{seconds} s"
 msgstr "Nie znaleziono plików TB2/TBL (przeszukano folderów: {count}). | Czas: {seconds} s"
 
-#: TB2_Textfinder.py:668
+#: TB2_Textfinder.py:693
 msgid "Keine TB2-/TBL-Dateien gefunden."
 msgstr "Nie znaleziono plików TB2/TBL."
 
@@ -708,7 +708,7 @@ msgstr "Może zawierać tekst, wymaga analizy"
 msgid "Leer"
 msgstr "Pusty"
 
-#: TB2_Textcounter.py:105 TB2_Textfinder.py:405 tools/TB2_Negativtester.py:284
+#: TB2_Textcounter.py:105 TB2_Textfinder.py:413 tools/TB2_Negativtester.py:284
 msgid "Leeren"
 msgstr "Wyczyść"
 
@@ -800,7 +800,7 @@ msgstr "Brak wyników"
 msgid "Noch keine Ergebnisse."
 msgstr "Brak wyników."
 
-#: TB2_Textfinder.py:412 TB2_Textfinder.py:799
+#: TB2_Textfinder.py:422 TB2_Textfinder.py:825
 msgid "Noch keine Suche abgeschlossen."
 msgstr "Nie zakończono jeszcze wyszukiwania."
 
@@ -808,7 +808,7 @@ msgstr "Nie zakończono jeszcze wyszukiwania."
 msgid "Noch ohne Prüfsummen – bitte neu erfassen."
 msgstr "Brak sum kontrolnych – utwórz katalog ponownie."
 
-#: tb2/settings_dialog.py:95
+#: tb2/settings_dialog.py:91
 msgid "Nur ganze Wörter"
 msgstr "Tylko całe słowa"
 
@@ -822,7 +822,7 @@ msgid ""
 "lokal gespeichert."
 msgstr "Dostęp do dokumentów Signum tylko do odczytu. Decyzje dotyczące sprawdzania są zapisywane lokalnie."
 
-#: TB2_Textfinder.py:743
+#: TB2_Textfinder.py:769
 msgid "Nur unter Windows verfügbar"
 msgstr "Dostępne tylko w systemie Windows"
 
@@ -846,11 +846,11 @@ msgstr "Folder"
 msgid "Ordner auswählen."
 msgstr "Wybierz folder."
 
-#: TB2_Textcounter.py:198 TB2_Textfinder.py:513 tools/TB2_Negativtester.py:458
+#: TB2_Textcounter.py:198 TB2_Textfinder.py:535 tools/TB2_Negativtester.py:458
 msgid "Ordner fehlt"
 msgstr "Brak folderu"
 
-#: TB2_Textcounter.py:141 TB2_Textfinder.py:467 tools/Signum_Regressiontester.py:398 tools/TB2_Negativtester.py:395
+#: TB2_Textcounter.py:141 TB2_Textfinder.py:489 tools/Signum_Regressiontester.py:398 tools/TB2_Negativtester.py:395
 msgid "Ordner mit TB2-/TBL-Dateien auswählen"
 msgstr "Wybierz folder z plikami TB2/TBL"
 
@@ -858,7 +858,7 @@ msgstr "Wybierz folder z plikami TB2/TBL"
 msgid "Ordner prüfen"
 msgstr "Sprawdź folder"
 
-#: TB2_Textcounter.py:88 TB2_Textfinder.py:371 tb2/resource_catalog_dialog.py:35 tb2/settings_dialog.py:68 tools/Signum_Regressiontester.py:216 tools/TB2_Negativtester.py:245
+#: TB2_Textcounter.py:88 TB2_Textfinder.py:379 tb2/resource_catalog_dialog.py:35 tb2/settings_dialog.py:65 tools/Signum_Regressiontester.py:216 tools/TB2_Negativtester.py:245
 msgid "Ordner wählen …"
 msgstr "Wybierz folder …"
 
@@ -866,7 +866,7 @@ msgstr "Wybierz folder …"
 msgid "Ordner öffnen"
 msgstr "Otwórz folder"
 
-#: TB2_Textcounter.py:85 TB2_Textfinder.py:365 tools/Signum_Regressiontester.py:213
+#: TB2_Textcounter.py:85 TB2_Textfinder.py:373 tools/Signum_Regressiontester.py:213
 msgid "Ordner:"
 msgstr "Folder:"
 
@@ -874,20 +874,20 @@ msgstr "Folder:"
 msgid "Ornament"
 msgstr "Ornament"
 
-#: TB2_Textfinder.py:401 tools/TB2_Negativtester.py:278
+#: TB2_Textfinder.py:409 tools/TB2_Negativtester.py:278
 msgid "Pfade kopieren"
 msgstr "Kopiuj ścieżki"
 
-#: TB2_Textfinder.py:783
+#: TB2_Textfinder.py:809
 #, python-brace-format
 msgid "Pfadliste gespeichert: {path}"
 msgstr "Zapisano listę ścieżek: {path}"
 
-#: TB2_Analyzer.py:111 TB2_Analyzer.py:396 TB2_Textcounter.py:132 TB2_Textcounter.py:215 TB2_Textfinder.py:439 TB2_Textfinder.py:487 tools/Signum_Regressiontester.py:255 tools/TB2_Negativtester.py:345 tools/TB2_Negativtester.py:426
+#: TB2_Analyzer.py:111 TB2_Analyzer.py:396 TB2_Textcounter.py:132 TB2_Textcounter.py:215 TB2_Textfinder.py:452 TB2_Textfinder.py:509 tools/Signum_Regressiontester.py:255 tools/TB2_Negativtester.py:345 tools/TB2_Negativtester.py:426
 msgid "Programm beenden"
 msgstr "Zakończ"
 
-#: TB2_Textfinder.py:494 tools/TB2_Negativtester.py:433
+#: TB2_Textfinder.py:516 tools/TB2_Negativtester.py:433
 msgid "Programm wird nach Abbruch der laufenden Arbeit beendet …"
 msgstr "Program zostanie zamknięty po anulowaniu bieżącej operacji …"
 
@@ -997,7 +997,7 @@ msgstr "Zasoby"
 msgid "Ressourcen erfassen"
 msgstr "Zbierz zasoby"
 
-#: TB2_Analyzer.py:72 tb2/settings_dialog.py:100
+#: TB2_Analyzer.py:72 tb2/settings_dialog.py:96
 msgid "Ressourcen überprüfen"
 msgstr "Sprawdź zasoby"
 
@@ -1029,15 +1029,15 @@ msgstr "Stan zasobów"
 msgid "Schließen"
 msgstr "Zamknij"
 
-#: TB2_Textfinder.py:656 TB2_Textfinder.py:661
+#: TB2_Textfinder.py:680 TB2_Textfinder.py:685
 msgid "Schnell"
 msgstr "Szybki"
 
-#: TB2_Textcounter.py:97 TB2_Textfinder.py:385 tools/Signum_Regressiontester.py:222 tools/TB2_Negativtester.py:263
+#: TB2_Textcounter.py:97 TB2_Textfinder.py:393 tools/Signum_Regressiontester.py:222 tools/TB2_Negativtester.py:263
 msgid "Schnell (JPEG überspringen)"
 msgstr "Szybki (pomiń JPEG)"
 
-#: TB2_Textfinder.py:40
+#: TB2_Textfinder.py:41
 msgid ""
 "Schnell überspringt JPEG-Daten und kann Treffer übersehen; Vollständig "
 "entspricht der bisherigen Suche. Datei in der Trefferliste markieren und "
@@ -1140,7 +1140,7 @@ msgstr "Folder główny Signum …"
 msgid "Signum-TBL-Ordner …"
 msgstr "Folder TBL Signum …"
 
-#: TB2_Textfinder.py:488 tools/TB2_Negativtester.py:427
+#: TB2_Textfinder.py:510 tools/TB2_Negativtester.py:427
 msgid ""
 "Sind Sie sicher, dass Sie die Suche abbrechen und das Programm beenden "
 "möchten?"
@@ -1150,11 +1150,11 @@ msgstr "Czy na pewno anulować wyszukiwanie i zamknąć program?"
 msgid "Sonstige Warnung"
 msgstr "Inne ostrzeżenie"
 
-#: tb2/settings_dialog.py:135 tools/Signum_Regressiontester.py:513
+#: tb2/settings_dialog.py:131 tools/Signum_Regressiontester.py:513
 msgid "Speichern"
 msgstr "Zapisz"
 
-#: TB2_Textfinder.py:780 tb2/settings_dialog.py:126
+#: TB2_Textfinder.py:806 tb2/settings_dialog.py:122
 msgid "Speichern fehlgeschlagen"
 msgstr "Zapisywanie nie powiodło się"
 
@@ -1166,31 +1166,31 @@ msgstr "Stan"
 msgid "Stein"
 msgstr "Kamień"
 
-#: TB2_Textfinder.py:527
+#: TB2_Textfinder.py:549
 msgid "Suche abbrechen"
 msgstr "Anuluj wyszukiwanie"
 
-#: TB2_Textfinder.py:666
+#: TB2_Textfinder.py:691
 msgid "Suche abgebrochen."
 msgstr "Anulowano wyszukiwanie."
 
-#: TB2_Textfinder.py:666
+#: TB2_Textfinder.py:691
 msgid "Suche abgeschlossen."
 msgstr "Zakończono wyszukiwanie."
 
-#: TB2_Textfinder.py:683
+#: TB2_Textfinder.py:709
 msgid "Suche fehlgeschlagen"
 msgstr "Wyszukiwanie nie powiodło się"
 
-#: TB2_Textfinder.py:681
+#: TB2_Textfinder.py:707
 msgid "Suche fehlgeschlagen."
 msgstr "Wyszukiwanie nie powiodło się."
 
-#: TB2_Textfinder.py:537
+#: TB2_Textfinder.py:559
 msgid "Suche läuft – Ergebnis folgt nach Abschluss oder Abbruch."
 msgstr "Wyszukiwanie trwa – wyniki po zakończeniu lub anulowaniu."
 
-#: TB2_Textfinder.py:394 TB2_Textfinder.py:477
+#: TB2_Textfinder.py:402 TB2_Textfinder.py:499
 msgid "Suchen"
 msgstr "Szukaj"
 
@@ -1202,11 +1202,11 @@ msgid ""
 "Aktuell: {current}"
 msgstr "Tryb wyszukiwania niezgodny.\nOdniesienie: {reference}\nBieżący: {current}"
 
-#: TB2_Textcounter.py:96 TB2_Textfinder.py:384 tools/Signum_Regressiontester.py:221 tools/TB2_Negativtester.py:260
+#: TB2_Textcounter.py:96 TB2_Textfinder.py:392 tools/Signum_Regressiontester.py:221 tools/TB2_Negativtester.py:260
 msgid "Suchmodus:"
 msgstr "Tryb wyszukiwania:"
 
-#: TB2_Textfinder.py:516
+#: TB2_Textfinder.py:538
 msgid "Suchtext fehlt"
 msgstr "Brak szukanego tekstu"
 
@@ -1214,7 +1214,7 @@ msgstr "Brak szukanego tekstu"
 msgid "Systemschrift (nicht geprüft)"
 msgstr "Czcionka systemowa (niesprawdzona)"
 
-#: TB2_Textfinder.py:403
+#: TB2_Textfinder.py:411
 msgid "TXT speichern …"
 msgstr "Zapisz TXT …"
 
@@ -1243,7 +1243,7 @@ msgstr "Zapisz TXT i ZIP …"
 msgid "Textcounter-Prüfung"
 msgstr "Sprawdzanie Textcounter"
 
-#: TB2_Textfinder.py:771 tools/TB2_Negativtester.py:1149
+#: TB2_Textfinder.py:797 tools/TB2_Negativtester.py:1149
 msgid "Textdatei"
 msgstr "Plik tekstowy"
 
@@ -1255,7 +1255,7 @@ msgstr "Sprawdzanie Textfinder"
 msgid "Trefferliste filtern:"
 msgstr "Filtruj wyniki:"
 
-#: TB2_Textfinder.py:769
+#: TB2_Textfinder.py:795
 msgid "Trefferpfade speichern"
 msgstr "Zapisz ścieżki trafień"
 
@@ -1275,7 +1275,7 @@ msgstr "Nieznana struktura"
 msgid "Unbekannte Struktur (Textcounter)"
 msgstr "Nieznana struktura (Textcounter)"
 
-#: TB2_Textfinder.py:551
+#: TB2_Textfinder.py:573
 msgid "Unbekannter Ordner"
 msgstr "Nieznany folder"
 
@@ -1287,7 +1287,7 @@ msgstr "Nieznany format czcionki"
 msgid "Unbekanntes Schriftformat (Textcounter)"
 msgstr "Nieznany format czcionki (Textcounter)"
 
-#: TB2_Textcounter.py:90 tb2/settings_dialog.py:94 tools/TB2_Negativtester.py:255
+#: TB2_Textcounter.py:90 tb2/settings_dialog.py:90 tools/TB2_Negativtester.py:255
 msgid "Unterordner einbeziehen"
 msgstr "Uwzględnij podfoldery"
 
@@ -1325,11 +1325,11 @@ msgstr "Prawdopodobnie brak tekstu"
 msgid "Versionsverlauf bis {version}"
 msgstr "Historia wersji do {version}"
 
-#: TB2_Textfinder.py:656 TB2_Textfinder.py:661
+#: TB2_Textfinder.py:680 TB2_Textfinder.py:685
 msgid "Vollständig"
 msgstr "Pełny"
 
-#: TB2_Textcounter.py:99 TB2_Textfinder.py:388 tools/Signum_Regressiontester.py:222 tools/TB2_Negativtester.py:265
+#: TB2_Textcounter.py:99 TB2_Textfinder.py:396 tools/Signum_Regressiontester.py:222 tools/TB2_Negativtester.py:265
 msgid "Vollständig (alle Bytes)"
 msgstr "Pełny (wszystkie bajty)"
 
@@ -1367,7 +1367,7 @@ msgstr "Co nowego? – {app_title} {version}"
 msgid "Weiter"
 msgstr "Dalej"
 
-#: TB2_Textfinder.py:754
+#: TB2_Textfinder.py:780
 #, python-brace-format
 msgid ""
 "Windows konnte für diese TB2-Datei keine passende Anwendung starten. "
@@ -1410,11 +1410,11 @@ msgstr "Folder do sprawdzenia:"
 msgid "Zugriffs- und Lesefehler"
 msgstr "Błędy dostępu i odczytu"
 
-#: TB2_Textcounter.py:107 TB2_Textfinder.py:396 tools/TB2_Negativtester.py:272
+#: TB2_Textcounter.py:107 TB2_Textfinder.py:404 tools/TB2_Negativtester.py:272
 msgid "Zugriffsprobleme"
 msgstr "Problemy z dostępem"
 
-#: TB2_Textfinder.py:671 tools/TB2_Negativtester.py:614
+#: TB2_Textfinder.py:696 tools/TB2_Negativtester.py:614
 #, python-brace-format
 msgid "Zugriffsprobleme ({count})"
 msgstr "Problemy z dostępem ({count})"
@@ -1458,7 +1458,7 @@ msgstr "kompletne"
 msgid "{app_title} – Version {version}"
 msgstr "{app_title} – wersja {version}"
 
-#: TB2_Textfinder.py:763
+#: TB2_Textfinder.py:789
 #, python-brace-format
 msgid "{count} Pfad/Pfade in die Zwischenablage kopiert."
 msgstr "Skopiowano ścieżki do schowka: {count}."
@@ -1580,7 +1580,7 @@ msgstr "Otwórz"
 msgid "Öffnen fehlgeschlagen"
 msgstr "Otwarcie nie powiodło się"
 
-#: TB2_Textfinder.py:464
+#: TB2_Textfinder.py:486
 msgid "übersprungene Verzeichnisse"
 msgstr "pominięte foldery"
 
@@ -1588,50 +1588,46 @@ msgstr "pominięte foldery"
 msgid "übersprungene Verzeichnisse/Listen"
 msgstr "pominięte foldery/listy"
 
-#: TB2_Textfinder.py:440 tb2/settings_dialog.py:37 tb2/settings_dialog.py:120 tb2/settings_dialog.py:126
+#: TB2_Textfinder.py:453 tb2/settings_dialog.py:34 tb2/settings_dialog.py:116 tb2/settings_dialog.py:122
 msgid "Einstellungen"
 msgstr "Ustawienia"
 
-#: tb2/settings_dialog.py:76
+#: tb2/settings_dialog.py:73
 msgid "Allgemein"
 msgstr "Ogólne"
 
-#: tb2/settings_dialog.py:77
+#: tb2/settings_dialog.py:74
 msgid "Sprache"
 msgstr "Język"
 
-#: tb2/settings_dialog.py:84
-msgid "Die Sprachänderung wird nach einem Neustart wirksam."
-msgstr "Zmiana języka zacznie obowiązywać po ponownym uruchomieniu."
-
-#: tb2/settings_dialog.py:87
+#: tb2/settings_dialog.py:83
 msgid "Verzeichnisse"
 msgstr "Katalogi"
 
-#: tb2/settings_dialog.py:88
+#: tb2/settings_dialog.py:84
 msgid "Suchordner"
 msgstr "Folder wyszukiwania"
 
-#: tb2/settings_dialog.py:89
+#: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Folder eksportu"
 
-#: tb2/settings_dialog.py:90
+#: tb2/settings_dialog.py:86
 msgid "JSON-Ordner"
 msgstr "Folder JSON"
 
-#: tb2/settings_dialog.py:91
+#: tb2/settings_dialog.py:87
 msgid "Ressourcenordner"
 msgstr "Folder zasobów"
 
-#: tb2/settings_dialog.py:93
+#: tb2/settings_dialog.py:89
 msgid "Suche und Verarbeitung"
 msgstr "Wyszukiwanie i przetwarzanie"
 
-#: tb2/settings_dialog.py:98
+#: tb2/settings_dialog.py:94
 msgid "Analyzer"
 msgstr "Analyzer"
 
-#: tb2/settings_dialog.py:101
+#: tb2/settings_dialog.py:97
 msgid "Signum-Stammordner"
 msgstr "Folder główny Signum"

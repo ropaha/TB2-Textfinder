@@ -71,3 +71,32 @@ def available_languages():
         if catalog.is_file() and re.fullmatch(r"[a-z]{2,3}(?:_[A-Z]{2})?", code):
             languages.add(code.replace("_", "-"))
     return sorted(languages)
+
+
+class LanguageBindings:
+    """Refresh presentation callbacks without rebuilding widgets."""
+
+    def __init__(self):
+        self.callbacks = []
+
+    def bind(self, callback):
+        self.callbacks.append(callback)
+
+    def refresh(self):
+        for callback in self.callbacks:
+            callback()
+
+
+class LocalizedText:
+    """Keep the original renderer for language-aware status messages."""
+
+    def __init__(self, variable, renderer):
+        self.variable = variable
+        self.set(renderer)
+
+    def set(self, renderer):
+        self.renderer = renderer
+        self.refresh()
+
+    def refresh(self):
+        self.variable.set(self.renderer())

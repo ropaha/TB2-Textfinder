@@ -15,13 +15,10 @@ LANGUAGE_NAMES = {
 
 
 def language_choices(current, available):
-    """Keep the saved language selectable even if its catalog is missing."""
+    """List installed languages without duplicate German aliases."""
     codes = {code.replace("_", "-") for code in available}
-    codes.add(current.replace("_", "-"))
-    return {
-        f"{LANGUAGE_NAMES.get(code.split('-')[0], code)} ({code})": code
-        for code in sorted(codes)
-    }
+    codes.add("de")
+    return {LANGUAGE_NAMES.get(code, code): code for code in sorted(codes)}
 
 
 def changed_options(original, values):
@@ -31,14 +28,14 @@ def changed_options(original, values):
 
 
 def show_settings(parent):
-    """Return saved changes, or None when cancelled. Language applies on restart."""
+    """Return saved changes, or None when cancelled."""
     original = dialog_settings()
     dialog = tk.Toplevel(parent)
     dialog.title(_("Einstellungen"))
     dialog.transient(parent)
     apply_window_icon(dialog)
-    center_window(dialog, 760, 420, parent=parent)
-    dialog.minsize(620, 360)
+    center_window(dialog, 680, 300, parent=parent)
+    dialog.minsize(620, 280)
     body = ttk.Frame(dialog, padding=14)
     body.pack(fill="both", expand=True)
     tabs = ttk.Notebook(body)
@@ -76,13 +73,12 @@ def show_settings(parent):
     general = tab(_("Allgemein"))
     ttk.Label(general, text=_("Sprache")).grid(row=0, column=0, sticky="w")
     choices = language_choices(original["language"], available_languages())
-    selected = next(label for label, code in choices.items()
-                    if code == original["language"].replace("_", "-"))
+    active = original["language"].replace("_", "-")
+    active = active if active in choices.values() else active.split("-")[0]
+    selected = next((label for label, code in choices.items() if code == active), "Deutsch")
     language = tk.StringVar(dialog, value=selected)
     ttk.Combobox(general, textvariable=language, values=list(choices),
                  state="readonly").grid(row=0, column=1, sticky="ew", padx=8)
-    ttk.Label(general, text=_("Die Sprachänderung wird nach einem Neustart wirksam."),
-              wraplength=540).grid(row=1, column=0, columnspan=2, sticky="w", pady=12)
 
     folders = tab(_("Verzeichnisse"))
     directory(folders, 0, "folder", _("Suchordner"))

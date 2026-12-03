@@ -1,10 +1,10 @@
 from tb2.settings_dialog import changed_options, language_choices
 
 
-def test_language_choices_keeps_saved_language():
+def test_language_choices_only_lists_installed_languages():
     choices = language_choices("fr-FR", ["de", "en"])
-    assert set(choices.values()) == {"de", "en", "fr-FR"}
-    assert choices["Français (fr-FR)"] == "fr-FR"
+    assert set(choices.values()) == {"de", "en"}
+    assert choices["Deutsch"] == "de"
 
 
 def test_changed_options_only_saves_edited_known_fields():

@@ -19,6 +19,7 @@ from tb2 import dialogs
 from tb2.settings_dialog import show_settings
 from tb2.formatting import format_number
 from tb2.i18n import _ as tr
+from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.settings import load_folder, remember_folder, load_option, bind_option, load_export_folder, remember_export_folder
@@ -347,28 +348,35 @@ class App(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self.request_exit)
         self.result_paths: list[str] = []
         self.access_issues: list[str] = []
+        self.language_bindings = LanguageBindings()
+        self._issues_renderer = lambda: None
         self._build_ui()
         self.folder_var.trace_add("write", self._update_search_button)
         self._update_search_button()
         self.term_var.trace_add("write", self._update_search_button)
         self.after(100, self._poll_events)
 
+    def _localized(self, widget_type, parent, *, text, **kwargs):
+        widget = widget_type(parent, text=text(), **kwargs)
+        self.language_bindings.bind(lambda: widget.configure(text=text()))
+        return widget
+
     def _build_ui(self):
         frame = ttk.Frame(self, padding=14)
         frame.pack(fill="both", expand=True)
 
-        ttk.Label(frame, text=tr("Gesuchter Text:")).grid(row=0, column=0, sticky="w")
+        self._localized(ttk.Label, frame, text=lambda: tr("Gesuchter Text:")).grid(row=0, column=0, sticky="w")
         self.term_var = tk.StringVar()
         self.term_entry = ttk.Entry(frame, textvariable=self.term_var, width=38)
         self.term_entry.grid(row=0, column=1, sticky="ew", padx=(10, 10))
 
-        ttk.Label(frame, text=tr("Ordner:")).grid(row=1, column=0, sticky="w", pady=(12, 0))
+        self._localized(ttk.Label, frame, text=lambda: tr("Ordner:")).grid(row=1, column=0, sticky="w", pady=(12, 0))
         self.folder_var = tk.StringVar(value=load_folder())
         self.folder_entry = ttk.Entry(frame, textvariable=self.folder_var)
         self.folder_entry.grid(
             row=1, column=1, sticky="ew", padx=(10, 10), pady=(12, 0)
         )
-        self.folder_button = ttk.Button(frame, text=tr("Ordner wählen …"), command=self.choose_folder)
+        self.folder_button = self._localized(ttk.Button, frame, text=lambda: tr("Ordner wählen …"), command=self.choose_folder)
         self.folder_button.grid(
             row=1, column=2, pady=(12, 0)
         )
@@ -381,11 +389,11 @@ class App(tk.Tk):
 
         mode_options = ttk.Frame(frame)
         mode_options.grid(row=3, column=1, columnspan=2, sticky="w", pady=(4, 2))
-        ttk.Label(mode_options, text=tr("Suchmodus:")).pack(side="left", padx=(0, 10))
-        self.fast_radio = ttk.Radiobutton(mode_options, text=tr("Schnell (JPEG überspringen)"),
+        self._localized(ttk.Label, mode_options, text=lambda: tr("Suchmodus:")).pack(side="left", padx=(0, 10))
+        self.fast_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Schnell (JPEG überspringen)"),
                         variable=self.search_mode_var, value="fast")
         self.fast_radio.pack(side="left", padx=(0, 14))
-        self.full_radio = ttk.Radiobutton(mode_options, text=tr("Vollständig (alle Bytes)"), variable=self.search_mode_var,
+        self.full_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Vollständig (alle Bytes)"), variable=self.search_mode_var,
                         value="full")
         self.full_radio.pack(side="left")
 
@@ -394,25 +402,29 @@ class App(tk.Tk):
         self.search_button = ttk.Button(actions, text=tr("Suchen"), command=self.search_or_cancel, state="disabled")
         self.search_button.pack(side="left")
         self.issues_button = ttk.Button(actions, text=tr("Zugriffsprobleme"), command=self.show_access_issues)
-        self.open_button = ttk.Button(
-            actions, text=tr("Datei öffnen"), command=self.open_selected_file, state="disabled"
+        self.open_button = self._localized(ttk.Button,
+            actions, text=lambda: tr("Datei öffnen"), command=self.open_selected_file, state="disabled"
         )
         self.open_button.pack(side="left", padx=(8, 0))
-        self.copy_button = ttk.Button(actions, text=tr("Pfade kopieren"), command=self.copy_paths, state="disabled")
+        self.copy_button = self._localized(ttk.Button, actions, text=lambda: tr("Pfade kopieren"), command=self.copy_paths, state="disabled")
         self.copy_button.pack(side="left", padx=(8, 0))
-        self.save_button = ttk.Button(actions, text=tr("TXT speichern …"), command=self.save_paths, state="disabled")
+        self.save_button = self._localized(ttk.Button, actions, text=lambda: tr("TXT speichern …"), command=self.save_paths, state="disabled")
         self.save_button.pack(side="left", padx=(8, 0))
-        self.clear_button = ttk.Button(actions, text=tr("Leeren"), command=self.clear_results, state="disabled")
+        self.clear_button = self._localized(ttk.Button, actions, text=lambda: tr("Leeren"), command=self.clear_results, state="disabled")
         self.clear_button.pack(side="left", padx=(8, 0))
 
         self.progress = ttk.Progressbar(frame, mode="determinate")
         self.progress.grid(row=5, column=0, columnspan=3, sticky="ew", pady=(0, 6))
-        self.status_var = tk.StringVar(value=tr("Bereit. Suchtext und Ordner auswählen."))
+        self.status_text = LocalizedText(tk.StringVar(), lambda: tr("Bereit. Suchtext und Ordner auswählen."))
+        self.status_var = self.status_text.variable
+        self.language_bindings.bind(self.status_text.refresh)
         ttk.Label(frame, textvariable=self.status_var).grid(row=6, column=0, columnspan=3, sticky="w", pady=(0, 4))
-        self.summary_var = tk.StringVar(value=tr("Noch keine Suche abgeschlossen."))
+        self.summary_text = LocalizedText(tk.StringVar(), lambda: tr("Noch keine Suche abgeschlossen."))
+        self.summary_var = self.summary_text.variable
+        self.language_bindings.bind(self.summary_text.refresh)
         ttk.Label(frame, textvariable=self.summary_var).grid(row=7, column=0, columnspan=3, sticky="w", pady=(0, 8))
 
-        ttk.Label(frame, text=tr("Gefundene Dateien (vollständiger Pfad):")).grid(row=8, column=0, columnspan=3, sticky="w", pady=(4, 4))
+        self._localized(ttk.Label, frame, text=lambda: tr("Gefundene Dateien (vollständiger Pfad):")).grid(row=8, column=0, columnspan=3, sticky="w", pady=(4, 4))
         results_frame = ttk.Frame(frame)
         results_frame.grid(row=9, column=0, columnspan=3, sticky="nsew")
         results_frame.columnconfigure(0, weight=1)
@@ -420,7 +432,8 @@ class App(tk.Tk):
 
         self.tree = ttk.Treeview(results_frame, columns=("path",), show="headings")
         configure_result_rows(self.tree)
-        self.tree.heading("path", text=tr("Dateipfad"))
+        self.language_bindings.bind(lambda: self.tree.heading("path", text=tr("Dateipfad")))
+        self.language_bindings.refresh()
         self.tree.column("path", width=80, minwidth=80, anchor="w", stretch=False)
         self.tree.grid(row=0, column=0, sticky="nsew")
         yscroll = ttk.Scrollbar(results_frame, orient="vertical", command=self.tree.yview)
@@ -436,10 +449,10 @@ class App(tk.Tk):
 
         footer = ttk.Frame(frame)
         footer.grid(row=10, column=0, columnspan=3, sticky="ew", pady=(10, 0))
-        ttk.Button(footer, text=tr("Programm beenden"), command=self.request_exit).pack(side="right")
-        self.settings_button = ttk.Button(footer, text=tr("Einstellungen"), command=self.open_settings)
+        self._localized(ttk.Button, footer, text=lambda: tr("Programm beenden"), command=self.request_exit).pack(side="right")
+        self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
         self.settings_button.pack(side="right", padx=(0, 8))
-        ttk.Button(footer, text=tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
+        self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
 
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(9, weight=1)
@@ -456,6 +469,15 @@ class App(tk.Tk):
         self.recursive_var.set(load_option("recursive", True))
         self.case_var.set(load_option("case_sensitive", False))
         self.whole_word_var.set(load_option("whole_word", True))
+        if "language" in changes:
+            set_language(changes["language"])
+            self.language_bindings.refresh()
+            self._update_search_button()
+            if self.access_issues:
+                self._issues_renderer()
+            for child in self.winfo_children():
+                if isinstance(child, tk.Toplevel):
+                    child.destroy()
 
     def show_info(self):
         dialogs.show_info(self, APP_TITLE, info_text())
@@ -491,7 +513,7 @@ class App(tk.Tk):
         self.exit_after_scan = True
         self.cancel_scan_event.set()
         self.search_button.configure(state="disabled", text=tr("Abbruch läuft …"))
-        self.status_var.set(tr("Programm wird nach Abbruch der laufenden Arbeit beendet …"))
+        self.status_text.set(lambda: tr("Programm wird nach Abbruch der laufenden Arbeit beendet …"))
 
     def search_or_cancel(self):
         """Start a scan, or request cooperative cancellation."""
@@ -499,7 +521,7 @@ class App(tk.Tk):
             if not self.cancel_scan_event.is_set():
                 self.cancel_scan_event.set()
                 self.search_button.configure(state="disabled", text=tr("Abbruch läuft …"))
-                self.status_var.set(tr("Abbruch angefordert – laufender Verzeichniszugriff bzw. aktuelle Datei wird abgeschlossen …"))
+                self.status_text.set(lambda: tr("Abbruch angefordert – laufender Verzeichniszugriff bzw. aktuelle Datei wird abgeschlossen …"))
             return
         self.start_scan()
 
@@ -534,8 +556,8 @@ class App(tk.Tk):
         self._fit_path_column([])
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
-        self.summary_var.set(tr("Suche läuft – Ergebnis folgt nach Abschluss oder Abbruch."))
-        self.status_var.set(tr("Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"))
+        self.summary_text.set(lambda: tr("Suche läuft – Ergebnis folgt nach Abschluss oder Abbruch."))
+        self.status_text.set(lambda: tr("Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"))
         threading.Thread(
             target=self._discover_and_scan,
             args=(Path(folder_text), self.recursive_var.get(), term,
@@ -615,7 +637,7 @@ class App(tk.Tk):
                 if event[0] == "discovery":
                     _, directories, found = event
                     if not self.cancel_scan_event.is_set():
-                        self.status_var.set(
+                        self.status_text.set(lambda: 
                             tr("Durchsuche Verzeichnisse: {directories} Ordner, {found} TB2-/TBL-Datei(en) gefunden …").format(
                                 directories=format_number(directories), found=format_number(found)))
                 elif event[0] == "discovery_done":
@@ -624,14 +646,14 @@ class App(tk.Tk):
                     self.progress.stop()
                     self.progress.configure(mode="determinate", maximum=max(total, 1), value=0)
                     if not self.cancel_scan_event.is_set():
-                        self.status_var.set(
+                        self.status_text.set(lambda: 
                             tr("Dateisuche abgeschlossen: {directories} Ordner, {total} TB2-/TBL-Datei(en). Suche läuft …").format(
                                 directories=format_number(directories), total=format_number(total)))
                 elif event[0] == "progress":
                     _, current, total, filename = event
                     self.progress.configure(value=current)
                     if not self.cancel_scan_event.is_set():
-                        self.status_var.set(tr("Datei {current}/{total}: {filename}").format(current=format_number(current), total=format_number(total), filename=filename))
+                        self.status_text.set(lambda current=current, total=total, filename=filename: tr("Datei {current}/{total}: {filename}").format(current=format_number(current), total=format_number(total), filename=filename))
                 elif event[0] == "finished":
                     if self.exit_after_scan:
                         self.destroy()
@@ -651,24 +673,28 @@ class App(tk.Tk):
                     self.save_button.configure(state=state)
                     # Die Datei-Öffnen-Schaltfläche wird erst nach Auswahl eines Treffers aktiviert.
                     self.open_button.configure(state="disabled")
-                    if cancelled:
-                        msg = tr("Abgebrochen ({mode}): {processed}/{total} Dateien geprüft, {found} Treffer – {seconds} s.").format(
-                            mode=tr("Schnell") if mode == "fast" else tr("Vollständig"),
-                            processed=format_number(processed), total=format_number(total),
-                            found=format_number(len(found)), seconds=format_number(seconds, 2))
-                    else:
-                        msg = tr("Fertig ({mode}): {found} Treffer in {total} Datei(en) – {seconds} s.").format(
-                            mode=tr("Schnell") if mode == "fast" else tr("Vollständig"),
-                            found=format_number(len(found)), total=format_number(total), seconds=format_number(seconds, 2))
-                    if errors:
-                        msg += tr(" {errors} Datei(en) konnten nicht gelesen werden.").format(errors=format_number(errors))
-                    self.summary_var.set(msg)
-                    self.status_var.set(tr("Suche abgebrochen.") if cancelled else tr("Suche abgeschlossen."))
+                    def render_summary(found=found, total=total, errors=errors, mode=mode,
+                                       seconds=seconds, processed=processed, cancelled=cancelled):
+                        if cancelled:
+                            msg = tr("Abgebrochen ({mode}): {processed}/{total} Dateien geprüft, {found} Treffer – {seconds} s.").format(
+                                mode=tr("Schnell") if mode == "fast" else tr("Vollständig"),
+                                processed=format_number(processed), total=format_number(total),
+                                found=format_number(len(found)), seconds=format_number(seconds, 2))
+                        else:
+                            msg = tr("Fertig ({mode}): {found} Treffer in {total} Datei(en) – {seconds} s.").format(
+                                mode=tr("Schnell") if mode == "fast" else tr("Vollständig"),
+                                found=format_number(len(found)), total=format_number(total), seconds=format_number(seconds, 2))
+                        if errors:
+                            msg += tr(" {errors} Datei(en) konnten nicht gelesen werden.").format(errors=format_number(errors))
+                        return msg
+                    self.summary_text.set(render_summary)
+                    self.status_text.set(lambda cancelled=cancelled: tr("Suche abgebrochen.") if cancelled else tr("Suche abgeschlossen."))
                     if not cancelled and not total:
-                        self.status_var.set(tr("Keine TB2-/TBL-Dateien gefunden."))
+                        self.status_text.set(lambda: tr("Keine TB2-/TBL-Dateien gefunden."))
                     if self.access_issues:
-                        self.issues_button.configure(
+                        self._issues_renderer = lambda: self.issues_button.configure(
                             text=tr("Zugriffsprobleme ({count})").format(count=format_number(len(self.access_issues))))
+                        self._issues_renderer()
                         self.issues_button.pack(side="left", padx=(8, 0), after=self.search_button)
                 elif event[0] == "worker_error":
                     if self.exit_after_scan:
@@ -678,8 +704,8 @@ class App(tk.Tk):
                     self.scanning = False
                     self._set_inputs_locked(False)
                     self._update_search_button()
-                    self.status_var.set(tr("Suche fehlgeschlagen."))
-                    self.summary_var.set(tr("Keine Ergebnisse – Suche fehlgeschlagen."))
+                    self.status_text.set(lambda: tr("Suche fehlgeschlagen."))
+                    self.summary_text.set(lambda: tr("Keine Ergebnisse – Suche fehlgeschlagen."))
                     messagebox.showerror(tr("Suche fehlgeschlagen"), event[1])
         except queue.Empty:
             pass
@@ -747,7 +773,7 @@ class App(tk.Tk):
             # os.startfile nutzt die Windows-Dateizuordnung, genau wie ein Doppelklick
             # auf die Datei im Explorer.
             os.startfile(file_path)
-            self.status_var.set(tr("Datei geöffnet: {path}").format(path=file_path))
+            self.status_text.set(lambda: tr("Datei geöffnet: {path}").format(path=file_path))
         except OSError as exc:
             messagebox.showerror(
                 tr("Datei konnte nicht geöffnet werden"),
@@ -760,7 +786,7 @@ class App(tk.Tk):
             return
         self.clipboard_clear()
         self.clipboard_append("\n".join(self.result_paths))
-        self.status_var.set(tr("{count} Pfad/Pfade in die Zwischenablage kopiert.").format(count=format_number(len(self.result_paths))))
+        self.status_text.set(lambda: tr("{count} Pfad/Pfade in die Zwischenablage kopiert.").format(count=format_number(len(self.result_paths))))
 
     def save_paths(self):
         if not self.result_paths:
@@ -780,7 +806,7 @@ class App(tk.Tk):
             messagebox.showerror(tr("Speichern fehlgeschlagen"), str(exc))
             return
         remember_export_folder(Path(destination).resolve().parent)
-        self.status_var.set(tr("Pfadliste gespeichert: {path}").format(path=destination))
+        self.status_text.set(lambda: tr("Pfadliste gespeichert: {path}").format(path=destination))
 
     def clear_results(self):
         if self.scanning:
@@ -795,8 +821,8 @@ class App(tk.Tk):
         self.open_button.configure(state="disabled")
         self.save_button.configure(state="disabled")
         self._fit_path_column([])
-        self.status_var.set(tr("Ergebnisliste geleert."))
-        self.summary_var.set(tr("Noch keine Suche abgeschlossen."))
+        self.status_text.set(lambda: tr("Ergebnisliste geleert."))
+        self.summary_text.set(lambda: tr("Noch keine Suche abgeschlossen."))
 
 
 if __name__ == "__main__":
