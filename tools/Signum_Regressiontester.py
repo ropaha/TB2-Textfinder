@@ -23,6 +23,8 @@ from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.formatting import format_number
 from tb2.i18n import N_, _ as tr
+from tb2.i18n import LanguageBindings, LocalizedText, set_language
+from tb2.settings_dialog import show_settings
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.resource_catalog_dialog import show_resource_catalog
@@ -190,9 +192,37 @@ def category_label(category):
 
 
 class App(tk.Tk):
+    def _localized(self, widget_type, parent, *, text, **kwargs):
+        widget = widget_type(parent, text=text(), **kwargs)
+        self.language_bindings.bind(lambda: widget.configure(text=text()))
+        return widget
+
+    def open_settings(self):
+        if self.running:
+            return
+        changes = show_settings(self)
+        if changes is None:
+            return
+        if "folder" in changes:
+            self.rootdir.set(changes["folder"])
+        language_changed = "language" in changes
+        filter_index = self.filter.current()
+        if language_changed:
+            set_language(changes["language"])
+            self.language_bindings.refresh()
+            for child in self.winfo_children():
+                if isinstance(child, tk.Toplevel):
+                    child.destroy()
+        self.mode.set(load_option("search_mode", "fast"))
+        if language_changed:
+            self.filter.configure(values=(tr("Alle"), *(category_label(c) for c in self.filter_categories[1:])))
+            self.filter.current(max(0, filter_index))
+            self.render_results()
+
     def __init__(self):
         configure_app_identity("ropaha.SignumRegressiontester")
         super().__init__()
+        self.language_bindings = LanguageBindings()
         apply_window_icon(self)
         self.title(window_title(tr("Signum Regressionstester"), APP_VERSION))
         center_window(self, 950, 600)
@@ -200,8 +230,12 @@ class App(tk.Tk):
         self.rootdir = tk.StringVar(value=load_folder())
         self.mode = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.mode, "search_mode")
-        self.status = tk.StringVar(value=tr("Quellordner wählen."))
-        self.operation = tk.StringVar(value=tr("Vorgang: Noch nicht gestartet"))
+        self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Quellordner wählen."))
+        self.status = self.status_localized.variable
+        self.language_bindings.bind(self.status_localized.refresh)
+        self.operation_localized = LocalizedText(tk.StringVar(), lambda: tr("Vorgang: Noch nicht gestartet"))
+        self.operation = self.operation_localized.variable
+        self.language_bindings.bind(self.operation_localized.refresh)
         self.events = queue.Queue()
         self.stop = threading.Event()
         self.running = False
@@ -210,32 +244,32 @@ class App(tk.Tk):
         frame.pack(fill="both", expand=True)
         folder = ttk.Frame(frame)
         folder.pack(fill="x")
-        ttk.Label(folder, text=tr("Ordner:")).pack(side="left")
+        self._localized(ttk.Label, folder, text=lambda: tr("Ordner:")).pack(side="left")
         self.entry = ttk.Entry(folder, textvariable=self.rootdir)
         self.entry.pack(side="left", fill="x", expand=True, padx=10)
-        self.choose = ttk.Button(folder, text=tr("Ordner wählen …"), command=self.pick)
+        self.choose = self._localized(ttk.Button, folder, text=lambda: tr("Ordner wählen …"), command=self.pick)
         self.choose.pack(side="right")
         self.controls = [self.choose, self.entry]
         modes = ttk.Frame(frame)
         modes.pack(fill="x", pady=(10, 2))
-        ttk.Label(modes, text=tr("Suchmodus:")).pack(side="left", padx=(0,10))
-        for label, value in [(tr("Schnell (JPEG überspringen)"), "fast"), (tr("Vollständig (alle Bytes)"), "full")]:
-            w = ttk.Radiobutton(modes, text=label, variable=self.mode, value=value)
+        self._localized(ttk.Label, modes, text=lambda: tr("Suchmodus:")).pack(side="left", padx=(0,10))
+        for label, value in [(lambda: tr("Schnell (JPEG überspringen)"), "fast"), (lambda: tr("Vollständig (alle Bytes)"), "full")]:
+            w = self._localized(ttk.Radiobutton, modes, text=label, variable=self.mode, value=value)
             w.pack(side="left", padx=(0,14))
             self.controls.append(w)
         bar = ttk.Frame(frame)
         bar.pack(fill="x", pady=(12,10))
-        for label, cmd in [(tr("Referenz erstellen"), lambda: self.start(False)), (tr("Vergleichen"), lambda: self.start(True))]:
-            w = ttk.Button(bar, text=label, command=cmd)
+        for label, cmd in [(lambda: tr("Referenz erstellen"), lambda: self.start(False)), (lambda: tr("Vergleichen"), lambda: self.start(True))]:
+            w = self._localized(ttk.Button, bar, text=label, command=cmd)
             w.pack(side="left", padx=(0,8))
             self.controls.append(w)
-        self.open_button = ttk.Button(bar, text=tr("Öffnen"), command=self.open_selected, state="disabled")
+        self.open_button = self._localized(ttk.Button, bar, text=lambda: tr("Öffnen"), command=self.open_selected, state="disabled")
         self.open_button.pack(side="left", padx=(0,8))
-        self.cancel = ttk.Button(bar, text=tr("Abbrechen"), command=self.stop.set, state="disabled")
+        self.cancel = self._localized(ttk.Button, bar, text=lambda: tr("Abbrechen"), command=self.stop.set, state="disabled")
         self.cancel.pack(side="left", padx=(0,8))
-        self.save = ttk.Button(bar, text=tr("Komplette JSON speichern"), command=self.export, state="disabled")
+        self.save = self._localized(ttk.Button, bar, text=lambda: tr("Komplette JSON speichern"), command=self.export, state="disabled")
         self.save.pack(side="left")
-        self.compact = ttk.Button(bar, text=tr("Kompakte JSON speichern"), command=lambda: self.export(True), state="disabled")
+        self.compact = self._localized(ttk.Button, bar, text=lambda: tr("Kompakte JSON speichern"), command=lambda: self.export(True), state="disabled")
         self.compact.pack(side="left", padx=(8,0))
         ttk.Label(frame, textvariable=self.operation, font=("TkDefaultFont", 10, "bold"),
                   wraplength=680).pack(fill="x", pady=(0, 5))
@@ -244,7 +278,7 @@ class App(tk.Tk):
         ttk.Label(frame, textvariable=self.status, wraplength=880).pack(fill="x")
         filters = ttk.Frame(frame)
         filters.pack(fill="x", pady=(4,8))
-        ttk.Label(filters, text=tr("Filter:")).pack(side="left")
+        self._localized(ttk.Label, filters, text=lambda: tr("Filter:")).pack(side="left")
         self.filter_categories = [None]
         self.filter = ttk.Combobox(filters, state="readonly", values=(tr("Alle"),), width=32)
         self.filter.current(0)
@@ -252,22 +286,26 @@ class App(tk.Tk):
         self.filter.bind("<<ComboboxSelected>>", lambda _: self.render_results())
         footer = ttk.Frame(frame)
         footer.pack(side="bottom", fill="x", pady=(10,0))
-        ttk.Button(footer, text=tr("Programm beenden"), command=self.close).pack(side="right")
-        ttk.Button(footer, text=tr("Info"), command=self.show_info).pack(side="right", padx=(0,8))
-        self.resources_button = ttk.Button(footer, text=tr("Ressourcen"), command=lambda: show_resource_catalog(self))
+        self._localized(ttk.Button, footer, text=lambda: tr("Programm beenden"), command=self.close).pack(side="right")
+        self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
+        self.settings_button.pack(side="right", padx=(0, 8))
+        self.controls.append(self.settings_button)
+        self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0,8))
+        self.resources_button = self._localized(ttk.Button, footer, text=lambda: tr("Ressourcen"), command=lambda: show_resource_catalog(self))
         self.resources_button.pack(side="right", padx=(0, 8))
         self.controls.append(self.resources_button)
-        self.resource_check_button = ttk.Button(footer, text=tr("Ressourcenprüfung"), command=self.show_resource_check, state="disabled")
+        self.resource_check_button = self._localized(ttk.Button, footer, text=lambda: tr("Ressourcenprüfung"), command=self.show_resource_check, state="disabled")
         self.resource_check_button.pack(side="right", padx=(0, 8))
-        self.metadata_button = ttk.Button(footer, text=tr("Dateiversionen"), command=self.show_metadata, state="disabled")
+        self.metadata_button = self._localized(ttk.Button, footer, text=lambda: tr("Dateiversionen"), command=self.show_metadata, state="disabled")
         self.metadata_button.pack(side="right", padx=(0, 8))
         self.result_controls = (self.resource_check_button, self.metadata_button)
         results = ttk.Frame(frame)
         results.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(results, columns=("category","path","old","new"), show="headings")
         configure_result_rows(self.tree)
-        for k, label, width in [("category",tr("Kategorie"),180),("path",tr("Datei"),420),("old",tr("Vorher"),90),("new",tr("Nachher"),90)]:
-            self.tree.heading(k,text=label)
+        for k, label, width in [("category",lambda: tr("Kategorie"),180),("path",lambda: tr("Datei"),420),("old",lambda: tr("Vorher"),90),("new",lambda: tr("Nachher"),90)]:
+            self.tree.heading(k,text=label())
+            self.language_bindings.bind(lambda k=k, label=label: self.tree.heading(k, text=label()))
             self.tree.column(k,width=width, anchor="e" if k in ("old","new") else "w")
         scrollbar = ttk.Scrollbar(results, orient="vertical", command=self.tree.yview)
         scrollbar.pack(side="right", fill="y")
@@ -402,7 +440,7 @@ class App(tk.Tk):
     def close(self):
         if self.running:
             self.stop.set()
-            self.status.set(tr("Abbruch angefordert. Nach Ende erneut schließen."))
+            self.status_localized.set(lambda: tr("Abbruch angefordert. Nach Ende erneut schließen."))
         else:
             self.destroy()
     def start(self, comparison):
@@ -439,9 +477,9 @@ class App(tk.Tk):
                 messagebox.showerror(tr("Referenz"),str(e))
                 return
         if comparison:
-            self.operation.set(tr("Vorgang: Vergleich mit Referenz {version} – {name}").format(version=old.get("version", tr("unbekannt")), name=Path(p).name))
+            self.operation_localized.set(lambda old=old, p=p: tr("Vorgang: Vergleich mit Referenz {version} – {name}").format(version=old.get("version", tr("unbekannt")), name=Path(p).name))
         else:
-            self.operation.set(tr("Vorgang: Referenz erstellen"))
+            self.operation_localized.set(lambda: tr("Vorgang: Referenz erstellen"))
         self.running = True
         self.cancel.configure(state="normal")
         self.open_button.configure(state="disabled")
@@ -456,7 +494,7 @@ class App(tk.Tk):
         self.compact.configure(state="disabled")
         set_widget_state(self.controls, "disabled")
         self.tree.delete(*self.tree.get_children())
-        self.status.set(tr("Dateien werden ermittelt …"))
+        self.status_localized.set(lambda: tr("Dateien werden ermittelt …"))
         self.progress.configure(value=0)
         def worker():
             try:
@@ -475,18 +513,18 @@ class App(tk.Tk):
                 e = self.events.get_nowait()
                 if e[0] == "progress":
                     self.progress.configure(maximum=max(1,e[2]),value=e[1])
-                    self.status.set(tr("{current} von {total} Dateien analysiert ({percent} %)").format(current=format_number(e[1]), total=format_number(e[2]), percent=format_number(100 * e[1] / e[2], 1)))
+                    self.status_localized.set(lambda e=e: tr("{current} von {total} Dateien analysiert ({percent} %)").format(current=format_number(e[1]), total=format_number(e[2]), percent=format_number(100 * e[1] / e[2], 1)))
                 else:
                     self.running = False
                     self.filter.configure(state="readonly")
                     self.cancel.configure(state="disabled")
                     set_widget_state(self.controls, "normal")
                     if e[0] == "error":
-                        self.status.set(e[1])
+                        self.status_localized.set(lambda e=e: e[1])
                         continue
                     self.result,self.source = e[1:]
                     if self.result is None:
-                        self.status.set(tr("Abgebrochen – kein Ergebnis gespeichert."))
+                        self.status_localized.set(lambda: tr("Abgebrochen – kein Ergebnis gespeichert."))
                         continue
                     set_widget_state(self.result_controls, "normal")
                     self.save.configure(state="normal")
@@ -494,7 +532,7 @@ class App(tk.Tk):
                     current = self.result.get("current",self.result)
                     changes = self.result.get("changes",[])
                     counts = Counter(c["category"] for c in changes)
-                    self.status.set(tr("{files} Dateien | {seconds} s | {errors} Ordnerfehler | ").format(files=format_number(len(current["files"])), seconds=format_number(current["seconds"], 2), errors=format_number(len(current["walk_errors"]))) + (" | ".join(f"{category_label(k)}: {format_number(v)}" for k, v in counts.items()) if "changes" in self.result else tr("Referenz bereit")))
+                    self.status_localized.set(lambda current=current, counts=counts: tr("{files} Dateien | {seconds} s | {errors} Ordnerfehler | ").format(files=format_number(len(current["files"])), seconds=format_number(current["seconds"], 2), errors=format_number(len(current["walk_errors"]))) + (" | ".join(f"{category_label(k)}: {format_number(v)}" for k, v in counts.items()) if "changes" in self.result else tr("Referenz bereit")))
                     self.filter_categories = [None, *sorted(counts)]
                     self.filter.configure(values=(tr("Alle"), *(category_label(c) for c in self.filter_categories[1:])))
                     self.filter.current(0)
@@ -508,7 +546,7 @@ class App(tk.Tk):
             try:
                 save_new(p,self.source,compact_report(self.result) if compact else self.result)
                 remember_json_folder(Path(p).resolve().parent)
-                self.status.set(tr("Gespeichert: {path}").format(path=p))
+                self.status_localized.set(lambda p=p: tr("Gespeichert: {path}").format(path=p))
             except Exception as e:
                 messagebox.showerror(tr("Speichern"),str(e))
 

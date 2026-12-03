@@ -26,6 +26,8 @@ from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.formatting import format_number
 from tb2.i18n import _ as tr
+from tb2.i18n import LanguageBindings, LocalizedText, set_language
+from tb2.settings_dialog import show_settings
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2 import ignore as tb2_ignore
 from tb2.settings import load_folder, remember_folder, load_option, bind_option, load_export_folder, remember_export_folder
@@ -202,9 +204,51 @@ RESOURCE_FILTER_KEYS = ("Alle Ressourcen", "Schrift nicht im Katalog", "Schrift 
 
 
 class App(tk.Tk):
+    def _localized(self, widget_type, parent, *, text, **kwargs):
+        widget = widget_type(parent, text=text(), **kwargs)
+        self.language_bindings.bind(lambda: widget.configure(text=text()))
+        return widget
+
+    def open_settings(self):
+        if self.scanning or self.exporting:
+            return
+        changes = show_settings(self)
+        if changes is None:
+            return
+        if "folder" in changes:
+            self.folder_var.set(changes["folder"])
+        language_changed = "language" in changes
+        mode_index = self.mode_box.current()
+        filter_index = self.filter_box.current()
+        resource_index = self.resource_filter.current()
+        version_index = self.version_filter.current()
+        if language_changed:
+            set_language(changes["language"])
+            self.language_bindings.refresh()
+            for child in self.winfo_children():
+                if isinstance(child, tk.Toplevel):
+                    child.destroy()
+        self.recursive_var.set(load_option("recursive", True))
+        self.search_mode_var.set(load_option("search_mode", "fast"))
+        if language_changed:
+            self.mode_box.configure(values=tuple(map(filter_label, MODE_KEYS)))
+            self.mode_box.current(max(0, mode_index))
+            self.filter_box.configure(values=tuple(map(filter_label, self.filter_options)))
+            self.filter_box.current(max(0, filter_index))
+            self.resource_filter.configure(values=tuple(map(filter_label, RESOURCE_FILTER_KEYS)))
+            self.resource_filter.current(max(0, resource_index))
+            versions = list(self.version_filter.cget("values"))
+            if versions:
+                versions[0] = filter_label("Alle Versionen")
+                self.version_filter.configure(values=versions)
+                self.version_filter.current(max(0, version_index))
+            self._refresh_scan_summary()
+            self.apply_filter()
+
     def __init__(self):
         configure_app_identity("ropaha.TB2Negativtester")
         super().__init__()
+        self.language_bindings = LanguageBindings()
         apply_window_icon(self)
         self.title(window_title("TB2-Negativtester", APP_VERSION))
         center_window(self, 900, 560)
@@ -238,54 +282,56 @@ class App(tk.Tk):
     def _build_ui(self):
         frame = ttk.Frame(self, padding=14)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text=tr("Zu prüfender Ordner:")).grid(row=0, column=0, sticky="w")
+        self._localized(ttk.Label, frame, text=lambda: tr("Zu prüfender Ordner:")).grid(row=0, column=0, sticky="w")
         self.folder_var = tk.StringVar(value=load_folder())
         self.folder_entry = ttk.Entry(frame, textvariable=self.folder_var)
         self.folder_entry.grid(row=0, column=1, sticky="ew", padx=10)
-        self.folder_button = ttk.Button(frame, text=tr("Ordner wählen …"), command=self.choose_folder)
+        self.folder_button = self._localized(ttk.Button, frame, text=lambda: tr("Ordner wählen …"), command=self.choose_folder)
         self.folder_button.grid(row=0, column=2)
         self.mode_var = tk.StringVar(value=filter_label(MODE_KEYS[0]))
-        ttk.Label(frame, text=tr("Prüfmodus:")).grid(row=1, column=0, sticky="w")
+        self._localized(ttk.Label, frame, text=lambda: tr("Prüfmodus:")).grid(row=1, column=0, sticky="w")
         self.mode_box = ttk.Combobox(frame, textvariable=self.mode_var,
                                      state="readonly", width=27,
                                      values=tuple(map(filter_label, MODE_KEYS)))
         self.mode_box.grid(row=1, column=1, sticky="w", padx=10)
         self.recursive_var = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive_var, "recursive")
-        self.recursive_check = ttk.Checkbutton(frame, text=tr("Unterordner einbeziehen"), variable=self.recursive_var)
+        self.recursive_check = self._localized(ttk.Checkbutton, frame, text=lambda: tr("Unterordner einbeziehen"), variable=self.recursive_var)
         self.recursive_check.grid(
             row=1, column=2, sticky="w", pady=(9, 2))
         self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.search_mode_var, "search_mode")
-        ttk.Label(frame, text=tr("Suchmodus:")).grid(row=2, column=0, sticky="w")
+        self._localized(ttk.Label, frame, text=lambda: tr("Suchmodus:")).grid(row=2, column=0, sticky="w")
         mode_options = ttk.Frame(frame)
         mode_options.grid(row=2, column=1, columnspan=2, sticky="w", padx=10, pady=(6, 2))
-        self.fast_radio = ttk.Radiobutton(mode_options, text=tr("Schnell (JPEG überspringen)"), variable=self.search_mode_var, value="fast")
+        self.fast_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Schnell (JPEG überspringen)"), variable=self.search_mode_var, value="fast")
         self.fast_radio.pack(side="left", padx=(0, 14))
-        self.full_radio = ttk.Radiobutton(mode_options, text=tr("Vollständig (alle Bytes)"), variable=self.search_mode_var, value="full")
+        self.full_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Vollständig (alle Bytes)"), variable=self.search_mode_var, value="full")
         self.full_radio.pack(side="left")
         actions = ttk.Frame(frame)
         actions.grid(row=3, column=0, columnspan=3, sticky="w", pady=(12, 10))
-        self.scan_button = ttk.Button(actions, text=tr("Ordner prüfen"), command=self.scan_or_cancel, state="disabled")
+        self.scan_button = self._localized(ttk.Button, actions, text=lambda: tr("Ordner prüfen"), command=self.scan_or_cancel, state="disabled")
         self.scan_button.pack(side="left")
-        self.issues_button = ttk.Button(
-            actions, text=tr("Zugriffsprobleme"), command=self.show_access_issues)
+        self.issues_button = self._localized(ttk.Button,
+            actions, text=lambda: tr("Zugriffsprobleme"), command=self.show_access_issues)
         # Erst nach einer Prüfung mit Zugriffsproblemen sichtbar.
-        self.open_button = ttk.Button(actions, text=tr("Datei öffnen"), command=self.open_selected, state="disabled")
+        self.open_button = self._localized(ttk.Button, actions, text=lambda: tr("Datei öffnen"), command=self.open_selected, state="disabled")
         self.open_button.pack(side="left", padx=(8, 0))
-        self.ignore_button = ttk.Button(actions, text=tr("Ignorieren"), command=self.toggle_ignore, state="disabled")
+        self.ignore_button = self._localized(ttk.Button, actions, text=lambda: tr("Ignorieren"), command=self.toggle_ignore, state="disabled")
         self.ignore_button.pack(side="left", padx=(8, 0))
-        self.copy_button = ttk.Button(actions, text=tr("Pfade kopieren"), command=self.copy_paths, state="disabled")
+        self.copy_button = self._localized(ttk.Button, actions, text=lambda: tr("Pfade kopieren"), command=self.copy_paths, state="disabled")
         self.copy_button.pack(side="left", padx=(8, 0))
-        self.copy_row_button = ttk.Button(actions, text=tr("Zeile kopieren"), command=self.copy_selected_rows, state="disabled")
+        self.copy_row_button = self._localized(ttk.Button, actions, text=lambda: tr("Zeile kopieren"), command=self.copy_selected_rows, state="disabled")
         self.copy_row_button.pack(side="left", padx=(8, 0))
-        self.save_button = ttk.Button(actions, text=tr("TXT und ZIP speichern …"), command=self.save_report, state="disabled")
+        self.save_button = self._localized(ttk.Button, actions, text=lambda: tr("TXT und ZIP speichern …"), command=self.save_report, state="disabled")
         self.save_button.pack(side="left", padx=(8, 0))
-        self.clear_button = ttk.Button(actions, text=tr("Leeren"), command=self.clear, state="disabled")
+        self.clear_button = self._localized(ttk.Button, actions, text=lambda: tr("Leeren"), command=self.clear, state="disabled")
         self.clear_button.pack(side="left", padx=(8, 0))
         self.progress = ttk.Progressbar(frame, mode="determinate")
         self.progress.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(0, 7))
-        self.status_var = tk.StringVar(value=tr("Bereit. Ordner auswählen und Prüfung starten."))
+        self.status_var_localized = LocalizedText(tk.StringVar(), lambda: tr("Bereit. Ordner auswählen und Prüfung starten."))
+        self.status_var = self.status_var_localized.variable
+        self.language_bindings.bind(self.status_var_localized.refresh)
         status_frame = ttk.Frame(frame)
         status_frame.grid(row=5, column=0, columnspan=3, sticky="ew", pady=(0, 8))
         status_label = ttk.Label(status_frame, textvariable=self.status_var, justify="left", anchor="w")
@@ -294,7 +340,7 @@ class App(tk.Tk):
 
         filters = ttk.Frame(frame)
         filters.grid(row=6, column=0, columnspan=3, sticky="ew", pady=(3, 7))
-        ttk.Label(filters, text=tr("Trefferliste filtern:")).pack(side="left", padx=(0, 9))
+        self._localized(ttk.Label, filters, text=lambda: tr("Trefferliste filtern:")).pack(side="left", padx=(0, 9))
         self.filter_box = ttk.Combobox(filters, textvariable=self.filter_var, state="disabled",
                                        values=tuple(map(filter_label, self.filter_options)), width=42)
         self.filter_box.pack(side="left")
@@ -308,7 +354,9 @@ class App(tk.Tk):
         self.resource_filter.bind("<<ComboboxSelected>>", self.apply_filter)
         self.mode_box.bind("<<ComboboxSelected>>", self._on_mode_change)
         self.filter_box.bind("<<ComboboxSelected>>", self.apply_filter)
-        self.visible_count_var = tk.StringVar(value=tr("Noch keine Ergebnisse"))
+        self.visible_count_var_localized = LocalizedText(tk.StringVar(), lambda: tr("Noch keine Ergebnisse"))
+        self.visible_count_var = self.visible_count_var_localized.variable
+        self.language_bindings.bind(self.visible_count_var_localized.refresh)
         ttk.Label(filters, textvariable=self.visible_count_var).pack(side="left", padx=(14, 0))
         results_frame = ttk.Frame(frame)
         results_frame.grid(row=7, column=0, columnspan=3, sticky="nsew")
@@ -317,12 +365,17 @@ class App(tk.Tk):
         self.tree = ttk.Treeview(results_frame, columns=("category", "path", "detail", "file_version", "exe_version", "resources"), show="headings")
         configure_result_rows(self.tree)
         self.tree.heading("category", text=tr("Status"))
+        self.language_bindings.bind(lambda: self.tree.heading("category", text=tr("Status")))
         self.tree.heading("path", text=tr("Dateipfad"))
+        self.language_bindings.bind(lambda: self.tree.heading("path", text=tr("Dateipfad")))
         self.tree.heading("detail", text=tr("Hinweis"))
-        for column, title in (("file_version", tr("Dateiversion")), ("exe_version", tr("Programmversion"))):
-            self.tree.heading(column, text=title)
+        self.language_bindings.bind(lambda: self.tree.heading("detail", text=tr("Hinweis")))
+        for column, title in (("file_version", lambda: tr("Dateiversion")), ("exe_version", lambda: tr("Programmversion"))):
+            self.tree.heading(column, text=title())
+            self.language_bindings.bind(lambda column=column, title=title: self.tree.heading(column, text=title()))
             self.tree.column(column, width=120, stretch=False)
         self.tree.heading("resources", text=tr("Ressourcenstatus"))
+        self.language_bindings.bind(lambda: self.tree.heading("resources", text=tr("Ressourcenstatus")))
         self.tree.column("resources", width=260, stretch=False)
         self.tree.column("category", width=150, minwidth=120, stretch=False, anchor="w")
         self.tree.column("path", width=100, minwidth=100, stretch=False, anchor="w")
@@ -342,14 +395,16 @@ class App(tk.Tk):
 
         footer = ttk.Frame(frame)
         footer.grid(row=8, column=0, columnspan=3, sticky="ew", pady=(10, 0))
-        ttk.Button(footer, text=tr("Programm beenden"), command=self.request_exit).pack(side="right")
-        ttk.Button(footer, text=tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
+        self._localized(ttk.Button, footer, text=lambda: tr("Programm beenden"), command=self.request_exit).pack(side="right")
+        self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
+        self.settings_button.pack(side="right", padx=(0, 8))
+        self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
 
-        self.resource_button = ttk.Button(footer, text=tr("Ressourcen"), command=lambda: show_resource_catalog(self))
+        self.resource_button = self._localized(ttk.Button, footer, text=lambda: tr("Ressourcen"), command=lambda: show_resource_catalog(self))
         self.resource_button.pack(side="right", padx=(0, 8))
-        self.repair_button = ttk.Button(footer, text=tr("Schrifthilfe"), command=self.show_font_repair)
+        self.repair_button = self._localized(ttk.Button, footer, text=lambda: tr("Schrifthilfe"), command=self.show_font_repair)
         self.repair_button.pack(side="right", padx=(0, 8))
-        self.selected_repair_button = ttk.Button(footer, text=tr("Schrift reparieren …"), command=self.repair_selected_file, state="disabled")
+        self.selected_repair_button = self._localized(ttk.Button, footer, text=lambda: tr("Schrift reparieren …"), command=self.repair_selected_file, state="disabled")
         self.selected_repair_button.pack(side="left")
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(7, weight=1)
@@ -383,7 +438,7 @@ class App(tk.Tk):
         self.scan_totals = None
         self.scan_summary = ""
         self.apply_filter()
-        self.status_var.set(tr("Prüfmodus gewechselt. Bitte Ordner erneut prüfen."))
+        self.status_var_localized.set(lambda: tr("Prüfmodus gewechselt. Bitte Ordner erneut prüfen."))
 
     def show_info(self):
         dialogs.show_info(self, "TB2-Negativtester", info_text())
@@ -430,7 +485,7 @@ class App(tk.Tk):
         self.exit_after_scan = True
         self.cancel_scan_event.set()
         self._update_scan_button()
-        self.status_var.set(tr("Programm wird nach Abbruch der laufenden Arbeit beendet …"))
+        self.status_var_localized.set(lambda: tr("Programm wird nach Abbruch der laufenden Arbeit beendet …"))
 
     def scan_or_cancel(self):
         """Prüfung starten oder kooperativen Abbruch anfordern."""
@@ -438,12 +493,12 @@ class App(tk.Tk):
             if not self.cancel_scan_event.is_set():
                 self.cancel_scan_event.set()
                 self._update_scan_button()
-                self.status_var.set(tr("Abbruch angefordert – laufender Verzeichniszugriff bzw. aktuelle Datei wird abgeschlossen …"))
+                self.status_var_localized.set(lambda: tr("Abbruch angefordert – laufender Verzeichniszugriff bzw. aktuelle Datei wird abgeschlossen …"))
             return
         self.start_scan()
 
     def _set_inputs_locked(self, locked):
-        for widget in (self.folder_entry, self.folder_button, self.recursive_check, self.fast_radio, self.full_radio):
+        for widget in (self.folder_entry, self.folder_button, self.recursive_check, self.settings_button, self.fast_radio, self.full_radio):
             widget.configure(state="disabled" if locked else "normal")
         self.resource_button.configure(state="disabled" if locked else "normal")
         self.repair_button.configure(state="disabled" if locked else "normal")
@@ -485,7 +540,7 @@ class App(tk.Tk):
         self.ignore_button.configure(state="disabled")
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
-        self.status_var.set(tr("Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"))
+        self.status_var_localized.set(lambda: tr("Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"))
         threading.Thread(target=self._worker, args=(Path(folder_text), self.recursive_var.get(),
                                                     MODE_KEYS[max(0, self.mode_box.current())], self.search_mode_var.get()),
                          daemon=True).start()
@@ -574,7 +629,7 @@ class App(tk.Tk):
                     _, current, total, name = event
                     self.progress.configure(value=current)
                     if not self.cancel_scan_event.is_set():
-                        self.status_var.set(tr("Datei {current}/{total}: {name}").format(current=format_number(current), total=format_number(total), name=name))
+                        self.status_var_localized.set(lambda current=current, total=total, name=name: tr("Datei {current}/{total}: {name}").format(current=format_number(current), total=format_number(total), name=name))
                 elif event[0] == "finished":
                     if self.exit_after_scan:
                         self.destroy()
@@ -607,7 +662,7 @@ class App(tk.Tk):
                     if not cancelled and not total:
                         self.scan_summary = tr("Keine TB2-/TBL-Dateien gefunden ({count} Ordner durchsucht). | Dauer: {seconds} s").format(
                             count=format_number(checked_dirs), seconds=format_number(self.scan_elapsed, 2))
-                        self.status_var.set(self.scan_summary)
+                        self.status_var_localized.set(lambda: self.scan_summary)
                     self.access_issues = skipped
                     if skipped:
                         self.issues_button.configure(
@@ -615,7 +670,7 @@ class App(tk.Tk):
                         self.issues_button.pack(side="left", padx=(8, 0), after=self.scan_button)
                 elif event[0] == "export_progress":
                     _, current, total = event
-                    self.status_var.set(tr("Diagnose-ZIP: {current}/{total} Dateien verarbeitet …").format(current=format_number(current), total=format_number(total)))
+                    self.status_var_localized.set(lambda current=current, total=total: tr("Diagnose-ZIP: {current}/{total} Dateien verarbeitet …").format(current=format_number(current), total=format_number(total)))
                 elif event[0] == "export_done":
                     _, result, error = event
                     self.exporting = False
@@ -625,7 +680,7 @@ class App(tk.Tk):
                     if error:
                         messagebox.showerror(tr("Export fehlgeschlagen"), error)
                     else:
-                        self.status_var.set(result)
+                        self.status_var_localized.set(lambda result=result: result)
                         messagebox.showinfo(tr("Export abgeschlossen"), result)
                 elif event[0] == "worker_error":
                     if self.exit_after_scan:
@@ -672,7 +727,7 @@ class App(tk.Tk):
                                count=format_number(review_counts[category]), category=category_label(category),
                                ignored=format_number(ignored[category]))
                            for category in ("Unbekanntes Schriftformat", "Unbekannte Struktur", "Prüfen")))
-            self.status_var.set(self.scan_summary)
+            self.status_var_localized.set(lambda: self.scan_summary)
             return
         self.scan_summary = (
             tr("{prefix} Datei(en) geprüft | {count} erkannt").format(prefix=prefix, count=format_number(recognized)) + duration + "\n" +
@@ -684,7 +739,7 @@ class App(tk.Tk):
                    no_text=format_number(probably_no_text), no_text_ignored=format_number(ignored["Vermutlich kein Text"]),
                    empty=format_number(empty), empty_ignored=format_number(ignored["Leer"]),
                    errors=format_number(errors), error_ignored=format_number(ignored["Fehler"])))
-        self.status_var.set(self.scan_summary)
+        self.status_var_localized.set(lambda: self.scan_summary)
 
     @staticmethod
     def _path_key(path: Path) -> str:
@@ -747,7 +802,7 @@ class App(tk.Tk):
                        reference=reference, reason=entry["reason"], source=source,
                        copies=format_number(entry["copies"]), target=target),
                 parent=parent, default="no"):
-                self.status_var.set(tr("Schriftreparatur abgebrochen – keine Datei kopiert."))
+                self.status_var_localized.set(lambda: tr("Schriftreparatur abgebrochen – keine Datei kopiert."))
                 return
             try:
                 current = load_catalog()
@@ -962,7 +1017,7 @@ class App(tk.Tk):
             if path in selected_paths:
                 self.tree.selection_add(iid)
         self._fit_result_columns()
-        self.visible_count_var.set(tr("{visible} von {total} angezeigt").format(visible=format_number(len(visible)), total=format_number(len(self.rows))))
+        self.visible_count_var_localized.set(lambda visible=visible: tr("{visible} von {total} angezeigt").format(visible=format_number(len(visible)), total=format_number(len(self.rows))))
         self.clear_button.configure(state="normal" if self.rows and not self.scanning and not self.exporting else "disabled")
         state = "normal" if self.rows and not self.scanning and not self.exporting else "disabled"
         self.copy_button.configure(state=state)
@@ -1018,7 +1073,7 @@ class App(tk.Tk):
         if lines:
             self.clipboard_clear()
             self.clipboard_append("\n".join(lines))
-            self.status_var.set(tr("{count} vollständige Ergebniszeile(n) kopiert.").format(count=format_number(len(lines))))
+            self.status_var_localized.set(lambda lines=lines: tr("{count} vollständige Ergebniszeile(n) kopiert.").format(count=format_number(len(lines))))
 
     def toggle_ignore(self):
         paths = self.selected_paths()
@@ -1073,7 +1128,7 @@ class App(tk.Tk):
         if paths:
             self.clipboard_clear()
             self.clipboard_append("\n".join(paths))
-            self.status_var.set(tr("{count} Pfad/Pfade kopiert.").format(count=format_number(len(paths))))
+            self.status_var_localized.set(lambda paths=paths: tr("{count} Pfad/Pfade kopiert.").format(count=format_number(len(paths))))
 
     def _report_text(self):
         """Der vollständige Bericht bleibt unabhängig von Filter und ZIP-Limit."""
@@ -1164,7 +1219,7 @@ class App(tk.Tk):
         self._set_inputs_locked(True)
         self._update_scan_button()
         self.apply_filter()
-        self.status_var.set(tr("TXT und Diagnose-ZIP werden erstellt …"))
+        self.status_var_localized.set(lambda: tr("TXT und Diagnose-ZIP werden erstellt …"))
         threading.Thread(
             target=self._export_worker,
             args=(txt_path, zip_path, report, rows, root, frozenset(self.ignored_paths), skip_duplicates, export_scope),
@@ -1301,7 +1356,7 @@ class App(tk.Tk):
         self.open_button.configure(state="disabled")
         self.ignore_button.configure(state="disabled")
         self.save_button.configure(state="disabled")
-        self.status_var.set(tr("Ergebnisliste geleert."))
+        self.status_var_localized.set(lambda: tr("Ergebnisliste geleert."))
 
 
 if __name__ == "__main__":
