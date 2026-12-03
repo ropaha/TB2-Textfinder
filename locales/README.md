@@ -24,3 +24,10 @@ Eine Sprachauswahl in der GUI ist noch nicht implementiert.
 
 Mit `python tools/translations.py check` wird die Vorlage auf Aktualität geprüft.
 Die Vorlage verwendet einen festen technischen Erstellungszeitpunkt für reproduzierbare Ausgabe.
+
+Python 3.12 ist die Referenzversion für extract, check, init und update.
+Die CI prüft die POT-Aktualität unter Python 3.12; die Unit-Tests laufen weiterhin
+unter allen unterstützten Python-Versionen. Unterschiedliche Python-Tokenizer
+können zu unterschiedlichen Extraktionsergebnissen führen.
+Unter Windows kann die Referenzversion mit `py -3.12 tools/translations.py extract`
+explizit ausgewählt werden (Babel muss dort installiert sein).

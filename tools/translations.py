@@ -44,7 +44,16 @@ def check_template(path, catalog):
         return False
     with path.open("rb") as stream:
         existing = read_po(stream)
-    return catalog_signature(existing) == catalog_signature(catalog)
+    expected = catalog_signature(catalog)
+    actual = catalog_signature(existing)
+    for key in sorted(expected.keys() - actual.keys(), key=repr):
+        print(f"Missing message: {key!r}")
+    for key in sorted(actual.keys() - expected.keys(), key=repr):
+        print(f"Obsolete message: {key!r}")
+    for key in sorted(expected.keys() & actual.keys(), key=repr):
+        if expected[key] != actual[key]:
+            print(f"Changed source locations: {key!r}")
+    return actual == expected
 
 
 def named_fields(text):
@@ -81,7 +90,7 @@ def main():
         if args.action == "extract":
             save_po(path, catalog)
         elif not check_template(path, catalog):
-            parser.error("Missing or outdated messages.pot; run python tools/translations.py extract")
+            parser.error("Missing or outdated messages.pot; run extract with Python 3.12")
         print(f"{len(catalog)} source messages")
         return
     if not args.language:

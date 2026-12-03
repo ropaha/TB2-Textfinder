@@ -28,6 +28,7 @@ jobs:
       - name: Check syntax
         run: python -m compileall -q TB2_Textfinder.py TB2_Textcounter.py TB2_Analyzer.py tb2 tools packaging tests
       - name: Check translation template
+        if: matrix.python-version == '3.12'
         run: python tools/translations.py check
       - name: Run unit tests
         run: python -m pytest -q
