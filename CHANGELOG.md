@@ -4,7 +4,14 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
-## [Unveröffentlicht] – Entwicklungsbranch dev
+## [2.2.0] – Release (2026-12-03)
+
+- Alle fünf Programme unterstützen Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch und Polnisch. Dynamischer Sprachwechsel ohne Neustart; vorhandene Eingaben und Ergebnisse bleiben erhalten.
+- Gemeinsamer Einstellungsdialog und programmübergreifend gespeicherte Einstellungen; redundante Bedienelemente aus den Hauptfenstern entfernt.
+- Signum Analyzer: optionale lokale Ressourcenprüfung mit gruppierter Ergebnisanzeige und Unterscheidung fehlender und nicht prüfbarer Ressourcen.
+- Gemeinsame Ressourcenpfad-, Zeichen-, JPEG- und GUI-Hilfsfunktionen; sprachabhängige Zahlen- und Datumsdarstellung bei unveränderten internen Datenformaten.
+- Automatisierte gettext-Katalogprüfung und Kompilierung für CI und Windows-Builds; Hinweis auf mögliche Fehler in KI-gestützten Übersetzungen in beiden README-Dateien.
+- Praxistest DE/EN: 14.542 Dateien, 623.985 Zeichen, 60.650 Zeilen, keine Text- oder Ressourcenabweichungen. GUI-Tests aller fünf Programme, gemeinsame Einstellungen, CI und drei Anwender-EXEs erfolgreich geprüft. Keine Garantie für andere Bestände.
 
 ## [2.1.0] – Release (2026-12-02)
 
