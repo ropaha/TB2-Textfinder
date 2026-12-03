@@ -84,7 +84,7 @@ msgstr "Cartella di origine diversa"
 msgid "Aktuell"
 msgstr "Attuale"
 
-#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537
+#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537 tools/Signum_Regressiontester.py:218
 msgid "Alle"
 msgstr "Tutti"
 
@@ -295,7 +295,7 @@ msgstr "File {current}/{total}: {name}"
 msgid "Datei öffnen"
 msgstr "Apri file"
 
-#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384
+#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384 TB2_Analyzer.py:122
 msgid "Dateien"
 msgstr "File"
 
@@ -319,7 +319,7 @@ msgstr "Formati dei file – valori rilevati, completezza non garantita"
 msgid "Dateiname"
 msgstr "Nome file"
 
-#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366
+#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366 tools/TB2_Negativtester.py:367
 msgid "Dateipfad"
 msgstr "Percorso file"
 
@@ -341,7 +341,7 @@ msgstr "Rilevamento completato: {directories} cartelle, {total} file TB2/TBL. Ri
 msgid "Dateityp"
 msgstr "Tipo di file"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370 TB2_Analyzer.py:122
 msgid "Dateiversion"
 msgstr "Versione del file"
 
@@ -482,7 +482,7 @@ msgstr "Sostituisci risorsa font mancante"
 msgid "Fehler"
 msgstr "Errore"
 
-#: TB2_Analyzer.py:399 TB2_Textcounter.py:283
+#: TB2_Analyzer.py:399 TB2_Textcounter.py:283 TB2_Analyzer.py:402
 msgid "Fertig"
 msgstr "Completato"
 
@@ -567,7 +567,7 @@ msgstr "Distingui maiuscole e minuscole"
 msgid "Gültigen Quellordner wählen."
 msgstr "Selezionare una cartella di origine valida."
 
-#: tools/TB2_Negativtester.py:368
+#: tools/TB2_Negativtester.py:368 tools/TB2_Negativtester.py:369
 msgid "Hinweis"
 msgstr "Avviso"
 
@@ -737,7 +737,7 @@ msgstr "Verifica manuale"
 msgid "Mehrdeutig"
 msgstr "Ambiguo"
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Mit Warnung"
 msgstr "Con avviso"
 
@@ -834,7 +834,7 @@ msgstr "Aperto"
 msgid "Offene Prüffälle"
 msgstr "Casi aperti da verificare"
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Ohne Zeilen"
 msgstr "Senza righe"
 
@@ -1021,7 +1021,7 @@ msgstr "Verifica risorse"
 msgid "Ressourcenprüfung – Signum Analyzer"
 msgstr "Verifica risorse – Signum Analyzer"
 
-#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873
+#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873 tools/TB2_Negativtester.py:375
 msgid "Ressourcenstatus"
 msgstr "Stato risorse"
 
@@ -1154,7 +1154,7 @@ msgstr "Salva"
 msgid "Speichern fehlgeschlagen"
 msgstr "Salvataggio non riuscito"
 
-#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364
+#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364 tools/TB2_Negativtester.py:365
 msgid "Status"
 msgstr "Stato"
 
@@ -1291,7 +1291,7 @@ msgstr "Includi sottocartelle"
 msgid "Unterschiedliche Inhalte"
 msgstr "Contenuti diversi"
 
-#: TB2_Analyzer.py:399
+#: TB2_Analyzer.py:399 TB2_Analyzer.py:402
 msgid "Unvollständig / abgebrochen"
 msgstr "Incompleto / annullato"
 
@@ -1378,7 +1378,7 @@ msgstr "Windows non ha potuto avviare un’applicazione adatta a questo file TB2
 msgid "ZIP überschreiben?"
 msgstr "Sovrascrivere ZIP?"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 TB2_Analyzer.py:122
 msgid "Zeichen"
 msgstr "Caratteri"
 
@@ -1390,7 +1390,7 @@ msgstr "Numero di caratteri"
 msgid "Zeile kopieren"
 msgstr "Copia riga"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:226
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:226 TB2_Analyzer.py:122
 msgid "Zeilen"
 msgstr "Righe"
 

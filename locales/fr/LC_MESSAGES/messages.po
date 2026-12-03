@@ -84,7 +84,7 @@ msgstr "Dossier source différent"
 msgid "Aktuell"
 msgstr "Actuel"
 
-#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537
+#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537 tools/Signum_Regressiontester.py:218
 msgid "Alle"
 msgstr "Tous"
 
@@ -295,7 +295,7 @@ msgstr "Fichier {current}/{total} : {name}"
 msgid "Datei öffnen"
 msgstr "Ouvrir le fichier"
 
-#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384
+#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384 TB2_Analyzer.py:122
 msgid "Dateien"
 msgstr "Fichiers"
 
@@ -319,7 +319,7 @@ msgstr "Formats de fichiers – valeurs détectées, exhaustivité non garantie"
 msgid "Dateiname"
 msgstr "Nom du fichier"
 
-#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366
+#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366 tools/TB2_Negativtester.py:367
 msgid "Dateipfad"
 msgstr "Chemin du fichier"
 
@@ -341,7 +341,7 @@ msgstr "Recensement terminé : {directories} dossiers, {total} fichier(s) TB2/TB
 msgid "Dateityp"
 msgstr "Type de fichier"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370 TB2_Analyzer.py:122
 msgid "Dateiversion"
 msgstr "Version du fichier"
 
@@ -482,7 +482,7 @@ msgstr "Remplacer la ressource de police manquante"
 msgid "Fehler"
 msgstr "Erreur"
 
-#: TB2_Analyzer.py:399 TB2_Textcounter.py:283
+#: TB2_Analyzer.py:399 TB2_Textcounter.py:283 TB2_Analyzer.py:402
 msgid "Fertig"
 msgstr "Terminé"
 
@@ -567,7 +567,7 @@ msgstr "Respecter la casse"
 msgid "Gültigen Quellordner wählen."
 msgstr "Sélectionnez un dossier source valide."
 
-#: tools/TB2_Negativtester.py:368
+#: tools/TB2_Negativtester.py:368 tools/TB2_Negativtester.py:369
 msgid "Hinweis"
 msgstr "Information"
 
@@ -737,7 +737,7 @@ msgstr "Vérification manuelle"
 msgid "Mehrdeutig"
 msgstr "Ambigu"
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Mit Warnung"
 msgstr "Avec avertissement"
 
@@ -834,7 +834,7 @@ msgstr "Ouvert"
 msgid "Offene Prüffälle"
 msgstr "Cas à vérifier ouverts"
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Ohne Zeilen"
 msgstr "Sans lignes"
 
@@ -1021,7 +1021,7 @@ msgstr "Vérification des ressources"
 msgid "Ressourcenprüfung – Signum Analyzer"
 msgstr "Vérification des ressources – Signum Analyzer"
 
-#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873
+#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873 tools/TB2_Negativtester.py:375
 msgid "Ressourcenstatus"
 msgstr "État des ressources"
 
@@ -1154,7 +1154,7 @@ msgstr "Enregistrer"
 msgid "Speichern fehlgeschlagen"
 msgstr "Échec de l’enregistrement"
 
-#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364
+#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364 tools/TB2_Negativtester.py:365
 msgid "Status"
 msgstr "État"
 
@@ -1291,7 +1291,7 @@ msgstr "Inclure les sous-dossiers"
 msgid "Unterschiedliche Inhalte"
 msgstr "Contenus différents"
 
-#: TB2_Analyzer.py:399
+#: TB2_Analyzer.py:399 TB2_Analyzer.py:402
 msgid "Unvollständig / abgebrochen"
 msgstr "Incomplet / annulé"
 
@@ -1378,7 +1378,7 @@ msgstr "Windows n’a pas pu lancer une application adaptée à ce fichier TB2. 
 msgid "ZIP überschreiben?"
 msgstr "Écraser le ZIP ?"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 TB2_Analyzer.py:122
 msgid "Zeichen"
 msgstr "Caractères"
 
@@ -1390,7 +1390,7 @@ msgstr "Nombre de caractères"
 msgid "Zeile kopieren"
 msgstr "Copier la ligne"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:226
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:226 TB2_Analyzer.py:122
 msgid "Zeilen"
 msgstr "Lignes"
 

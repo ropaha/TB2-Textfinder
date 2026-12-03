@@ -84,7 +84,7 @@ msgstr "Inny folder źródłowy"
 msgid "Aktuell"
 msgstr "Bieżący"
 
-#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537
+#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537 tools/Signum_Regressiontester.py:218
 msgid "Alle"
 msgstr "Wszystkie"
 
@@ -295,7 +295,7 @@ msgstr "Plik {current}/{total}: {name}"
 msgid "Datei öffnen"
 msgstr "Otwórz plik"
 
-#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384
+#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384 TB2_Analyzer.py:122
 msgid "Dateien"
 msgstr "Pliki"
 
@@ -319,7 +319,7 @@ msgstr "Formaty plików – rozpoznane wartości, bez gwarancji kompletności"
 msgid "Dateiname"
 msgstr "Nazwa pliku"
 
-#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366
+#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366 tools/TB2_Negativtester.py:367
 msgid "Dateipfad"
 msgstr "Ścieżka pliku"
 
@@ -341,7 +341,7 @@ msgstr "Zakończono wyszukiwanie plików: foldery: {directories}, pliki TB2/TBL:
 msgid "Dateityp"
 msgstr "Typ pliku"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370 TB2_Analyzer.py:122
 msgid "Dateiversion"
 msgstr "Wersja pliku"
 
@@ -482,7 +482,7 @@ msgstr "Zastąp brakujący zasób czcionki"
 msgid "Fehler"
 msgstr "Błąd"
 
-#: TB2_Analyzer.py:399 TB2_Textcounter.py:283
+#: TB2_Analyzer.py:399 TB2_Textcounter.py:283 TB2_Analyzer.py:402
 msgid "Fertig"
 msgstr "Gotowe"
 
@@ -567,7 +567,7 @@ msgstr "Uwzględnij wielkość liter"
 msgid "Gültigen Quellordner wählen."
 msgstr "Wybierz prawidłowy folder źródłowy."
 
-#: tools/TB2_Negativtester.py:368
+#: tools/TB2_Negativtester.py:368 tools/TB2_Negativtester.py:369
 msgid "Hinweis"
 msgstr "Informacja"
 
@@ -737,7 +737,7 @@ msgstr "Sprawdzenie ręczne"
 msgid "Mehrdeutig"
 msgstr "Niejednoznaczne"
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Mit Warnung"
 msgstr "Z ostrzeżeniem"
 
@@ -834,7 +834,7 @@ msgstr "Otwarte"
 msgid "Offene Prüffälle"
 msgstr "Otwarte przypadki do sprawdzenia"
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Ohne Zeilen"
 msgstr "Bez wierszy"
 
@@ -1021,7 +1021,7 @@ msgstr "Sprawdzanie zasobów"
 msgid "Ressourcenprüfung – Signum Analyzer"
 msgstr "Sprawdzanie zasobów – Signum Analyzer"
 
-#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873
+#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873 tools/TB2_Negativtester.py:375
 msgid "Ressourcenstatus"
 msgstr "Stan zasobów"
 
@@ -1154,7 +1154,7 @@ msgstr "Zapisz"
 msgid "Speichern fehlgeschlagen"
 msgstr "Zapisywanie nie powiodło się"
 
-#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364
+#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364 tools/TB2_Negativtester.py:365
 msgid "Status"
 msgstr "Stan"
 
@@ -1291,7 +1291,7 @@ msgstr "Uwzględnij podfoldery"
 msgid "Unterschiedliche Inhalte"
 msgstr "Różna zawartość"
 
-#: TB2_Analyzer.py:399
+#: TB2_Analyzer.py:399 TB2_Analyzer.py:402
 msgid "Unvollständig / abgebrochen"
 msgstr "Niekompletne / anulowane"
 
@@ -1378,7 +1378,7 @@ msgstr "Windows nie mógł uruchomić odpowiedniej aplikacji dla tego pliku TB2.
 msgid "ZIP überschreiben?"
 msgstr "Nadpisać ZIP?"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 TB2_Analyzer.py:122
 msgid "Zeichen"
 msgstr "Znaki"
 
@@ -1390,7 +1390,7 @@ msgstr "Liczba znaków"
 msgid "Zeile kopieren"
 msgstr "Kopiuj wiersz"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:226
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:226 TB2_Analyzer.py:122
 msgid "Zeilen"
 msgstr "Wiersze"
 

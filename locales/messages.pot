@@ -83,7 +83,7 @@ msgstr ""
 msgid "Aktuell"
 msgstr ""
 
-#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537
+#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537 tools/Signum_Regressiontester.py:218
 msgid "Alle"
 msgstr ""
 
@@ -294,7 +294,7 @@ msgstr ""
 msgid "Datei öffnen"
 msgstr ""
 
-#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384
+#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384 TB2_Analyzer.py:122
 msgid "Dateien"
 msgstr ""
 
@@ -318,7 +318,7 @@ msgstr ""
 msgid "Dateiname"
 msgstr ""
 
-#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366
+#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366 tools/TB2_Negativtester.py:367
 msgid "Dateipfad"
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr ""
 msgid "Dateityp"
 msgstr ""
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370 TB2_Analyzer.py:122
 msgid "Dateiversion"
 msgstr ""
 
@@ -481,7 +481,7 @@ msgstr ""
 msgid "Fehler"
 msgstr ""
 
-#: TB2_Analyzer.py:399 TB2_Textcounter.py:283
+#: TB2_Analyzer.py:399 TB2_Textcounter.py:283 TB2_Analyzer.py:402
 msgid "Fertig"
 msgstr ""
 
@@ -566,7 +566,7 @@ msgstr ""
 msgid "Gültigen Quellordner wählen."
 msgstr ""
 
-#: tools/TB2_Negativtester.py:368
+#: tools/TB2_Negativtester.py:368 tools/TB2_Negativtester.py:369
 msgid "Hinweis"
 msgstr ""
 
@@ -736,7 +736,7 @@ msgstr ""
 msgid "Mehrdeutig"
 msgstr ""
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Mit Warnung"
 msgstr ""
 
@@ -833,7 +833,7 @@ msgstr ""
 msgid "Offene Prüffälle"
 msgstr ""
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Ohne Zeilen"
 msgstr ""
 
@@ -1020,7 +1020,7 @@ msgstr ""
 msgid "Ressourcenprüfung – Signum Analyzer"
 msgstr ""
 
-#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873
+#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873 tools/TB2_Negativtester.py:375
 msgid "Ressourcenstatus"
 msgstr ""
 
@@ -1153,7 +1153,7 @@ msgstr ""
 msgid "Speichern fehlgeschlagen"
 msgstr ""
 
-#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364
+#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364 tools/TB2_Negativtester.py:365
 msgid "Status"
 msgstr ""
 
@@ -1290,7 +1290,7 @@ msgstr ""
 msgid "Unterschiedliche Inhalte"
 msgstr ""
 
-#: TB2_Analyzer.py:399
+#: TB2_Analyzer.py:399 TB2_Analyzer.py:402
 msgid "Unvollständig / abgebrochen"
 msgstr ""
 
@@ -1377,7 +1377,7 @@ msgstr ""
 msgid "ZIP überschreiben?"
 msgstr ""
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 TB2_Analyzer.py:122
 msgid "Zeichen"
 msgstr ""
 
@@ -1389,7 +1389,7 @@ msgstr ""
 msgid "Zeile kopieren"
 msgstr ""
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:226
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:226 TB2_Analyzer.py:122
 msgid "Zeilen"
 msgstr ""
 

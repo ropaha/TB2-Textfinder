@@ -84,7 +84,7 @@ msgstr "Anden kildemappe"
 msgid "Aktuell"
 msgstr "Aktuel"
 
-#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537
+#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537 tools/Signum_Regressiontester.py:218
 msgid "Alle"
 msgstr "Alle"
 
@@ -295,7 +295,7 @@ msgstr "Fil {current}/{total}: {name}"
 msgid "Datei öffnen"
 msgstr "Åbn fil"
 
-#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384
+#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384 TB2_Analyzer.py:122
 msgid "Dateien"
 msgstr "Filer"
 
@@ -319,7 +319,7 @@ msgstr "Filformater – genkendte værdier, ingen garanti for fuldstændighed"
 msgid "Dateiname"
 msgstr "Filnavn"
 
-#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366
+#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366 tools/TB2_Negativtester.py:367
 msgid "Dateipfad"
 msgstr "Filsti"
 
@@ -341,7 +341,7 @@ msgstr "Filsøgning afsluttet: {directories} mapper, {total} TB2/TBL-fil(er). S�
 msgid "Dateityp"
 msgstr "Filtype"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370 TB2_Analyzer.py:122
 msgid "Dateiversion"
 msgstr "Filversion"
 
@@ -482,7 +482,7 @@ msgstr "Erstat manglende skrifttyperessource"
 msgid "Fehler"
 msgstr "Fejl"
 
-#: TB2_Analyzer.py:399 TB2_Textcounter.py:283
+#: TB2_Analyzer.py:399 TB2_Textcounter.py:283 TB2_Analyzer.py:402
 msgid "Fertig"
 msgstr "Færdig"
 
@@ -567,7 +567,7 @@ msgstr "Skeln mellem store og små bogstaver"
 msgid "Gültigen Quellordner wählen."
 msgstr "Vælg en gyldig kildemappe."
 
-#: tools/TB2_Negativtester.py:368
+#: tools/TB2_Negativtester.py:368 tools/TB2_Negativtester.py:369
 msgid "Hinweis"
 msgstr "Bemærk"
 
@@ -737,7 +737,7 @@ msgstr "Manuel kontrol"
 msgid "Mehrdeutig"
 msgstr "Tvetydig"
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Mit Warnung"
 msgstr "Med advarsel"
 
@@ -834,7 +834,7 @@ msgstr "Åben"
 msgid "Offene Prüffälle"
 msgstr "Åbne kontrolpunkter"
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Ohne Zeilen"
 msgstr "Uden linjer"
 
@@ -1021,7 +1021,7 @@ msgstr "Ressourcekontrol"
 msgid "Ressourcenprüfung – Signum Analyzer"
 msgstr "Ressourcekontrol – Signum Analyzer"
 
-#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873
+#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873 tools/TB2_Negativtester.py:375
 msgid "Ressourcenstatus"
 msgstr "Ressourcestatus"
 
@@ -1154,7 +1154,7 @@ msgstr "Gem"
 msgid "Speichern fehlgeschlagen"
 msgstr "Lagring mislykkedes"
 
-#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364
+#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364 tools/TB2_Negativtester.py:365
 msgid "Status"
 msgstr "Status"
 
@@ -1291,7 +1291,7 @@ msgstr "Medtag undermapper"
 msgid "Unterschiedliche Inhalte"
 msgstr "Forskelligt indhold"
 
-#: TB2_Analyzer.py:399
+#: TB2_Analyzer.py:399 TB2_Analyzer.py:402
 msgid "Unvollständig / abgebrochen"
 msgstr "Ufuldstændig / annulleret"
 
@@ -1378,7 +1378,7 @@ msgstr "Windows kunne ikke starte et passende program til denne TB2-fil. Kontrol
 msgid "ZIP überschreiben?"
 msgstr "Overskriv ZIP?"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 TB2_Analyzer.py:122
 msgid "Zeichen"
 msgstr "Tegn"
 
@@ -1390,7 +1390,7 @@ msgstr "Antal tegn"
 msgid "Zeile kopieren"
 msgstr "Kopiér række"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:226
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:226 TB2_Analyzer.py:122
 msgid "Zeilen"
 msgstr "Linjer"
 

@@ -84,7 +84,7 @@ msgstr "Afwijkende bronmap"
 msgid "Aktuell"
 msgstr "Huidig"
 
-#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537
+#: TB2_Analyzer.py:205 tools/Signum_Regressiontester.py:283 tools/Signum_Regressiontester.py:487 tools/Signum_Regressiontester.py:537 tools/Signum_Regressiontester.py:218
 msgid "Alle"
 msgstr "Alle"
 
@@ -295,7 +295,7 @@ msgstr "Bestand {current}/{total}: {name}"
 msgid "Datei öffnen"
 msgstr "Bestand openen"
 
-#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384
+#: TB2_Analyzer.py:121 tb2/analyzer_resource_dialog.py:39 tools/Signum_Regressiontester.py:384 TB2_Analyzer.py:122
 msgid "Dateien"
 msgstr "Bestanden"
 
@@ -319,7 +319,7 @@ msgstr "Bestandsformaten – herkende waarden, volledigheid niet gegarandeerd"
 msgid "Dateiname"
 msgstr "Bestandsnaam"
 
-#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366
+#: TB2_Analyzer.py:226 TB2_Textfinder.py:435 TB2_Textfinder.py:721 tools/TB2_Negativtester.py:366 tools/TB2_Negativtester.py:367
 msgid "Dateipfad"
 msgstr "Bestandspad"
 
@@ -341,7 +341,7 @@ msgstr "Bestandsinventarisatie voltooid: {directories} mappen, {total} TB2/TBL-b
 msgid "Dateityp"
 msgstr "Bestandstype"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 tools/Signum_Regressiontester.py:384 tools/TB2_Negativtester.py:370 TB2_Analyzer.py:122
 msgid "Dateiversion"
 msgstr "Bestandsversie"
 
@@ -482,7 +482,7 @@ msgstr "Ontbrekende lettertypebron vervangen"
 msgid "Fehler"
 msgstr "Fout"
 
-#: TB2_Analyzer.py:399 TB2_Textcounter.py:283
+#: TB2_Analyzer.py:399 TB2_Textcounter.py:283 TB2_Analyzer.py:402
 msgid "Fertig"
 msgstr "Voltooid"
 
@@ -567,7 +567,7 @@ msgstr "Hoofdlettergevoelig"
 msgid "Gültigen Quellordner wählen."
 msgstr "Selecteer een geldige bronmap."
 
-#: tools/TB2_Negativtester.py:368
+#: tools/TB2_Negativtester.py:368 tools/TB2_Negativtester.py:369
 msgid "Hinweis"
 msgstr "Opmerking"
 
@@ -737,7 +737,7 @@ msgstr "Handmatige controle"
 msgid "Mehrdeutig"
 msgstr "Dubbelzinnig"
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Mit Warnung"
 msgstr "Met waarschuwing"
 
@@ -834,7 +834,7 @@ msgstr "Open"
 msgid "Offene Prüffälle"
 msgstr "Open controlepunten"
 
-#: TB2_Analyzer.py:121
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:122
 msgid "Ohne Zeilen"
 msgstr "Zonder regels"
 
@@ -1021,7 +1021,7 @@ msgstr "Broncontrole"
 msgid "Ressourcenprüfung – Signum Analyzer"
 msgstr "Broncontrole – Signum Analyzer"
 
-#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873
+#: tools/TB2_Negativtester.py:374 tools/TB2_Negativtester.py:873 tools/TB2_Negativtester.py:375
 msgid "Ressourcenstatus"
 msgstr "Bronstatus"
 
@@ -1154,7 +1154,7 @@ msgstr "Opslaan"
 msgid "Speichern fehlgeschlagen"
 msgstr "Opslaan mislukt"
 
-#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364
+#: tb2/analyzer_resource_dialog.py:39 tools/TB2_Negativtester.py:364 tools/TB2_Negativtester.py:365
 msgid "Status"
 msgstr "Status"
 
@@ -1291,7 +1291,7 @@ msgstr "Submappen meenemen"
 msgid "Unterschiedliche Inhalte"
 msgstr "Verschillende inhoud"
 
-#: TB2_Analyzer.py:399
+#: TB2_Analyzer.py:399 TB2_Analyzer.py:402
 msgid "Unvollständig / abgebrochen"
 msgstr "Onvolledig / geannuleerd"
 
@@ -1378,7 +1378,7 @@ msgstr "Windows kon geen geschikte toepassing voor dit TB2-bestand starten. Cont
 msgid "ZIP überschreiben?"
 msgstr "ZIP overschrijven?"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:225
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:225 TB2_Analyzer.py:122
 msgid "Zeichen"
 msgstr "Tekens"
 
@@ -1390,7 +1390,7 @@ msgstr "Aantal tekens"
 msgid "Zeile kopieren"
 msgstr "Rij kopiëren"
 
-#: TB2_Analyzer.py:121 TB2_Analyzer.py:226
+#: TB2_Analyzer.py:121 TB2_Analyzer.py:226 TB2_Analyzer.py:122
 msgid "Zeilen"
 msgstr "Regels"
 
