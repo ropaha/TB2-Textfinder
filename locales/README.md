@@ -8,10 +8,9 @@ python tools/translations.py extract
 ```
 
 Die Vorlage `locales/messages.pot` enthält die statisch markierten Texte.
-Für eine zukünftige englische Übersetzung:
+Für weitere Sprachen init verwenden; der englische Katalog existiert bereits:
 
 ```bat
-python tools/translations.py init en
 python tools/translations.py update en
 python tools/translations.py compile en
 ```
@@ -19,7 +18,12 @@ python tools/translations.py compile en
 Nach init die PO-Datei bearbeiten; update übernimmt neue Quelltexte, compile erzeugt
 messages.mo. Nicht übersetzte Texte bleiben deutsch. Keine internen Schlüssel,
 Dateipfade oder Schriftartnamen übersetzen. Benannte Platzhalter erhalten.
-Die EXE-Erstellung bindet vorhandene MO-Dateien automatisch ein.
+Die EXE-Erstellung kompiliert alle vorhandenen PO-Dateien automatisch und bindet
+nur die daraus erzeugten MO-Dateien ein. MO-Dateien sind generierte Dateien und
+werden nicht versioniert. Für direkte Python-Starts nach Änderungen am Katalog
+`python tools/translations.py compile en` ausführen.
+Die gemeinsame Einstellung `language` in TB2-Textfinder.json akzeptiert
+`de-DE` (Standard) und `en-US`.
 Eine Sprachauswahl in der GUI ist noch nicht implementiert.
 
 Mit `python tools/translations.py check` wird die Vorlage auf Aktualität geprüft.
