@@ -2,8 +2,7 @@
 from pathlib import Path
 from tb2.resource_inventory import iter_resource_files
 
-RESOURCE_DIRS = {"FNT": ("FNT", "FN2", "FN3"), "STN": ("STN",),
-                 "ORN": ("ORN",), "BAU": ("BAU",)}
+from tb2.resource_paths import RESOURCE_DIRS, RESOURCE_KIND_DIRS
 
 
 def find_resource_root(document_folder):
@@ -43,10 +42,9 @@ def inventory_resources(root, stop=None):
 
 def check_resources(index, inventory, data, fonts, warnings, *, spans=None):
     """Distinguish unavailable directories from missing references."""
-    kinds = {"Schrift": "FNT", "Stein": "STN", "Ornament": "ORN", "Baustein": "BAU"}
     references = index.check(data, fonts, fallback=bool(warnings), spans=spans)
     for ref in references:
         if ref["status"] in ("unknown", "not_in_catalog"):
             ref["status"] = ("not_in_catalog" if inventory["complete_directories"].get(
-                kinds[ref["kind"]], False) else "unknown")
+                RESOURCE_KIND_DIRS[ref["kind"]], False) else "unknown")
     return references

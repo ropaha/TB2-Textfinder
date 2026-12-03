@@ -8,7 +8,9 @@ from pathlib import Path
 from .settings import settings_path
 from .resource_inventory import iter_resource_files
 
-EXTENSIONS = ("FNT", "FN2", "FN3", "ORN", "BAU", "STN")
+from .resource_paths import CATALOG_EXTENSIONS
+
+EXTENSIONS = CATALOG_EXTENSIONS
 
 def catalog_path():
     return settings_path().with_name("resources.json")
