@@ -8,19 +8,20 @@ from tb2.project_info import PROJECT_URL, MIT_LICENSE
 from tb2.window_position import center_window
 from tb2.changelog import changelog_for_version
 from tb2.formatting import format_number
+from tb2.i18n import _
 
 
 def show_info(parent, app_title, help_content, *, compact=False):
     """Show application details and the former footer help text."""
     dialog = tk.Toplevel(parent)
-    dialog.title(f"Info – {app_title}")
+    dialog.title(_("Info – {app_title}").format(app_title=app_title))
     center_window(dialog, 650, 380, parent=parent)
     if not compact:
         dialog.minsize(480, 300)
     dialog.transient(parent)
     body = ttk.Frame(dialog, padding=18)
     body.pack(fill="both", expand=True)
-    ttk.Label(body, text=f"{app_title} – Version {APP_VERSION}",
+    ttk.Label(body, text=_("{app_title} – Version {version}").format(app_title=app_title, version=APP_VERSION),
               font=("TkDefaultFont", 13, "bold")).pack(anchor="w", pady=(0, 12))
     ttk.Label(body, text=info_identity(), wraplength=580).pack(anchor="w", pady=(0, 8))
     if compact:
@@ -28,8 +29,8 @@ def show_info(parent, app_title, help_content, *, compact=False):
         buttons = ttk.Frame(body)
         buttons.pack(side="bottom", fill="x")
         ttk.Button(buttons, text="GitHub", command=lambda: webbrowser.open(PROJECT_URL)).pack(side="left")
-        ttk.Button(buttons, text="MIT-Lizenz", command=lambda: show_license(dialog, app_title)).pack(side="left", padx=8)
-        ttk.Button(buttons, text="Schließen", command=dialog.destroy).pack(side="right")
+        ttk.Button(buttons, text=_("MIT-Lizenz"), command=lambda: show_license(dialog, app_title)).pack(side="left", padx=8)
+        ttk.Button(buttons, text=_("Schließen"), command=dialog.destroy).pack(side="right")
         return
     help_frame = ttk.Frame(body)
     help_frame.pack(fill="both", expand=True)
@@ -44,24 +45,24 @@ def show_info(parent, app_title, help_content, *, compact=False):
     help_text.configure(yscrollcommand=scrollbar.set)
     buttons = ttk.Frame(body)
     buttons.pack(fill="x", pady=(14, 0))
-    ttk.Button(buttons, text="Was ist neu?",
+    ttk.Button(buttons, text=_("Was ist neu?"),
                command=lambda: show_changelog(dialog, app_title)).pack(side="left")
     ttk.Button(buttons, text="GitHub",
                command=lambda: webbrowser.open(PROJECT_URL)).pack(side="left", padx=(8, 0))
-    ttk.Button(buttons, text="MIT-Lizenz",
+    ttk.Button(buttons, text=_("MIT-Lizenz"),
                command=lambda: show_license(dialog, app_title)).pack(side="left", padx=(8, 0))
-    ttk.Button(buttons, text="Schließen", command=dialog.destroy).pack(side="right")
+    ttk.Button(buttons, text=_("Schließen"), command=dialog.destroy).pack(side="right")
 
 def show_changelog(parent, app_title):
     """Display the bundled version history, including this installed version."""
     dialog = tk.Toplevel(parent)
-    dialog.title(f"Was ist neu? – {app_title} {APP_VERSION}")
+    dialog.title(_("Was ist neu? – {app_title} {version}").format(app_title=app_title, version=APP_VERSION))
     center_window(dialog, 720, 500, parent=parent)
     dialog.minsize(450, 320)
     dialog.transient(parent)
     body = ttk.Frame(dialog, padding=14)
     body.pack(fill="both", expand=True)
-    ttk.Label(body, text=f"Versionsverlauf bis {APP_VERSION}",
+    ttk.Label(body, text=_("Versionsverlauf bis {version}").format(version=APP_VERSION),
               font=("TkDefaultFont", 12, "bold")).pack(anchor="w", pady=(0, 10))
     text_frame = ttk.Frame(body)
     text_frame.pack(fill="both", expand=True)
@@ -72,12 +73,12 @@ def show_changelog(parent, app_title):
     scrollbar = ttk.Scrollbar(text_frame, orient="vertical", command=history.yview)
     scrollbar.pack(side="right", fill="y")
     history.configure(yscrollcommand=scrollbar.set)
-    ttk.Button(body, text="Schließen", command=dialog.destroy).pack(anchor="e", pady=(10, 0))
+    ttk.Button(body, text=_("Schließen"), command=dialog.destroy).pack(anchor="e", pady=(10, 0))
 
 def show_license(parent, app_title):
     """Display the complete license bundled with this program."""
     dialog = tk.Toplevel(parent)
-    dialog.title(f"MIT-Lizenz – {app_title}")
+    dialog.title(_("MIT-Lizenz – {app_title}").format(app_title=app_title))
     center_window(dialog, 720, 450, parent=parent)
     dialog.minsize(450, 300)
     dialog.transient(parent)
@@ -92,19 +93,19 @@ def show_license(parent, app_title):
     scrollbar = ttk.Scrollbar(text_frame, orient="vertical", command=license_text.yview)
     scrollbar.pack(side="right", fill="y")
     license_text.configure(yscrollcommand=scrollbar.set)
-    ttk.Button(body, text="Schließen", command=dialog.destroy).pack(anchor="e", pady=(10, 0))
+    ttk.Button(body, text=_("Schließen"), command=dialog.destroy).pack(anchor="e", pady=(10, 0))
 
 def show_access_issues(parent, app_title, issues, description):
     if not issues:
         return
     dialog = tk.Toplevel(parent)
-    dialog.title(f"Zugriffsprobleme – {app_title}")
+    dialog.title(_("Zugriffsprobleme – {app_title}").format(app_title=app_title))
     center_window(dialog, 780, 500, parent=parent)
     dialog.minsize(480, 300)
     dialog.transient(parent)
     body = ttk.Frame(dialog, padding=14)
     body.pack(fill="both", expand=True)
-    ttk.Label(body, text=f"{format_number(len(issues))} {description}",
+    ttk.Label(body, text=_("{count} {description}").format(count=format_number(len(issues)), description=description),
               font=("TkDefaultFont", 12, "bold")).pack(anchor="w", pady=(0, 10))
     text_frame = ttk.Frame(body)
     text_frame.pack(fill="both", expand=True)
@@ -115,5 +116,5 @@ def show_access_issues(parent, app_title, issues, description):
     scrollbar = ttk.Scrollbar(text_frame, orient="vertical", command=details.yview)
     scrollbar.pack(side="right", fill="y")
     details.configure(yscrollcommand=scrollbar.set)
-    ttk.Button(body, text="Schließen", command=dialog.destroy).pack(anchor="e", pady=(10, 0))
+    ttk.Button(body, text=_("Schließen"), command=dialog.destroy).pack(anchor="e", pady=(10, 0))
 
