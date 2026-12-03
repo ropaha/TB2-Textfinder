@@ -605,8 +605,8 @@ class App(tk.Tk):
                                         probably_no_text, empty, errors)
                     self._refresh_scan_summary()
                     if not cancelled and not total:
-                        self.scan_summary = (f"Keine TB2-/TBL-Dateien gefunden ({format_number(checked_dirs)} Ordner durchsucht)."
-                                             tr(" | Dauer: {seconds} s").format(seconds=format_number(self.scan_elapsed, 2)))
+                        self.scan_summary = tr("Keine TB2-/TBL-Dateien gefunden ({count} Ordner durchsucht). | Dauer: {seconds} s").format(
+                            count=format_number(checked_dirs), seconds=format_number(self.scan_elapsed, 2))
                         self.status_var.set(self.scan_summary)
                     self.access_issues = skipped
                     if skipped:
