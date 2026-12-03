@@ -25,6 +25,7 @@ from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.formatting import format_number
+from tb2.i18n import _ as tr
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2 import ignore as tb2_ignore
 from tb2.settings import load_folder, remember_folder, load_option, bind_option, load_export_folder, remember_export_folder
@@ -155,6 +156,35 @@ def inspect_file(path: Path, search_mode: str = "full") -> tuple[str, str]:
     return "Vermutlich kein Text", "Enthält vermutlich keinen Text"
 
 
+def filter_label(value):
+    labels = {
+        "Alle auffälligen Dateien": tr("Alle auffälligen Dateien"),
+        "Könnte Text enthalten, muss analysiert werden": tr("Könnte Text enthalten, muss analysiert werden"),
+        "Enthält vermutlich keinen Text": tr("Enthält vermutlich keinen Text"),
+        "Lesefehler / Leere Dateien": tr("Lesefehler / Leere Dateien"),
+        "Ignoriert": tr("Ignoriert"),
+        "Prüfen (Textcounter)": tr("Prüfen (Textcounter)"),
+        "Unbekanntes Schriftformat (Textcounter)": tr("Unbekanntes Schriftformat (Textcounter)"),
+        "Unbekannte Struktur (Textcounter)": tr("Unbekannte Struktur (Textcounter)"),
+        "Kein Text erkannt": tr("Kein Text erkannt"),
+        "Textfinder-Prüfung": tr("Textfinder-Prüfung"),
+        "Textcounter-Prüfung": tr("Textcounter-Prüfung"),
+        "Alle Versionen": tr("Alle Versionen"),
+        "Alle Ressourcen": tr("Alle Ressourcen"),
+        "Schrift nicht im Katalog": tr("Schrift nicht im Katalog"),
+        "Schrift mehrdeutig": tr("Schrift mehrdeutig"),
+        "Nicht im Katalog": tr("Nicht im Katalog"),
+        "Mehrdeutig": tr("Mehrdeutig"),
+        "Gefunden": tr("Gefunden"),
+        "Nicht bestimmbar": tr("Nicht bestimmbar"),
+    }
+    return labels.get(value, value)
+
+
+MODE_KEYS = ("Textfinder-Prüfung", "Textcounter-Prüfung")
+RESOURCE_FILTER_KEYS = ("Alle Ressourcen", "Schrift nicht im Katalog", "Schrift mehrdeutig", "Nicht im Katalog", "Mehrdeutig", "Gefunden", "Nicht bestimmbar")
+
+
 class App(tk.Tk):
     def __init__(self):
         configure_app_identity("ropaha.TB2Negativtester")
@@ -173,7 +203,7 @@ class App(tk.Tk):
         self.ignored_paths: set[str] = set()
         self.metadata = {}
         self.resource_results = {}
-        self.filter_var = tk.StringVar(value="Alle auffälligen Dateien")
+        self.filter_var = tk.StringVar(value=filter_label("Alle auffälligen Dateien"))
         self.filter_options = {
             "Alle auffälligen Dateien": None,
             "Könnte Text enthalten, muss analysiert werden": {"Fragment"},
@@ -198,11 +228,11 @@ class App(tk.Tk):
         self.folder_entry.grid(row=0, column=1, sticky="ew", padx=10)
         self.folder_button = ttk.Button(frame, text="Ordner wählen …", command=self.choose_folder)
         self.folder_button.grid(row=0, column=2)
-        self.mode_var = tk.StringVar(value="Textfinder-Prüfung")
+        self.mode_var = tk.StringVar(value=filter_label(MODE_KEYS[0]))
         ttk.Label(frame, text="Prüfmodus:").grid(row=1, column=0, sticky="w")
         self.mode_box = ttk.Combobox(frame, textvariable=self.mode_var,
                                      state="readonly", width=27,
-                                     values=("Textfinder-Prüfung", "Textcounter-Prüfung"))
+                                     values=tuple(map(filter_label, MODE_KEYS)))
         self.mode_box.grid(row=1, column=1, sticky="w", padx=10)
         self.recursive_var = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive_var, "recursive")
@@ -250,17 +280,17 @@ class App(tk.Tk):
         filters.grid(row=6, column=0, columnspan=3, sticky="ew", pady=(3, 7))
         ttk.Label(filters, text="Trefferliste filtern:").pack(side="left", padx=(0, 9))
         self.filter_box = ttk.Combobox(filters, textvariable=self.filter_var, state="disabled",
-                                       values=list(self.filter_options), width=42)
+                                       values=tuple(map(filter_label, self.filter_options)), width=42)
         self.filter_box.pack(side="left")
-        self.version_filter = ttk.Combobox(filters, state="disabled", width=16, values=("Alle Versionen",))
-        self.version_filter.set("Alle Versionen")
+        self.version_filter = ttk.Combobox(filters, state="disabled", width=16, values=(filter_label("Alle Versionen"),))
+        self.version_filter.current(0)
         self.version_filter.pack(side="left", padx=(8, 0))
         self.version_filter.bind("<<ComboboxSelected>>", self.apply_filter)
-        self.resource_filter = ttk.Combobox(filters, state="disabled", width=22, values=("Alle Ressourcen", "Schrift nicht im Katalog", "Schrift mehrdeutig", "Nicht im Katalog", "Mehrdeutig", "Gefunden", "Nicht bestimmbar"))
-        self.resource_filter.set("Alle Ressourcen")
+        self.resource_filter = ttk.Combobox(filters, state="disabled", width=22, values=tuple(map(filter_label, RESOURCE_FILTER_KEYS)))
+        self.resource_filter.current(0)
         self.resource_filter.pack(side="left", padx=(8, 0))
         self.resource_filter.bind("<<ComboboxSelected>>", self.apply_filter)
-        self.mode_var.trace_add("write", self._on_mode_change)
+        self.mode_box.bind("<<ComboboxSelected>>", self._on_mode_change)
         self.filter_box.bind("<<ComboboxSelected>>", self.apply_filter)
         self.visible_count_var = tk.StringVar(value="Noch keine Ergebnisse")
         ttk.Label(filters, textvariable=self.visible_count_var).pack(side="left", padx=(14, 0))
@@ -311,7 +341,7 @@ class App(tk.Tk):
     def _on_mode_change(self, *_args):
         if self.scanning or self.exporting:
             return
-        counter = self.mode_var.get() == "Textcounter-Prüfung"
+        counter = MODE_KEYS[max(0, self.mode_box.current())] == "Textcounter-Prüfung"
         self.filter_options = (
             {"Alle auffälligen Dateien": None,
              "Prüfen (Textcounter)": COUNTER_REVIEW,
@@ -327,13 +357,13 @@ class App(tk.Tk):
              "Lesefehler / Leere Dateien": {"Fehler", "Leer"},
              "Ignoriert": {"Ignoriert"}}
         )
-        self.filter_box.configure(values=list(self.filter_options))
-        self.filter_var.set("Alle auffälligen Dateien")
+        self.filter_box.configure(values=tuple(map(filter_label, self.filter_options)))
+        self.filter_box.current(0)
         self.rows = []
         self.metadata = {}
         self.resource_results = {}
-        self.version_filter.set("Alle Versionen")
-        self.resource_filter.set("Alle Ressourcen")
+        self.version_filter.current(0)
+        self.resource_filter.current(0)
         self.scan_totals = None
         self.scan_summary = ""
         self.apply_filter()
@@ -422,7 +452,7 @@ class App(tk.Tk):
         self.rows = []
         self.metadata = {}
         self.resource_results = {}
-        self.version_filter.set("Alle Versionen")
+        self.version_filter.current(0)
         self.ignored_paths = set()
         self.scan_summary = ""
         self.scan_totals = None
@@ -441,7 +471,7 @@ class App(tk.Tk):
         self.progress.start(12)
         self.status_var.set("Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …")
         threading.Thread(target=self._worker, args=(Path(folder_text), self.recursive_var.get(),
-                                                    self.mode_var.get(), self.search_mode_var.get()),
+                                                    MODE_KEYS[max(0, self.mode_box.current())], self.search_mode_var.get()),
                          daemon=True).start()
 
     def _worker(self, root: Path, recursive: bool, mode: str, search_mode: str):
@@ -543,15 +573,15 @@ class App(tk.Tk):
                     self.progress.stop()
                     self.ignored_paths = ignored
                     self.rows = flagged
-                    self.version_filter.configure(values=("Alle Versionen", *sorted({self.version_values(row[1])[0] for row in flagged})))
-                    self.version_filter.set("Alle Versionen")
+                    self.version_filter.configure(values=(filter_label("Alle Versionen"), *sorted({self.version_values(row[1])[0] for row in flagged})))
+                    self.version_filter.current(0)
                     self.font_repair_candidates = {}
                     current_catalog = load_catalog()
                     if current_catalog and ResourceIndex(current_catalog).digest == self.resource_digest:
                         self.font_repair_candidates = {ref["path"]: bool(font_candidates(current_catalog, ref["path"]))
                             for refs in self.resource_results.values() for ref in refs
                             if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"}
-                    self.resource_filter.set("Alle Ressourcen")
+                    self.resource_filter.current(0)
                     self.scanning = False
                     self._set_inputs_locked(False)
                     self.apply_filter()
@@ -612,7 +642,7 @@ class App(tk.Tk):
         for category, path, _ in self.rows:
             if category in ignored and self.is_ignored(path):
                 ignored[category] += 1
-        if self.mode_var.get() == "Textcounter-Prüfung":
+        if MODE_KEYS[max(0, self.mode_box.current())] == "Textcounter-Prüfung":
             review_counts = {category: sum(row[0] == category for row in self.rows)
                              for category in COUNTER_REVIEW}
             review_ignored = sum(ignored[category] for category in COUNTER_REVIEW)
@@ -875,10 +905,10 @@ class App(tk.Tk):
         return "; ".join(parts) or "Nicht bestimmbar"
 
     def filtered_rows(self):
-        selected_filter = self.filter_var.get()
-        version = self.version_filter.get()
+        selected_filter = tuple(self.filter_options)[max(0, self.filter_box.current())]
+        version = "Alle Versionen" if self.version_filter.current() <= 0 else self.version_filter.get()
         rows = [row for row in self.rows if version == "Alle Versionen" or self.version_values(row[1])[0] == version]
-        resource = self.resource_filter.get()
+        resource = RESOURCE_FILTER_KEYS[max(0, self.resource_filter.current())]
         if resource in ("Schrift nicht im Katalog", "Schrift mehrdeutig"):
             status = "not_in_catalog" if resource == "Schrift nicht im Katalog" else "ambiguous"
             rows = [row for row in rows if any(ref["kind"] == "Schrift" and ref["status"] == status for ref in self.resource_results.get(row[1], []))]
@@ -1024,7 +1054,7 @@ class App(tk.Tk):
 
     def _report_text(self):
         """Der vollständige Bericht bleibt unabhängig von Filter und ZIP-Limit."""
-        mode = self.mode_var.get()
+        mode = MODE_KEYS[max(0, self.mode_box.current())]
         lines = [
             f"TB2-Negativtester – vollständiger Prüfbericht ({mode})",
             f"Prüfmodus: {mode}",
@@ -1032,9 +1062,9 @@ class App(tk.Tk):
             f"Ordner: {self.folder_var.get()}",
             f"Unterordner einbeziehen: {'Ja' if self.recursive_var.get() else 'Nein'}",
             f"Gesamtzahl auffälliger Einträge: {format_number(len(self.rows))}",
-            f"GUI-Filter (Status): {self.filter_var.get()}",
-            f"GUI-Filter (Dateiversion): {self.version_filter.get()}",
-            f"GUI-Filter (Ressourcen): {self.resource_filter.get()}",
+            f"GUI-Filter (Status): {tuple(self.filter_options)[max(0, self.filter_box.current())]}",
+            f"GUI-Filter (Dateiversion): {self.version_filter.get() if self.version_filter.current() > 0 else 'Alle Versionen'}",
+            f"GUI-Filter (Ressourcen): {RESOURCE_FILTER_KEYS[max(0, self.resource_filter.current())]}",
             f"Ressourcenkatalog SHA256: {getattr(self, 'resource_digest', None) or 'Nicht geladen'}",
             f"Zusammenfassung: {self.scan_summary or 'Keine Zusammenfassung verfügbar'}",
             "Hinweis: 'Erkannt' garantiert keine vollständige Texterkennung.",
@@ -1238,7 +1268,7 @@ class App(tk.Tk):
         self.rows = []
         self.metadata = {}
         self.resource_results = {}
-        self.version_filter.set("Alle Versionen")
+        self.version_filter.current(0)
         self.clear_button.configure(state="disabled")
         self.scan_summary = ""
         self.apply_filter()
