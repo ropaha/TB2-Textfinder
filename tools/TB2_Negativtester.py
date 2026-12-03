@@ -157,6 +157,21 @@ def inspect_file(path: Path, search_mode: str = "full") -> tuple[str, str]:
     return "Vermutlich kein Text", "Enthält vermutlich keinen Text"
 
 
+def category_label(value):
+    labels = {
+        "Erkannt": tr("Erkannt"),
+        "Fehler": tr("Fehler"),
+        "Leer": tr("Leer"),
+        "Fragment": tr("Fragment"),
+        "Vermutlich kein Text": tr("Vermutlich kein Text"),
+        "Prüfen": tr("Prüfen"),
+        "Unbekanntes Schriftformat": tr("Unbekanntes Schriftformat"),
+        "Unbekannte Struktur": tr("Unbekannte Struktur"),
+        "Kein Text erkannt": tr("Kein Text erkannt"),
+    }
+    return labels.get(value, value)
+
+
 def filter_label(value):
     labels = {
         "Alle auffälligen Dateien": tr("Alle auffälligen Dateien"),
@@ -591,7 +606,7 @@ class App(tk.Tk):
                     self._refresh_scan_summary()
                     if not cancelled and not total:
                         self.scan_summary = (f"Keine TB2-/TBL-Dateien gefunden ({format_number(checked_dirs)} Ordner durchsucht)."
-                                             f" | Dauer: {format_number(self.scan_elapsed, 2)} s")
+                                             tr(" | Dauer: {seconds} s").format(seconds=format_number(self.scan_elapsed, 2)))
                         self.status_var.set(self.scan_summary)
                     self.access_issues = skipped
                     if skipped:
@@ -631,9 +646,9 @@ class App(tk.Tk):
         if self.scan_totals is None:
             return
         total, recognized, fragments, probably_no_text, empty, errors = self.scan_totals
-        prefix = (f"Abgebrochen: {format_number(total)}/{format_number(self.scan_discovered)}"
-                  if self.scan_cancelled else f"Fertig: {format_number(total)}")
-        duration = f" | Dauer: {format_number(self.scan_elapsed, 2)} s"
+        prefix = (tr("Abgebrochen: {total}/{discovered}").format(total=format_number(total), discovered=format_number(self.scan_discovered))
+                  if self.scan_cancelled else tr("Fertig: {total}").format(total=format_number(total)))
+        duration = tr(" | Dauer: {seconds} s").format(seconds=format_number(self.scan_elapsed, 2))
         ignored = {"Fragment": 0, "Vermutlich kein Text": 0,
                    "Prüfen": 0, "Unbekanntes Schriftformat": 0, "Unbekannte Struktur": 0,
                    "Kein Text erkannt": 0,
@@ -646,7 +661,7 @@ class App(tk.Tk):
                              for category in COUNTER_REVIEW}
             review_ignored = sum(ignored[category] for category in COUNTER_REVIEW)
             self.scan_summary = (
-                f"{prefix} Datei(en) geprüft | {format_number(recognized)} gezählt" + duration + "\n" +
+                tr("{prefix} Datei(en) geprüft | {count} gezählt").format(prefix=prefix, count=format_number(recognized)) + duration + "\n" +
                 f"{format_number(fragments)} prüfen ({format_number(review_ignored)} ignoriert) | "
                 f"{format_number(probably_no_text)} kein Text erkannt "
                 f"({format_number(ignored['Kein Text erkannt'])} ignoriert) | "
@@ -657,7 +672,7 @@ class App(tk.Tk):
             self.status_var.set(self.scan_summary)
             return
         self.scan_summary = (
-            f"{prefix} Datei(en) geprüft | {format_number(recognized)} erkannt" + duration + "\n" +
+            tr("{prefix} Datei(en) geprüft | {count} erkannt").format(prefix=prefix, count=format_number(recognized)) + duration + "\n" +
             f"{format_number(fragments)} Fragmente ({format_number(ignored['Fragment'])} ignoriert) | "
             f"{format_number(probably_no_text)} vermutlich ohne Text "
             f"({format_number(ignored['Vermutlich kein Text'])} ignoriert) | "
@@ -741,7 +756,7 @@ class App(tk.Tk):
                 current["resources"][target.suffix[1:].upper()].append(copied)
                 save_catalog(current)
             except (OSError, ValueError, KeyError) as exc:
-                messagebox.showwarning(tr("Schrift reparieren"), f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\nBitte Katalog neu erstellen.", parent=parent)
+                messagebox.showwarning(tr("Schrift reparieren"), tr("Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {error}\nBitte Katalog neu erstellen.").format(error=exc), parent=parent)
             else:
                 messagebox.showinfo(tr("Schrift reparieren"), tr("Schrift kopiert und SHA256 verifiziert. Katalog ergänzt. Bitte in Signum prüfen und erneut scannen."), parent=parent)
             if parent is not self:
@@ -859,7 +874,7 @@ class App(tk.Tk):
                 current["resources"][target.suffix[1:].upper()].append(entry)
                 save_catalog(current)
             except (OSError, ValueError, KeyError) as exc:
-                messagebox.showwarning(tr("Schrifthilfe"), f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\nBitte Katalog neu erstellen.", parent=win)
+                messagebox.showwarning(tr("Schrifthilfe"), tr("Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {error}\nBitte Katalog neu erstellen.").format(error=exc), parent=win)
                 win.destroy()
                 return
             messagebox.showinfo(tr("Schrifthilfe"), tr("Schrift kopiert und SHA256 verifiziert. Katalog ergänzt. Bitte in Signum prüfen und anschließend einen neuen Prüflauf starten."), parent=win)
@@ -933,7 +948,7 @@ class App(tk.Tk):
         for index, (category, path, detail) in enumerate(visible):
             ignored = self.is_ignored(path)
             iid = self.tree.insert("", "end", values=(
-                "Ignoriert" if ignored else category, path, detail, *self.version_values(path), self.resource_value(path)),
+                filter_label("Ignoriert") if ignored else category_label(category), path, detail, *self.version_values(path), self.resource_value(path)),
                 tags=row_tags(index, "ignored") if ignored else row_tags(index))
             if path in selected_paths:
                 self.tree.selection_add(iid)
@@ -1096,7 +1111,7 @@ class App(tk.Tk):
         options = tk.Toplevel(self)
         options.title(tr("Diagnose-ZIP – Exportoptionen"))
         options.transient(self)
-        scope = tk.StringVar(value=tr("all"))
+        scope = tk.StringVar(value="all")
         deduplicate = tk.BooleanVar(value=True)
         accepted = []
         panel = ttk.Frame(options, padding=16)
@@ -1130,7 +1145,7 @@ class App(tk.Tk):
         zip_path = txt_path.with_suffix(".zip")
         if zip_path.exists() and not messagebox.askyesno(
                 tr("ZIP überschreiben?"),
-                f"Die ZIP-Datei existiert bereits:\n{zip_path}\n\nÜberschreiben?",
+                tr("Die ZIP-Datei existiert bereits:\n{path}\n\nÜberschreiben?").format(path=zip_path),
                 icon="warning", default="no", parent=self):
             return
         report = self._report_text()
