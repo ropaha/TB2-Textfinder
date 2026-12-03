@@ -16,6 +16,7 @@ from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
+from tb2.settings_dialog import show_settings
 from tb2.formatting import format_number
 from tb2.i18n import _ as tr
 from tb2.widget_state import set_widget_state
@@ -372,22 +373,11 @@ class App(tk.Tk):
             row=1, column=2, pady=(12, 0)
         )
 
-        options = ttk.Frame(frame)
-        options.grid(row=2, column=1, columnspan=2, sticky="w", pady=(10, 2))
         self.recursive_var = tk.BooleanVar(value=load_option("recursive", True))
-        bind_option(self.recursive_var, "recursive")
         self.case_var = tk.BooleanVar(value=load_option("case_sensitive", False))
-        bind_option(self.case_var, "case_sensitive")
         self.whole_word_var = tk.BooleanVar(value=load_option("whole_word", True))
-        bind_option(self.whole_word_var, "whole_word")
         self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.search_mode_var, "search_mode")
-        self.recursive_check = ttk.Checkbutton(options, text=tr("Unterordner einbeziehen"), variable=self.recursive_var)
-        self.recursive_check.pack(side="left", padx=(0, 20))
-        self.whole_check = ttk.Checkbutton(options, text=tr("Nur ganze Wörter"), variable=self.whole_word_var)
-        self.whole_check.pack(side="left", padx=(0, 20))
-        self.case_check = ttk.Checkbutton(options, text=tr("Groß-/Kleinschreibung beachten"), variable=self.case_var)
-        self.case_check.pack(side="left")
 
         mode_options = ttk.Frame(frame)
         mode_options.grid(row=3, column=1, columnspan=2, sticky="w", pady=(4, 2))
@@ -447,11 +437,25 @@ class App(tk.Tk):
         footer = ttk.Frame(frame)
         footer.grid(row=10, column=0, columnspan=3, sticky="ew", pady=(10, 0))
         ttk.Button(footer, text=tr("Programm beenden"), command=self.request_exit).pack(side="right")
+        self.settings_button = ttk.Button(footer, text=tr("Einstellungen"), command=self.open_settings)
+        self.settings_button.pack(side="right", padx=(0, 8))
         ttk.Button(footer, text=tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
 
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(9, weight=1)
         self.term_entry.focus_set()
+
+    def open_settings(self):
+        if self.scanning:
+            return
+        changes = show_settings(self)
+        if changes is None:
+            return
+        if "folder" in changes:
+            self.folder_var.set(changes["folder"])
+        self.recursive_var.set(load_option("recursive", True))
+        self.case_var.set(load_option("case_sensitive", False))
+        self.whole_word_var.set(load_option("whole_word", True))
 
     def show_info(self):
         dialogs.show_info(self, APP_TITLE, info_text())
@@ -500,7 +504,7 @@ class App(tk.Tk):
         self.start_scan()
 
     def _set_inputs_locked(self, locked):
-        set_widget_state((self.term_entry, self.folder_entry, self.folder_button, self.recursive_check, self.whole_check, self.case_check, self.fast_radio, self.full_radio), "disabled" if locked else "normal")
+        set_widget_state((self.term_entry, self.folder_entry, self.folder_button, self.settings_button, self.fast_radio, self.full_radio), "disabled" if locked else "normal")
 
     def start_scan(self):
         folder_text = self.folder_var.get().strip()
