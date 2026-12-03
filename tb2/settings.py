@@ -71,22 +71,59 @@ def bind_option(variable, key):
     variable.trace_add("write", lambda *_: save_option(key, variable.get()))
 
 def save_option(key, value):
+    return save_options({key: value})
+
+
+def save_options(values):
+    """Merge settings and replace the JSON file in one atomic write."""
     path = settings_path()
     temporary = None
     try:
         data = load_settings()
-        data[key] = value
+        data.update(values)
         path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
                                          prefix=".settings-", suffix=".tmp", delete=False) as f:
             temporary = Path(f.name)
             json.dump(data, f, ensure_ascii=False, indent=2)
         os.replace(temporary, path)
+        return True
     except (OSError, ValueError):
-        logger.exception("Could not save setting %s to %s", key, path)
+        logger.exception("Could not save settings to %s", path)
+        return False
     finally:
         if temporary is not None:
             try:
                 temporary.unlink(missing_ok=True)
             except OSError:
                 pass
+
+# Shared defaults for the settings dialog; existing callers retain their defaults.
+SETTINGS_DEFAULTS = {
+    "folder": "",
+    "case_sensitive": False,
+    "whole_word": True,
+    "recursive": True,
+    "search_mode": "fast",
+    "export_folder": "",
+    "regression_json_folder": "",
+    "resource_folder": "",
+    "analyzer_include_ignored": False,
+    "analyzer_resource_enabled": False,
+    "analyzer_resource_root": "",
+    "language": "de-DE",
+}
+
+
+def dialog_settings():
+    """Read a consistent snapshot with validated types and defaults."""
+    data = load_settings()
+    result = {}
+    for key, default in SETTINGS_DEFAULTS.items():
+        value = data.get(key, default)
+        if type(value) is not type(default):
+            value = default
+        if key == "search_mode" and value not in ("fast", "full"):
+            value = default
+        result[key] = value
+    return result
