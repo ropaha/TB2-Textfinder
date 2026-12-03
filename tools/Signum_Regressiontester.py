@@ -22,7 +22,7 @@ from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.formatting import format_number
-from tb2.i18n import _ as tr
+from tb2.i18n import N_, _ as tr
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.resource_catalog_dialog import show_resource_catalog
@@ -53,7 +53,7 @@ def compact_report(result):
 def compare_resources(old, new):
     a, b = old.get("resource_check"), new.get("resource_check")
     if not a or not b or not a.get("complete") or not b.get("complete"):
-        return dict(comparable=False, reason="Keine vollständigen Ressourcendaten in beiden Läufen.", changes=[])
+        return dict(comparable=False, reason=N_("Keine vollständigen Ressourcendaten in beiden Läufen."), changes=[])
     changes = []
     compared = 0
     for path in sorted(old["files"].keys() & new["files"].keys()):
