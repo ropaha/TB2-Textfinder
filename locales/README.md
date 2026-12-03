@@ -21,3 +21,6 @@ messages.mo. Nicht übersetzte Texte bleiben deutsch. Keine internen Schlüssel,
 Dateipfade oder Schriftartnamen übersetzen. Benannte Platzhalter erhalten.
 Die EXE-Erstellung bindet vorhandene MO-Dateien automatisch ein.
 Eine Sprachauswahl in der GUI ist noch nicht implementiert.
+
+Mit `python tools/translations.py check` wird die Vorlage auf Aktualität geprüft.
+Die Vorlage verwendet einen festen technischen Erstellungszeitpunkt für reproduzierbare Ausgabe.

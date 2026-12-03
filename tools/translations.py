@@ -1,5 +1,7 @@
 """Extract, initialize, update and compile gettext catalogs with Babel."""
 import argparse
+from datetime import datetime, timezone
+from string import Formatter
 from pathlib import Path
 
 from babel.messages.catalog import Catalog
@@ -13,7 +15,8 @@ KEYWORDS = {"_": None, "tr": None, "N_": None, "ngettext": (1, 2)}
 
 
 def extract_catalog(root=ROOT):
-    catalog = Catalog(project="Signum Textfinder", charset="utf-8")
+    catalog = Catalog(project="Signum Textfinder", charset="utf-8",
+                      creation_date=datetime(2000, 1, 1, tzinfo=timezone.utc))
     paths = sorted([*root.glob("TB2_*.py"), *root.glob("tb2/**/*.py"),
                     *root.glob("tools/**/*.py")])
     for path in paths:
@@ -30,13 +33,56 @@ def save_po(path, catalog):
         write_po(stream, catalog, sort_output=True)
 
 
+def catalog_signature(catalog):
+    """Compare message IDs, contexts and source locations, not header timestamps."""
+    return {(message.id, message.context): frozenset(message.locations)
+            for message in catalog if message.id}
+
+
+def check_template(path, catalog):
+    if not path.is_file():
+        return False
+    with path.open("rb") as stream:
+        existing = read_po(stream)
+    return catalog_signature(existing) == catalog_signature(catalog)
+
+
+def named_fields(text):
+    return {name for _, name, _, _ in Formatter().parse(text)
+            if name and not name.isdigit()}
+
+
+def placeholder_errors(catalog):
+    for message in catalog:
+        if not message.id or not message.string or message.fuzzy:
+            continue
+        sources = (message.id,) if isinstance(message.id, str) else message.id
+        targets = (message.string,) if isinstance(message.string, str) else message.string
+        for index, target in enumerate(targets):
+            if not target:
+                continue
+            source = sources[min(index, len(sources) - 1)]
+            if "python-brace-format" in message.flags:
+                try:
+                    if named_fields(source) != named_fields(target):
+                        yield (message.id, "Named placeholders differ")
+                except ValueError as exc:
+                    yield (message.id, str(exc))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("extract", "init", "update", "compile"))
+    parser.add_argument("action", choices=("extract", "check", "init", "update", "compile"))
     parser.add_argument("language", nargs="?")
     args = parser.parse_args()
-    if args.action == "extract":
-        save_po(LOCALES / "messages.pot", extract_catalog())
+    if args.action in ("extract", "check"):
+        catalog = extract_catalog()
+        path = LOCALES / "messages.pot"
+        if args.action == "extract":
+            save_po(path, catalog)
+        elif not check_template(path, catalog):
+            parser.error("Missing or outdated messages.pot; run python tools/translations.py extract")
+        print(f"{len(catalog)} source messages")
         return
     if not args.language:
         parser.error("A language is required")
@@ -57,6 +103,7 @@ def main():
         else:
             errors = [(message.id, str(error)) for message, issues in catalog.check()
                       for error in issues]
+            errors.extend(placeholder_errors(catalog))
             if errors:
                 parser.error(str(errors))
             with po.with_suffix(".mo").open("wb") as stream:
