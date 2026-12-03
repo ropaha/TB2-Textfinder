@@ -25,7 +25,7 @@ def show_resources(parent, report, details):
     labels = resource_labels()
     kinds = {"Schrift": tr("Schrift"), "Stein": tr("Stein"),
              "Ornament": tr("Ornament"), "Baustein": tr("Baustein")}
-    summary = " | ".join(f"{label}: {counts.get(key, 0)}" for key, label in labels.items())
+    summary = " | ".join(f"{label}: {format_number(counts.get(key, 0))}" for key, label in labels.items())
     ttk.Label(body, text=tr("{summary} (Referenzen)").format(summary=summary)).pack(anchor="w")
     if report["resource_errors"] or not report["complete"]:
         ttk.Label(body, text=tr("Prüfung teilweise unvollständig; fehlende Verzeichnisse oder Abbruch beachten.")).pack(anchor="w")
