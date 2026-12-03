@@ -4,6 +4,8 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
+## [Unveröffentlicht] – Entwicklungsbranch dev
+
 ## [2.2.0] – Release (2026-12-03)
 
 - Alle fünf Programme unterstützen Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch und Polnisch. Dynamischer Sprachwechsel ohne Neustart; vorhandene Eingaben und Ergebnisse bleiben erhalten.
