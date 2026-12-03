@@ -22,6 +22,7 @@ from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.formatting import format_number
+from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_catalog import load_catalog
@@ -434,10 +435,10 @@ class App(tk.Tk):
         self.filter.configure(state="disabled")
         self.stop.clear()
         self.result = None
-        for w in self.result_controls: w.configure(state="disabled")
+        set_widget_state(self.result_controls, "disabled")
         self.save.configure(state="disabled")
         self.compact.configure(state="disabled")
-        for w in self.controls: w.configure(state="disabled")
+        set_widget_state(self.controls, "disabled")
         self.tree.delete(*self.tree.get_children())
         self.status.set("Dateien werden ermittelt …")
         self.progress.configure(value=0)
@@ -463,7 +464,7 @@ class App(tk.Tk):
                     self.running = False
                     self.filter.configure(state="readonly")
                     self.cancel.configure(state="disabled")
-                    for w in self.controls: w.configure(state="normal")
+                    set_widget_state(self.controls, "normal")
                     if e[0] == "error":
                         self.status.set(e[1])
                         continue
@@ -471,7 +472,7 @@ class App(tk.Tk):
                     if self.result is None:
                         self.status.set("Abgebrochen – kein Ergebnis gespeichert.")
                         continue
-                    for w in self.result_controls: w.configure(state="normal")
+                    set_widget_state(self.result_controls, "normal")
                     self.save.configure(state="normal")
                     self.compact.configure(state="normal" if "changes" in self.result else "disabled")
                     current = self.result.get("current",self.result)

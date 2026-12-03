@@ -14,7 +14,8 @@ from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
 from tb2 import dialogs, analyzer_review
 from tb2.formatting import format_number
-from tb2.result_rows import configure_result_rows, row_tags
+from tb2.widget_state import set_widget_state
+from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_folder, remember_folder, load_option, bind_option
 from tb2.window_position import center_window
 from tb2.build_identity import window_title
@@ -111,16 +112,12 @@ class App(tk.Tk):
         self.after(100, self.poll)
 
     def update_sort_headings(self):
-        for key, title in self.headings.items():
-            arrow = (" ▼" if self.sort_descending else " ▲") if key == self.sort_column else ""
-            self.tree.heading(key, text=title + arrow, command=lambda col=key: self.sort_results(col))
+        update_sort_headings(self.tree, self.headings.items(), self.sort_column,
+                             self.sort_descending, self.sort_results)
 
     def sort_results(self, column):
-        if column == self.sort_column:
-            self.sort_descending = not self.sort_descending
-        else:
-            self.sort_column = column
-            self.sort_descending = column != "version"
+        self.sort_column, self.sort_descending = next_sort(
+            column, self.sort_column, self.sort_descending, column != "version")
         self.update_sort_headings()
         self.render_results()
 
@@ -205,13 +202,10 @@ class App(tk.Tk):
             return "; ".join(([ "Keine Zeilen" ] if not lines else []) + [WARNING_LABELS[c] for c in codes])
         def render(column=None):
             if column is not None:
-                sort[1] = not sort[1] if sort[0] == column else column in ("chars", "lines")
-                sort[0] = column
+                sort[:] = next_sort(column, sort[0], sort[1], column in ("chars", "lines"))
             tree.delete(*tree.get_children())
             paths.clear()
-            for key, label in titles.items():
-                arrow = (" ▼" if sort[1] else " ▲") if key == sort[0] else ""
-                tree.heading(key, text=label + arrow, command=lambda c=key: render(c))
+            update_sort_headings(tree, titles.items(), sort[0], sort[1], render)
             def key(row):
                 path, version, chars, lines, _, codes = row
                 return {"name": Path(path).name.casefold(), "version": version.casefold(),
@@ -335,8 +329,7 @@ class App(tk.Tk):
         self.stop.clear()
         self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
-        for widget in (self.start, self.choose, self.entry, self.review_button, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose):
-            widget.configure(state="disabled")
+        set_widget_state((self.start, self.choose, self.entry, self.review_button, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose), "disabled")
         self.cancel.configure(state="normal")
         self.status.set("Dateien werden gesucht …")
         self.bar.configure(value=0, maximum=1)
@@ -369,8 +362,7 @@ class App(tk.Tk):
                     if self.closing:
                         self.destroy()
                         return
-                    for widget in (self.start, self.choose, self.entry, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose):
-                        widget.configure(state="normal")
+                    set_widget_state((self.start, self.choose, self.entry, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose), "normal")
                     self.cancel.configure(state="disabled")
                     if kind == "error":
                         self.status.set("Analyse fehlgeschlagen.")
