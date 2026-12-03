@@ -123,9 +123,9 @@ def inspect_counter_file(path: Path, search_mode: str = "full") -> tuple[str, st
     lines, warnings = counter_lines(data, search_mode)
     count = sum(sum(code != SPACE_CODE for code in glyphs) for _, glyphs in lines)
     if warnings:
-        return counter_warning_category(warnings), f"{format_number(len(lines))} Zeile(n), {format_number(count)} Zeichen; " + "; ".join(warnings[:3])
+        return counter_warning_category(warnings), f"{format_number(len(lines), language='de')} Zeile(n), {format_number(count, language='de')} Zeichen; " + "; ".join(warnings[:3])
     if lines:
-        return "Erkannt", f"{format_number(len(lines))} Zeile(n), {format_number(count)} Zeichen (Vollständigkeit nicht garantiert)"
+        return "Erkannt", f"{format_number(len(lines), language='de')} Zeile(n), {format_number(count, language='de')} Zeichen (Vollständigkeit nicht garantiert)"
     if has_pattern_in_mode(data, search_mode, minimum=2):
         return "Prüfen", "Bekannte Textmuster, aber keine zählbaren Textzeilen"
     return "Kein Text erkannt", "Keine bekannten Textmuster; Textfreiheit nicht bewiesen"
@@ -1084,7 +1084,7 @@ class App(tk.Tk):
             "Suchmodus: " + ("Schnell (JPEG überspringen)" if self.scan_search_mode == "fast" else "Vollständig (alle Bytes)"),
             f"Ordner: {self.folder_var.get()}",
             f"Unterordner einbeziehen: {'Ja' if self.recursive_var.get() else 'Nein'}",
-            f"Gesamtzahl auffälliger Einträge: {format_number(len(self.rows))}",
+            f"Gesamtzahl auffälliger Einträge: {format_number(len(self.rows), language='de')}",
             f"GUI-Filter (Status): {tuple(self.filter_options)[max(0, self.filter_box.current())]}",
             f"GUI-Filter (Dateiversion): {self.version_filter.get() if self.version_filter.current() > 0 else 'Alle Versionen'}",
             f"GUI-Filter (Ressourcen): {RESOURCE_FILTER_KEYS[max(0, self.resource_filter.current())]}",
@@ -1100,7 +1100,7 @@ class App(tk.Tk):
             for category, path, detail in self.rows
         )
         if self.access_issues:
-            lines.extend(["", f"Zugriffsprobleme ({format_number(len(self.access_issues))}):"])
+            lines.extend(["", f"Zugriffsprobleme ({format_number(len(self.access_issues), language='de')}):"])
             lines.extend(self.access_issues)
         return "\n".join(lines) + "\n"
 
@@ -1259,9 +1259,9 @@ class App(tk.Tk):
                         "TB2-Negativtester – Diagnosepaket",
                         "Auswahl: " + ("Nur gefilterte Dateien" if export_scope == "filtered" else "Alle auffälligen Dateien"),
                         "Duplikate überspringen: " + ("Ja" if skip_duplicates else "Nein"),
-                        f"Enthaltene TB2/TBL-Dateien: {format_number(len(selected))} (maximal {format_number(max_files)})",
-                        f"Originaldaten: {format_number(used_bytes)} Byte (Limit {format_number(max_bytes)} Byte)",
-                        f"Nicht enthalten: {format_number(len(skipped))}",
+                        f"Enthaltene TB2/TBL-Dateien: {format_number(len(selected), language='de')} (maximal {format_number(max_files, language='de')})",
+                        f"Originaldaten: {format_number(used_bytes, language='de')} Byte (Limit {format_number(max_bytes, language='de')} Byte)",
+                        f"Nicht enthalten: {format_number(len(skipped), language='de')}",
                         "Vollständiger Prüfbericht: Pruefbericht.txt",
                         "",
                         "ENTHALTEN\tZIP-Pfad\tOriginalpfad\tBytes",

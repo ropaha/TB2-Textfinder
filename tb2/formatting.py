@@ -5,9 +5,9 @@ from datetime import datetime
 from tb2.i18n import get_language
 
 
-def format_number(value, decimals=0):
+def format_number(value, decimals=0, *, language=None):
     formatted = format(value, f",.{decimals}f")
-    if get_language().split("_", 1)[0].lower() == "en":
+    if (language or get_language()).split("_", 1)[0].lower() == "en":
         return formatted
     return formatted.translate(str.maketrans(",.", ".,"))
 
