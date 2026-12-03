@@ -10,13 +10,15 @@ from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.formatting import format_number
+from tb2.i18n import _ as tr
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_folder, remember_folder, load_option, bind_option
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 APP_TITLE = 'Signum Textcounter'
-INFO_TEXT = 'Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Schnell überspringt erkannte JPEG-Bereiche und kann Zeichen übersehen. Vollständig analysiert alle Bytes. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.'
+def info_text():
+    return tr('Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Schnell überspringt erkannte JPEG-Bereiche und kann Zeichen übersehen. Vollständig analysiert alle Bytes. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.')
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk, messagebox
@@ -70,8 +72,8 @@ class App(tk.Tk):
         self.folder = tk.StringVar(value=load_folder())
         self.recursive = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive, "recursive")
-        self.status = tk.StringVar(value="Bereit. Ordner auswählen und Zählung starten.")
-        self.summary = tk.StringVar(value="Noch keine Ergebnisse.")
+        self.status = tk.StringVar(value=tr("Bereit. Ordner auswählen und Zählung starten."))
+        self.summary = tk.StringVar(value=tr("Noch keine Ergebnisse."))
         self.events = queue.Queue()
         self.stop = threading.Event()
         self.running = False
@@ -80,29 +82,29 @@ class App(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self.request_exit)
         frame = ttk.Frame(self, padding=14)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="Ordner:").grid(row=0, column=0, sticky="w")
+        ttk.Label(frame, text=tr("Ordner:")).grid(row=0, column=0, sticky="w")
         self.entry = ttk.Entry(frame, textvariable=self.folder)
         self.entry.grid(row=0, column=1, sticky="ew", padx=10)
-        self.choose_button = ttk.Button(frame, text="Ordner wählen …", command=self.choose)
+        self.choose_button = ttk.Button(frame, text=tr("Ordner wählen …"), command=self.choose)
         self.choose_button.grid(row=0, column=2)
-        self.check = ttk.Checkbutton(frame, text="Unterordner einbeziehen", variable=self.recursive)
+        self.check = ttk.Checkbutton(frame, text=tr("Unterordner einbeziehen"), variable=self.recursive)
         self.check.grid(row=1, column=1, sticky="w", pady=(10,2))
         self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.search_mode_var, "search_mode")
         mode_options = ttk.Frame(frame)
         mode_options.grid(row=2, column=1, columnspan=2, sticky="w", pady=(4,2))
-        ttk.Label(mode_options, text="Suchmodus:").pack(side="left", padx=(0,10))
-        self.fast_radio = ttk.Radiobutton(mode_options, text="Schnell (JPEG überspringen)", variable=self.search_mode_var, value="fast")
+        ttk.Label(mode_options, text=tr("Suchmodus:")).pack(side="left", padx=(0,10))
+        self.fast_radio = ttk.Radiobutton(mode_options, text=tr("Schnell (JPEG überspringen)"), variable=self.search_mode_var, value="fast")
         self.fast_radio.pack(side="left", padx=(0,14))
-        self.full_radio = ttk.Radiobutton(mode_options, text="Vollständig (alle Bytes)", variable=self.search_mode_var, value="full")
+        self.full_radio = ttk.Radiobutton(mode_options, text=tr("Vollständig (alle Bytes)"), variable=self.search_mode_var, value="full")
         self.full_radio.pack(side="left")
         actions = ttk.Frame(frame)
         actions.grid(row=3, column=0, columnspan=3, sticky="w", pady=(12,10))
-        self.button = ttk.Button(actions, text="Zählen", command=self.start, state="disabled")
+        self.button = ttk.Button(actions, text=tr("Zählen"), command=self.start, state="disabled")
         self.button.pack(side="left")
-        self.clear_button = ttk.Button(actions, text="Leeren", command=self.clear, state="disabled")
+        self.clear_button = ttk.Button(actions, text=tr("Leeren"), command=self.clear, state="disabled")
         self.clear_button.pack(side="left", padx=8)
-        self.issues_button = ttk.Button(actions, text="Zugriffsprobleme", command=self.show_access_issues, state="disabled")
+        self.issues_button = ttk.Button(actions, text=tr("Zugriffsprobleme"), command=self.show_access_issues, state="disabled")
         
         self.progress = ttk.Progressbar(frame, mode="determinate")
         self.progress.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(0,7))
@@ -127,8 +129,8 @@ class App(tk.Tk):
         self.tree.configure(yscrollcommand=scrollbar.set)
         footer = ttk.Frame(frame)
         footer.grid(row=8, column=0, columnspan=3, sticky="ew", pady=(10,0))
-        ttk.Button(footer, text="Programm beenden", command=self.request_exit).pack(side="right")
-        ttk.Button(footer, text="Info", command=self.show_info).pack(side="right", padx=(0,8))
+        ttk.Button(footer, text=tr("Programm beenden"), command=self.request_exit).pack(side="right")
+        ttk.Button(footer, text=tr("Info"), command=self.show_info).pack(side="right", padx=(0,8))
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(7, weight=1)
         self.folder.trace_add("write", self.update_button)
@@ -136,7 +138,7 @@ class App(tk.Tk):
         self.after(100, self.poll)
 
     def choose(self):
-        selected = filedialog.askdirectory(title="Ordner mit TB2-/TBL-Dateien auswählen", initialdir=self.folder.get() or None)
+        selected = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
         if selected:
             self.folder.set(selected)
             remember_folder(selected)
@@ -146,7 +148,7 @@ class App(tk.Tk):
             self.button.configure(state="normal" if self.folder.get().strip() else "disabled")
 
     def update_sort_headings(self):
-        update_sort_headings(self.tree, (("font", "Schriftart"), ("count", "Zeichenanzahl")),
+        update_sort_headings(self.tree, (("font", tr("Schriftart")), ("count", tr("Zeichenanzahl"))),
                              self.sort_column, self.sort_descending, self.sort_results)
 
     def sort_results(self, column):
@@ -167,7 +169,7 @@ class App(tk.Tk):
             rows.sort(key=lambda x: x[1], reverse=self.sort_descending)
         elif self.sort_descending:
             rows.reverse()
-        self.tree.insert("", "end", values=("GESAMT (erkannte Zeichen)",
+        self.tree.insert("", "end", values=(tr("GESAMT (erkannte Zeichen)"),
                                              format_number(sum(self.result_counts.values()))), tags=("row_total",))
         for index, (font, count) in enumerate(rows):
             self.tree.insert("", "end", values=(font, format_number(count)), tags=row_tags(index))
@@ -181,8 +183,8 @@ class App(tk.Tk):
         for item in self.tree.get_children():
             self.tree.delete(item)
         self.progress.configure(mode="determinate", value=0)
-        self.summary.set("Noch keine Ergebnisse.")
-        self.status.set("Bereit. Ordner auswählen und Zählung starten.")
+        self.summary.set(tr("Noch keine Ergebnisse."))
+        self.status.set(tr("Bereit. Ordner auswählen und Zählung starten."))
         self.access_issues.clear()
         self.clear_button.configure(state="disabled")
         self.issues_button.pack_forget()
@@ -190,19 +192,19 @@ class App(tk.Tk):
     def start(self):
         if self.running:
             self.stop.set()
-            self.status.set("Abbruch angefordert …")
+            self.status.set(tr("Abbruch angefordert …"))
             return
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
-            messagebox.showwarning("Ordner fehlt", "Bitte einen gültigen Ordner auswählen.", parent=self)
+            messagebox.showwarning(tr("Ordner fehlt"), tr("Bitte einen gültigen Ordner auswählen."), parent=self)
             return
         remember_folder(self.folder.get().strip())
         self.clear()
         self.started_at = perf_counter()
         self.running = True
         self.stop.clear()
-        self.button.configure(text="Abbrechen")
+        self.button.configure(text=tr("Abbrechen"))
         set_widget_state((self.entry, self.choose_button, self.check, self.fast_radio, self.full_radio), "disabled")
-        self.status.set("Dateien werden ermittelt …")
+        self.status.set(tr("Dateien werden ermittelt …"))
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
         threading.Thread(target=scan, args=(Path(self.folder.get()), self.recursive.get(), self.stop, self.events, self.search_mode_var.get()), daemon=True).start()
@@ -210,7 +212,7 @@ class App(tk.Tk):
     def request_exit(self):
         if not self.running:
             self.destroy()
-        elif messagebox.askyesno("Programm beenden", "Zählung abbrechen und Programm beenden?", parent=self):
+        elif messagebox.askyesno(tr("Programm beenden"), tr("Zählung abbrechen und Programm beenden?"), parent=self):
             self.exit_after_scan = True
             self.stop.set()
 
@@ -223,12 +225,14 @@ class App(tk.Tk):
                     self.progress.stop()
                     self.progress.configure(mode="determinate", maximum=max(total, 1), value=0)
                     if not self.stop.is_set():
-                        self.status.set(f"{format_number(total)} Dateien ermittelt. Zählung läuft …")
+                        self.status.set(tr("{total} Dateien ermittelt. Zählung läuft …").format(total=format_number(total)))
                 elif event[0] == "progress":
                     _, current, total = event
                     self.progress.configure(value=current)
                     if not self.stop.is_set():
-                        self.status.set(f"{format_number(current)} von {format_number(total)} Dateien analysiert ({format_number(100 * current / total, 1)} %)")
+                        self.status.set(tr("{current} von {total} Dateien analysiert ({percent} %)").format(
+                            current=format_number(current), total=format_number(total),
+                            percent=format_number(100 * current / total, 1)))
                 elif event[0] == "error":
                     self.access_issues.append(event[1])
                 elif event[0] == "done":
@@ -242,12 +246,16 @@ class App(tk.Tk):
                     self.result_counts = counts
                     self.has_results = True
                     self.render_results()
-                    self.status.set(f"{'Abgebrochen' if cancelled else 'Fertig'}: {format_number(files)} Dateien | {format_number(len(counts))} Schriftarten | {format_number(total)} Zeichen | Dauer: {duration} s")
-                    self.summary.set(f"{format_number(lines)} erkannte Zeilen | {format_number(uncertain)} unsichere Dateien | {format_number(errors)} Dateifehler | {format_number(len(self.access_issues))} Fehlermeldungen. Ergebnis möglicherweise unvollständig.")
+                    self.status.set(tr("{state}: {files} Dateien | {fonts} Schriftarten | {characters} Zeichen | Dauer: {duration} s").format(
+                        state=tr("Abgebrochen") if cancelled else tr("Fertig"), files=format_number(files),
+                        fonts=format_number(len(counts)), characters=format_number(total), duration=duration))
+                    self.summary.set(tr("{lines} erkannte Zeilen | {uncertain} unsichere Dateien | {errors} Dateifehler | {issues} Fehlermeldungen. Ergebnis möglicherweise unvollständig.").format(
+                        lines=format_number(lines), uncertain=format_number(uncertain), errors=format_number(errors),
+                        issues=format_number(len(self.access_issues))))
                     self.running = False
                     self.progress.stop()
                     self.progress.configure(mode="determinate", value=files)
-                    self.button.configure(text="Zählen")
+                    self.button.configure(text=tr("Zählen"))
                     self.clear_button.configure(state="normal")
                     if self.access_issues:
                         self.issues_button.configure(state="normal")
@@ -261,10 +269,10 @@ class App(tk.Tk):
         self.after(100, self.poll)
 
     def show_info(self):
-        dialogs.show_info(self, APP_TITLE, INFO_TEXT)
+        dialogs.show_info(self, APP_TITLE, info_text())
 
     def show_access_issues(self):
-        dialogs.show_access_issues(self, APP_TITLE, self.access_issues, "Zugriffs- und Lesefehler")
+        dialogs.show_access_issues(self, APP_TITLE, self.access_issues, tr("Zugriffs- und Lesefehler"))
 
 if __name__ == "__main__":
     App().mainloop()
