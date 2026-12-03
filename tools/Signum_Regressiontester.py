@@ -13,7 +13,7 @@ from tkinter import ttk, filedialog, messagebox
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tb2.metadata import extract_metadata, summarize_metadata
-from tb2.counter import counter_lines, SPACE_CODE
+from tb2.counter import counter_lines, add_font_count
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.muster import historical_resource_document
@@ -22,6 +22,7 @@ from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.formatting import format_number
+from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_catalog import load_catalog
@@ -107,11 +108,15 @@ def scan(root, mode, stop, notify):
             row["size"] = len(data)
             row["metadata"] = extract_metadata(data)
             resources = historical_resource_document(data)
-            lines, warnings = ([], []) if resources is not None else counter_lines(data, mode)
+            spans = None
+            if resources is None and mode == "fast":
+                from tb2.jpeg_fast import jpeg_ranges
+                spans = jpeg_ranges(data)
+            lines, warnings = ([], []) if resources is not None else counter_lines(data, mode, spans=spans)
             counts = Counter()
             sequence = hashlib.sha256()
             for font, glyphs in lines:
-                counts[font.upper()] += sum(c != SPACE_CODE for c in glyphs)
+                add_font_count(counts, font, glyphs)
                 sequence.update(json.dumps([font.upper(), list(glyphs)], ensure_ascii=True, separators=(",", ":")).encode("ascii"))
                 sequence.update(b"\n")
             row.update(fonts=dict(counts), lines=len(lines), warnings=warnings,
@@ -123,7 +128,7 @@ def scan(root, mode, stop, notify):
         if catalog.digest and row.get("status") != "Fehler":
             try:
                 row["resource_references"] = catalog.check(data, row.get("fonts", {}),
-                                                          fallback=row["status"] in ("Prüfen", "Ressourcen"))
+                                                          fallback=row["status"] in ("Prüfen", "Ressourcen"), spans=spans)
                 resource_counts.update(ref["status"] for ref in row["resource_references"])
                 checked += 1
             except Exception as exc:
@@ -430,10 +435,10 @@ class App(tk.Tk):
         self.filter.configure(state="disabled")
         self.stop.clear()
         self.result = None
-        for w in self.result_controls: w.configure(state="disabled")
+        set_widget_state(self.result_controls, "disabled")
         self.save.configure(state="disabled")
         self.compact.configure(state="disabled")
-        for w in self.controls: w.configure(state="disabled")
+        set_widget_state(self.controls, "disabled")
         self.tree.delete(*self.tree.get_children())
         self.status.set("Dateien werden ermittelt …")
         self.progress.configure(value=0)
@@ -459,7 +464,7 @@ class App(tk.Tk):
                     self.running = False
                     self.filter.configure(state="readonly")
                     self.cancel.configure(state="disabled")
-                    for w in self.controls: w.configure(state="normal")
+                    set_widget_state(self.controls, "normal")
                     if e[0] == "error":
                         self.status.set(e[1])
                         continue
@@ -467,7 +472,7 @@ class App(tk.Tk):
                     if self.result is None:
                         self.status.set("Abgebrochen – kein Ergebnis gespeichert.")
                         continue
-                    for w in self.result_controls: w.configure(state="normal")
+                    set_widget_state(self.result_controls, "normal")
                     self.save.configure(state="normal")
                     self.compact.configure(state="normal" if "changes" in self.result else "disabled")
                     current = self.result.get("current",self.result)

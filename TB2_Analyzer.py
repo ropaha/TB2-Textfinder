@@ -14,7 +14,8 @@ from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
 from tb2 import dialogs, analyzer_review
 from tb2.formatting import format_number
-from tb2.result_rows import configure_result_rows, row_tags
+from tb2.widget_state import set_widget_state
+from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_folder, remember_folder, load_option, bind_option
 from tb2.window_position import center_window
 from tb2.build_identity import window_title
@@ -48,8 +49,7 @@ class App(tk.Tk):
         self.details = []
         self.fingerprints = {}
         self.reviews = {}
-        self.review_renderers = {}
-        self.detail_windows = {}
+        self.detail_window = None
         self.sort_column = "version"
         self.sort_descending = False
         self.started_at = None
@@ -112,16 +112,12 @@ class App(tk.Tk):
         self.after(100, self.poll)
 
     def update_sort_headings(self):
-        for key, title in self.headings.items():
-            arrow = (" ▼" if self.sort_descending else " ▲") if key == self.sort_column else ""
-            self.tree.heading(key, text=title + arrow, command=lambda col=key: self.sort_results(col))
+        update_sort_headings(self.tree, self.headings.items(), self.sort_column,
+                             self.sort_descending, self.sort_results)
 
     def sort_results(self, column):
-        if column == self.sort_column:
-            self.sort_descending = not self.sort_descending
-        else:
-            self.sort_column = column
-            self.sort_descending = column != "version"
+        self.sort_column, self.sort_descending = next_sort(
+            column, self.sort_column, self.sort_descending, column != "version")
         self.update_sort_headings()
         self.render_results()
 
@@ -158,14 +154,14 @@ class App(tk.Tk):
         return analyzer_review.matching(self.reviews, path, self.fingerprints.get(path))
 
     def show_details(self):
-        warnings = "review"
-        existing = self.detail_windows.get(warnings)
+        existing = self.detail_window
         if existing is not None and existing.winfo_exists():
             existing.lift()
             return
         rows = list(self.details)
         dialog = tk.Toplevel(self)
-        self.detail_windows[warnings] = dialog
+        self.detail_window = dialog
+        dialog.protocol("WM_DELETE_WINDOW", self.close_details)
         title = "Zu prüfende Dateien"
         dialog.title(f"{title} – {APP_TITLE}")
         center_window(dialog, 1050, 550, parent=self)
@@ -206,13 +202,10 @@ class App(tk.Tk):
             return "; ".join(([ "Keine Zeilen" ] if not lines else []) + [WARNING_LABELS[c] for c in codes])
         def render(column=None):
             if column is not None:
-                sort[1] = not sort[1] if sort[0] == column else column in ("chars", "lines")
-                sort[0] = column
+                sort[:] = next_sort(column, sort[0], sort[1], column in ("chars", "lines"))
             tree.delete(*tree.get_children())
             paths.clear()
-            for key, label in titles.items():
-                arrow = (" ▼" if sort[1] else " ▲") if key == sort[0] else ""
-                tree.heading(key, text=label + arrow, command=lambda c=key: render(c))
+            update_sort_headings(tree, titles.items(), sort[0], sort[1], render)
             def key(row):
                 path, version, chars, lines, _, codes = row
                 return {"name": Path(path).name.casefold(), "version": version.casefold(),
@@ -250,7 +243,7 @@ class App(tk.Tk):
                 os.startfile(paths[item])
             except (OSError, AttributeError):
                 messagebox.showerror("Öffnen", "Datei konnte nicht geöffnet werden. Bitte Dateizuordnung und Pfad prüfen.", parent=dialog)
-        ttk.Button(footer, text="Schließen", command=dialog.destroy).pack(side="right")
+        ttk.Button(footer, text="Schließen", command=self.close_details).pack(side="right")
         open_button = ttk.Button(footer, text="Öffnen", command=open_file, state="disabled")
         open_button.pack(side="right", padx=(0, 8))
         def toggle_review(checked):
@@ -266,9 +259,7 @@ class App(tk.Tk):
                 messagebox.showerror("Prüfstatus", str(exc), parent=dialog)
                 return
             self.render_results()
-            for flag, refresh in list(self.review_renderers.items()):
-                if self.detail_windows[flag].winfo_exists():
-                    refresh()
+            render()
         undo_button = ttk.Button(footer, text="Ignorieren aufheben", command=lambda: toggle_review(False), state="disabled")
         undo_button.pack(side="right", padx=(0, 8))
         ignore_button = ttk.Button(footer, text="Ignorieren", command=lambda: toggle_review(True), state="disabled")
@@ -282,8 +273,13 @@ class App(tk.Tk):
             undo_button.configure(state="normal" if checked else "disabled")
         tree.bind("<<TreeviewSelect>>", selection_changed)
         tree.bind("<Double-1>", open_file)
-        self.review_renderers[warnings] = render
         render()
+
+    def close_details(self):
+        dialog = self.detail_window
+        self.detail_window = None
+        if dialog is not None and dialog.winfo_exists():
+            dialog.destroy()
 
     def pick(self):
         path = filedialog.askdirectory(parent=self, initialdir=self.folder.get() or None)
@@ -322,11 +318,7 @@ class App(tk.Tk):
         self.report = None
         self.review_summary.set("")
         self.details = []
-        for dialog in self.detail_windows.values():
-            if dialog.winfo_exists():
-                dialog.destroy()
-        self.detail_windows.clear()
-        self.review_renderers.clear()
+        self.close_details()
         self.fingerprints = {}
         self.scan_root = root
         try:
@@ -337,8 +329,7 @@ class App(tk.Tk):
         self.stop.clear()
         self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
-        for widget in (self.start, self.choose, self.entry, self.review_button, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose):
-            widget.configure(state="disabled")
+        set_widget_state((self.start, self.choose, self.entry, self.review_button, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose), "disabled")
         self.cancel.configure(state="normal")
         self.status.set("Dateien werden gesucht …")
         self.bar.configure(value=0, maximum=1)
@@ -371,8 +362,7 @@ class App(tk.Tk):
                     if self.closing:
                         self.destroy()
                         return
-                    for widget in (self.start, self.choose, self.entry, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose):
-                        widget.configure(state="normal")
+                    set_widget_state((self.start, self.choose, self.entry, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose), "normal")
                     self.cancel.configure(state="disabled")
                     if kind == "error":
                         self.status.set("Analyse fehlgeschlagen.")

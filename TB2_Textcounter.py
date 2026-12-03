@@ -10,7 +10,8 @@ from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.formatting import format_number
-from tb2.result_rows import configure_result_rows, row_tags
+from tb2.widget_state import set_widget_state
+from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_folder, remember_folder, load_option, bind_option
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -20,7 +21,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk, messagebox
 from tb2.muster import historical_resource_document
-from tb2.counter import counter_lines, SPACE_CODE
+from tb2.counter import counter_lines, add_font_count
 
 def scan(root, recursive, stop, events, mode="fast"):
     counts = Counter()
@@ -46,7 +47,7 @@ def scan(root, recursive, stop, events, mode="fast"):
                 if warnings or (not lines and resources is None):
                     uncertain += 1
                 for font, glyphs in lines:
-                    counts[font.upper()] += sum(c != SPACE_CODE for c in glyphs)
+                    add_font_count(counts, font, glyphs)
             except Exception as exc:
                 errors += 1
                 events.put(("error", f"{path}: {exc}"))
@@ -145,19 +146,14 @@ class App(tk.Tk):
             self.button.configure(state="normal" if self.folder.get().strip() else "disabled")
 
     def update_sort_headings(self):
-        for column, label in (("font", "Schriftart"), ("count", "Zeichenanzahl")):
-            arrow = (" ▼" if self.sort_descending else " ▲") if column == self.sort_column else ""
-            self.tree.heading(column, text=label + arrow,
-                              command=lambda col=column: self.sort_results(col))
+        update_sort_headings(self.tree, (("font", "Schriftart"), ("count", "Zeichenanzahl")),
+                             self.sort_column, self.sort_descending, self.sort_results)
 
     def sort_results(self, column):
         if self.running:
             return
-        if column == self.sort_column:
-            self.sort_descending = not self.sort_descending
-        else:
-            self.sort_column = column
-            self.sort_descending = column == "count"
+        self.sort_column, self.sort_descending = next_sort(
+            column, self.sort_column, self.sort_descending, column == "count")
         self.update_sort_headings()
         self.render_results()
 
@@ -205,8 +201,7 @@ class App(tk.Tk):
         self.running = True
         self.stop.clear()
         self.button.configure(text="Abbrechen")
-        for widget in (self.entry, self.choose_button, self.check, self.fast_radio, self.full_radio):
-            widget.configure(state="disabled")
+        set_widget_state((self.entry, self.choose_button, self.check, self.fast_radio, self.full_radio), "disabled")
         self.status.set("Dateien werden ermittelt …")
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
@@ -259,8 +254,7 @@ class App(tk.Tk):
                         self.issues_button.pack(side="left")
                     else:
                         self.issues_button.pack_forget()
-                    for widget in (self.entry, self.choose_button, self.check, self.fast_radio, self.full_radio):
-                        widget.configure(state="normal")
+                    set_widget_state((self.entry, self.choose_button, self.check, self.fast_radio, self.full_radio), "normal")
                     self.update_button()
         except queue.Empty:
             pass

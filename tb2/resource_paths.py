@@ -37,11 +37,23 @@ def mask_resource_paths(data: bytes) -> bytes:
 
 # Ressourcentypen: der Dateiname und die Endung sind entscheidend,
 # niemals der Laufwerksbuchstabe oder die Verzeichnishierarchie.
+FONT_EXTENSIONS = ("FNT", "FN2", "FN3")
+RESOURCE_DIRS = {"FNT": FONT_EXTENSIONS, "STN": ("STN",),
+                 "ORN": ("ORN",), "BAU": ("BAU",)}
+RESOURCE_KIND_DIRS = {"Schrift": "FNT", "Stein": "STN",
+                      "Ornament": "ORN", "Baustein": "BAU"}
+CATALOG_EXTENSIONS = tuple(
+    ext for directory in ("FNT", "ORN", "BAU", "STN")
+    for ext in RESOURCE_DIRS[directory]
+)
 RESOURCE_EXTENSIONS = {
-    "FN2": "Schrift", "FN3": "Schrift", "FNT": "Schrift",
-    "ORN": "Ornament", "BAU": "Baustein", "STN": "Stein",
-    "ORNRN": "Ornament", "STNTN": "Stein",
+    ext: kind for kind, directory in RESOURCE_KIND_DIRS.items()
+    for ext in RESOURCE_DIRS[directory]
 }
+RESOURCE_EXTENSIONS.update({"ORNRN": "Ornament", "STNTN": "Stein"})
+RESOURCE_SUFFIX_PATTERN = b"(?:" + b"|".join(
+    ext.encode("ascii") for ext in CATALOG_EXTENSIONS
+) + b")"
 
 
 def classify_resource_name(path: str):
