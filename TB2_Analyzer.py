@@ -15,6 +15,8 @@ from tb2.version import APP_VERSION
 from tb2 import dialogs, analyzer_review
 from tb2.formatting import format_number
 from tb2.i18n import _ as tr
+from tb2.i18n import LanguageBindings, LocalizedText, set_language
+from tb2.settings_dialog import show_settings
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_folder, remember_folder, load_option, bind_option
@@ -31,14 +33,44 @@ def normalize_path(path):
 
 
 class App(tk.Tk):
+    def _localized(self, widget_type, parent, *, text, **kwargs):
+        widget = widget_type(parent, text=text(), **kwargs)
+        self.language_bindings.bind(lambda: widget.configure(text=text()))
+        return widget
+
+    def open_settings(self):
+        if self.worker is not None:
+            return
+        changes = show_settings(self)
+        if changes is None:
+            return
+        if "folder" in changes:
+            self.folder.set(changes["folder"])
+        language_changed = "language" in changes
+        if language_changed:
+            set_language(changes["language"])
+            self.language_bindings.refresh()
+            for child in self.winfo_children():
+                if isinstance(child, tk.Toplevel):
+                    child.destroy()
+        self.include_ignored.set(load_option("analyzer_include_ignored", False))
+        self.resource_enabled.set(load_option("analyzer_resource_enabled", False))
+        self.resource_root.set(load_option("analyzer_resource_root", ""))
+        if language_changed:
+            self.update_sort_headings()
+        self.render_results()
+
     def __init__(self):
         super().__init__()
+        self.language_bindings = LanguageBindings()
         self.title(window_title(APP_TITLE, APP_VERSION))
         apply_window_icon(self)
         center_window(self, 920, 600)
         self.minsize(850, 440)
         self.folder = tk.StringVar(value=normalize_path(load_folder()))
-        self.status = tk.StringVar(value=tr("Ordner auswählen."))
+        self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Ordner auswählen."))
+        self.status = self.status_localized.variable
+        self.language_bindings.bind(self.status_localized.refresh)
         self.include_ignored = tk.BooleanVar(value=load_option("analyzer_include_ignored", False))
         bind_option(self.include_ignored, "analyzer_include_ignored")
         self.review_summary = tk.StringVar(value="")
@@ -65,38 +97,29 @@ class App(tk.Tk):
         row.pack(fill="x", pady=6)
         self.entry = ttk.Entry(row, textvariable=self.folder)
         self.entry.pack(side="left", fill="x", expand=True)
-        self.choose = ttk.Button(row, text=tr("Signum-TBL-Ordner …"), command=self.pick, width=24)
+        self.choose = self._localized(ttk.Button, row, text=lambda: tr("Signum-TBL-Ordner …"), command=self.pick, width=24)
         self.choose.pack(side="left", padx=(8, 0))
         row = ttk.Frame(frame)
         row.pack(fill="x", pady=6)
-        self.resource_check = ttk.Checkbutton(row, text=tr("Ressourcen überprüfen"), variable=self.resource_enabled)
-        self.resource_check.pack(side="left")
-        self.resource_entry = ttk.Entry(row, textvariable=self.resource_root)
-        self.resource_entry.pack(side="left", fill="x", expand=True, padx=8)
-        self.resource_choose = ttk.Button(row, text=tr("Signum-Stammordner …"), command=self.pick_resource, width=24)
-        self.resource_choose.pack(side="left")
-        row = ttk.Frame(frame)
-        row.pack(fill="x", pady=6)
-        self.start = ttk.Button(row, text=tr("Analyse starten"), command=self.run_scan)
-        self.cancel = ttk.Button(row, text=tr("Abbrechen"), command=self.stop.set, state="disabled")
-        self.review_button = ttk.Button(row, text=tr("Zu prüfende Dateien"), command=self.show_details, state="disabled")
-        self.resource_button = ttk.Button(row, text=tr("Ressourcen"), command=self.show_resource_results, state="disabled")
+        self.start = self._localized(ttk.Button, row, text=lambda: tr("Analyse starten"), command=self.run_scan)
+        self.cancel = self._localized(ttk.Button, row, text=lambda: tr("Abbrechen"), command=self.stop.set, state="disabled")
+        self.review_button = self._localized(ttk.Button, row, text=lambda: tr("Zu prüfende Dateien"), command=self.show_details, state="disabled")
+        self.resource_button = self._localized(ttk.Button, row, text=lambda: tr("Ressourcen"), command=self.show_resource_results, state="disabled")
         for button in (self.start, self.cancel, self.review_button, self.resource_button):
             button.pack(side="left", padx=(0, 8))
         self.bar = ttk.Progressbar(frame, mode="determinate")
         self.bar.pack(fill="x", pady=6)
         ttk.Label(frame, textvariable=self.status, wraplength=680).pack(anchor="w")
-        ttk.Label(frame, text=tr("Dateiformate – erkannte Werte, keine Vollständigkeitsgarantie")).pack(anchor="w", pady=(12, 4))
+        self._localized(ttk.Label, frame, text=lambda: tr("Dateiformate – erkannte Werte, keine Vollständigkeitsgarantie")).pack(anchor="w", pady=(12, 4))
         options = ttk.Frame(frame)
         options.pack(fill="x", pady=(0, 6))
-        self.include_checkbox = ttk.Checkbutton(options, text=tr("Ignorierte Prüffälle berücksichtigen"), variable=self.include_ignored, command=self.render_results)
-        self.include_checkbox.pack(side="left")
         ttk.Label(options, textvariable=self.review_summary).pack(side="right")
         columns = ("version", "files", "chars", "lines", "warnings", "empty")
         table = ttk.Frame(frame)
         table.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(table, columns=columns, show="headings")
         self.headings = dict(zip(columns, (tr("Dateiversion"), tr("Dateien"), tr("Zeichen"), tr("Zeilen"), tr("Mit Warnung"), tr("Ohne Zeilen"))))
+        self.language_bindings.bind(lambda: setattr(self, 'headings', dict(zip(columns, (tr("Dateiversion"), tr("Dateien"), tr("Zeichen"), tr("Zeilen"), tr("Mit Warnung"), tr("Ohne Zeilen"))))))
         configure_result_rows(self.tree, total=True)
         for key in columns:
             self.tree.column(key, width=110, anchor="w" if key == "version" else "e")
@@ -105,11 +128,13 @@ class App(tk.Tk):
         self.tree.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
-        ttk.Label(frame, text=tr("Nur lesender Zugriff auf Signum-Dokumente. Prüfentscheidungen werden lokal gespeichert.")).pack(anchor="w", pady=8)
+        self._localized(ttk.Label, frame, text=lambda: tr("Nur lesender Zugriff auf Signum-Dokumente. Prüfentscheidungen werden lokal gespeichert.")).pack(anchor="w", pady=8)
         footer = ttk.Frame(frame)
         footer.pack(fill="x", pady=(10, 0))
-        ttk.Button(footer, text=tr("Programm beenden"), command=self.close).pack(side="right")
-        ttk.Button(footer, text=tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
+        self._localized(ttk.Button, footer, text=lambda: tr("Programm beenden"), command=self.close).pack(side="right")
+        self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
+        self.settings_button.pack(side="right", padx=(0, 8))
+        self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.after(100, self.poll)
 
@@ -290,11 +315,6 @@ class App(tk.Tk):
             self.folder.set(normalize_path(path))
             remember_folder(path)
 
-    def pick_resource(self):
-        path = filedialog.askdirectory(parent=self, initialdir=self.resource_root.get() or self.folder.get() or None)
-        if path:
-            self.resource_root.set(normalize_path(path))
-
     def show_resource_results(self):
         show_resources(self, self.report, self.resource_details)
 
@@ -332,9 +352,9 @@ class App(tk.Tk):
         self.stop.clear()
         self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
-        set_widget_state((self.start, self.choose, self.entry, self.review_button, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose), "disabled")
+        set_widget_state((self.start, self.choose, self.entry, self.review_button, self.settings_button), "disabled")
         self.cancel.configure(state="normal")
-        self.status.set(tr("Dateien werden gesucht …"))
+        self.status_localized.set(lambda: tr("Dateien werden gesucht …"))
         self.bar.configure(value=0, maximum=1)
         def work():
             try:
@@ -359,16 +379,16 @@ class App(tk.Tk):
                 if kind == "progress":
                     i, total = value
                     self.bar.configure(maximum=max(total, 1), value=i)
-                    self.status.set(tr("Analysiere {current} / {total} Dateien").format(current=format_number(i), total=format_number(total)))
+                    self.status_localized.set(lambda i=i, total=total: tr("Analysiere {current} / {total} Dateien").format(current=format_number(i), total=format_number(total)))
                 else:
                     self.worker = None
                     if self.closing:
                         self.destroy()
                         return
-                    set_widget_state((self.start, self.choose, self.entry, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose), "normal")
+                    set_widget_state((self.start, self.choose, self.entry, self.settings_button), "normal")
                     self.cancel.configure(state="disabled")
                     if kind == "error":
-                        self.status.set(tr("Analyse fehlgeschlagen."))
+                        self.status_localized.set(lambda: tr("Analyse fehlgeschlagen."))
                         messagebox.showerror(tr("Analyse"), value, parent=self)
                         continue
                     self.report, self.details, self.fingerprints, self.resource_details = value
@@ -378,8 +398,8 @@ class App(tk.Tk):
                     self.review_button.configure(state="normal" if self.details else "disabled")
                     state = tr("Fertig") if value["complete"] else tr("Unvollständig / abgebrochen")
                     elapsed = perf_counter() - self.started_at
-                    self.status.set(tr("{state}: {files} Dateien | {characters} Zeichen | {lines} Zeilen | {errors} Fehler | Dauer: {duration} s").format(
-                        state=state, files=format_number(totals.get("processed", 0)),
+                    self.status_localized.set(lambda value=value, totals=totals, elapsed=elapsed: tr("{state}: {files} Dateien | {characters} Zeichen | {lines} Zeilen | {errors} Fehler | Dauer: {duration} s").format(
+                        state=tr("Fertig") if value["complete"] else tr("Unvollständig / abgebrochen"), files=format_number(totals.get("processed", 0)),
                         characters=format_number(totals.get("characters", 0)),
                         lines=format_number(totals.get("lines", 0)),
                         errors=format_number(sum(value["errors"].values())), duration=format_number(elapsed, 2)))
@@ -397,11 +417,13 @@ class App(tk.Tk):
                 return
             self.closing = True
             self.stop.set()
-            self.status.set(tr("Analyse wird beendet …"))
+            self.status_localized.set(lambda: tr("Analyse wird beendet …"))
         else:
             self.destroy()
 
 
 if __name__ == "__main__":
+    from tb2.i18n import initialize_language
+    initialize_language()
     configure_app_identity("Signum.Analyzer")
     App().mainloop()

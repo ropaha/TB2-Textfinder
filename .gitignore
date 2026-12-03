@@ -20,3 +20,6 @@ Thumbs.db
 # Development tool caches
 .pytest_cache/
 .ruff_cache/
+
+# Generated gettext catalogs
+/locales/*/LC_MESSAGES/messages.mo

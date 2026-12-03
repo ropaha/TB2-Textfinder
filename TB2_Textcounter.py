@@ -11,6 +11,8 @@ from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.formatting import format_number
 from tb2.i18n import _ as tr
+from tb2.i18n import LanguageBindings, LocalizedText, set_language
+from tb2.settings_dialog import show_settings
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_folder, remember_folder, load_option, bind_option
@@ -62,9 +64,36 @@ def scan(root, recursive, stop, events, mode="fast"):
         events.put(("done", dict(counts), files, lines_total, uncertain, errors, stop.is_set()))
 
 class App(tk.Tk):
+    def _localized(self, widget_type, parent, *, text, **kwargs):
+        widget = widget_type(parent, text=text(), **kwargs)
+        self.language_bindings.bind(lambda: widget.configure(text=text()))
+        return widget
+
+    def open_settings(self):
+        if self.running:
+            return
+        changes = show_settings(self)
+        if changes is None:
+            return
+        if "folder" in changes:
+            self.folder.set(changes["folder"])
+        language_changed = "language" in changes
+        if language_changed:
+            set_language(changes["language"])
+            self.language_bindings.refresh()
+            for child in self.winfo_children():
+                if isinstance(child, tk.Toplevel):
+                    child.destroy()
+        self.recursive.set(load_option("recursive", True))
+        self.search_mode_var.set(load_option("search_mode", "fast"))
+        if language_changed:
+            self.update_sort_headings()
+            self.render_results()
+
     def __init__(self):
         configure_app_identity("ropaha.SignumTextcounter")
         super().__init__()
+        self.language_bindings = LanguageBindings()
         apply_window_icon(self)
         self.title(window_title(APP_TITLE, APP_VERSION))
         center_window(self, 900, 560)
@@ -72,8 +101,12 @@ class App(tk.Tk):
         self.folder = tk.StringVar(value=load_folder())
         self.recursive = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive, "recursive")
-        self.status = tk.StringVar(value=tr("Bereit. Ordner auswählen und Zählung starten."))
-        self.summary = tk.StringVar(value=tr("Noch keine Ergebnisse."))
+        self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Bereit. Ordner auswählen und Zählung starten."))
+        self.status = self.status_localized.variable
+        self.language_bindings.bind(self.status_localized.refresh)
+        self.summary_localized = LocalizedText(tk.StringVar(), lambda: tr("Noch keine Ergebnisse."))
+        self.summary = self.summary_localized.variable
+        self.language_bindings.bind(self.summary_localized.refresh)
         self.events = queue.Queue()
         self.stop = threading.Event()
         self.running = False
@@ -82,29 +115,27 @@ class App(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self.request_exit)
         frame = ttk.Frame(self, padding=14)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text=tr("Ordner:")).grid(row=0, column=0, sticky="w")
+        self._localized(ttk.Label, frame, text=lambda: tr("Ordner:")).grid(row=0, column=0, sticky="w")
         self.entry = ttk.Entry(frame, textvariable=self.folder)
         self.entry.grid(row=0, column=1, sticky="ew", padx=10)
-        self.choose_button = ttk.Button(frame, text=tr("Ordner wählen …"), command=self.choose)
+        self.choose_button = self._localized(ttk.Button, frame, text=lambda: tr("Ordner wählen …"), command=self.choose)
         self.choose_button.grid(row=0, column=2)
-        self.check = ttk.Checkbutton(frame, text=tr("Unterordner einbeziehen"), variable=self.recursive)
-        self.check.grid(row=1, column=1, sticky="w", pady=(10,2))
         self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.search_mode_var, "search_mode")
         mode_options = ttk.Frame(frame)
         mode_options.grid(row=2, column=1, columnspan=2, sticky="w", pady=(4,2))
-        ttk.Label(mode_options, text=tr("Suchmodus:")).pack(side="left", padx=(0,10))
-        self.fast_radio = ttk.Radiobutton(mode_options, text=tr("Schnell (JPEG überspringen)"), variable=self.search_mode_var, value="fast")
+        self._localized(ttk.Label, mode_options, text=lambda: tr("Suchmodus:")).pack(side="left", padx=(0,10))
+        self.fast_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Schnell (JPEG überspringen)"), variable=self.search_mode_var, value="fast")
         self.fast_radio.pack(side="left", padx=(0,14))
-        self.full_radio = ttk.Radiobutton(mode_options, text=tr("Vollständig (alle Bytes)"), variable=self.search_mode_var, value="full")
+        self.full_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Vollständig (alle Bytes)"), variable=self.search_mode_var, value="full")
         self.full_radio.pack(side="left")
         actions = ttk.Frame(frame)
         actions.grid(row=3, column=0, columnspan=3, sticky="w", pady=(12,10))
-        self.button = ttk.Button(actions, text=tr("Zählen"), command=self.start, state="disabled")
+        self.button = self._localized(ttk.Button, actions, text=lambda: tr("Zählen"), command=self.start, state="disabled")
         self.button.pack(side="left")
-        self.clear_button = ttk.Button(actions, text=tr("Leeren"), command=self.clear, state="disabled")
+        self.clear_button = self._localized(ttk.Button, actions, text=lambda: tr("Leeren"), command=self.clear, state="disabled")
         self.clear_button.pack(side="left", padx=8)
-        self.issues_button = ttk.Button(actions, text=tr("Zugriffsprobleme"), command=self.show_access_issues, state="disabled")
+        self.issues_button = self._localized(ttk.Button, actions, text=lambda: tr("Zugriffsprobleme"), command=self.show_access_issues, state="disabled")
         
         self.progress = ttk.Progressbar(frame, mode="determinate")
         self.progress.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(0,7))
@@ -129,8 +160,10 @@ class App(tk.Tk):
         self.tree.configure(yscrollcommand=scrollbar.set)
         footer = ttk.Frame(frame)
         footer.grid(row=8, column=0, columnspan=3, sticky="ew", pady=(10,0))
-        ttk.Button(footer, text=tr("Programm beenden"), command=self.request_exit).pack(side="right")
-        ttk.Button(footer, text=tr("Info"), command=self.show_info).pack(side="right", padx=(0,8))
+        self._localized(ttk.Button, footer, text=lambda: tr("Programm beenden"), command=self.request_exit).pack(side="right")
+        self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
+        self.settings_button.pack(side="right", padx=(0, 8))
+        self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0,8))
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(7, weight=1)
         self.folder.trace_add("write", self.update_button)
@@ -183,8 +216,8 @@ class App(tk.Tk):
         for item in self.tree.get_children():
             self.tree.delete(item)
         self.progress.configure(mode="determinate", value=0)
-        self.summary.set(tr("Noch keine Ergebnisse."))
-        self.status.set(tr("Bereit. Ordner auswählen und Zählung starten."))
+        self.summary_localized.set(lambda: tr("Noch keine Ergebnisse."))
+        self.status_localized.set(lambda: tr("Bereit. Ordner auswählen und Zählung starten."))
         self.access_issues.clear()
         self.clear_button.configure(state="disabled")
         self.issues_button.pack_forget()
@@ -192,7 +225,7 @@ class App(tk.Tk):
     def start(self):
         if self.running:
             self.stop.set()
-            self.status.set(tr("Abbruch angefordert …"))
+            self.status_localized.set(lambda: tr("Abbruch angefordert …"))
             return
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
             messagebox.showwarning(tr("Ordner fehlt"), tr("Bitte einen gültigen Ordner auswählen."), parent=self)
@@ -203,8 +236,8 @@ class App(tk.Tk):
         self.running = True
         self.stop.clear()
         self.button.configure(text=tr("Abbrechen"))
-        set_widget_state((self.entry, self.choose_button, self.check, self.fast_radio, self.full_radio), "disabled")
-        self.status.set(tr("Dateien werden ermittelt …"))
+        set_widget_state((self.entry, self.choose_button, self.settings_button, self.fast_radio, self.full_radio), "disabled")
+        self.status_localized.set(lambda: tr("Dateien werden ermittelt …"))
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
         threading.Thread(target=scan, args=(Path(self.folder.get()), self.recursive.get(), self.stop, self.events, self.search_mode_var.get()), daemon=True).start()
@@ -225,12 +258,12 @@ class App(tk.Tk):
                     self.progress.stop()
                     self.progress.configure(mode="determinate", maximum=max(total, 1), value=0)
                     if not self.stop.is_set():
-                        self.status.set(tr("{total} Dateien ermittelt. Zählung läuft …").format(total=format_number(total)))
+                        self.status_localized.set(lambda total=total: tr("{total} Dateien ermittelt. Zählung läuft …").format(total=format_number(total)))
                 elif event[0] == "progress":
                     _, current, total = event
                     self.progress.configure(value=current)
                     if not self.stop.is_set():
-                        self.status.set(tr("{current} von {total} Dateien analysiert ({percent} %)").format(
+                        self.status_localized.set(lambda current=current, total=total: tr("{current} von {total} Dateien analysiert ({percent} %)").format(
                             current=format_number(current), total=format_number(total),
                             percent=format_number(100 * current / total, 1)))
                 elif event[0] == "error":
@@ -246,10 +279,10 @@ class App(tk.Tk):
                     self.result_counts = counts
                     self.has_results = True
                     self.render_results()
-                    self.status.set(tr("{state}: {files} Dateien | {fonts} Schriftarten | {characters} Zeichen | Dauer: {duration} s").format(
+                    self.status_localized.set(lambda cancelled=cancelled, files=files, counts=counts, total=total, elapsed=elapsed: tr("{state}: {files} Dateien | {fonts} Schriftarten | {characters} Zeichen | Dauer: {duration} s").format(
                         state=tr("Abgebrochen") if cancelled else tr("Fertig"), files=format_number(files),
-                        fonts=format_number(len(counts)), characters=format_number(total), duration=duration))
-                    self.summary.set(tr("{lines} erkannte Zeilen | {uncertain} unsichere Dateien | {errors} Dateifehler | {issues} Fehlermeldungen. Ergebnis möglicherweise unvollständig.").format(
+                        fonts=format_number(len(counts)), characters=format_number(total), duration=format_number(elapsed, 2)))
+                    self.summary_localized.set(lambda lines=lines, uncertain=uncertain, errors=errors: tr("{lines} erkannte Zeilen | {uncertain} unsichere Dateien | {errors} Dateifehler | {issues} Fehlermeldungen. Ergebnis möglicherweise unvollständig.").format(
                         lines=format_number(lines), uncertain=format_number(uncertain), errors=format_number(errors),
                         issues=format_number(len(self.access_issues))))
                     self.running = False
@@ -262,7 +295,7 @@ class App(tk.Tk):
                         self.issues_button.pack(side="left")
                     else:
                         self.issues_button.pack_forget()
-                    set_widget_state((self.entry, self.choose_button, self.check, self.fast_radio, self.full_radio), "normal")
+                    set_widget_state((self.entry, self.choose_button, self.settings_button, self.fast_radio, self.full_radio), "normal")
                     self.update_button()
         except queue.Empty:
             pass
@@ -275,4 +308,6 @@ class App(tk.Tk):
         dialogs.show_access_issues(self, APP_TITLE, self.access_issues, tr("Zugriffs- und Lesefehler"))
 
 if __name__ == "__main__":
+    from tb2.i18n import initialize_language
+    initialize_language()
     App().mainloop()
