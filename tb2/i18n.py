@@ -50,3 +50,13 @@ def ngettext(singular, plural, number):
 def N_(message):
     """Mark a source string for extraction without translating it yet."""
     return message
+
+
+def initialize_language():
+    """Load the shared language preference before constructing the GUI."""
+    from tb2.settings import load_option
+    language = load_option("language", "de-DE")
+    # Only supported settings are accepted; never interpret arbitrary paths.
+    if language not in ("de-DE", "en-US"):
+        language = "de-DE"
+    return set_language(language)

@@ -275,4 +275,6 @@ class App(tk.Tk):
         dialogs.show_access_issues(self, APP_TITLE, self.access_issues, tr("Zugriffs- und Lesefehler"))
 
 if __name__ == "__main__":
+    from tb2.i18n import initialize_language
+    initialize_language()
     App().mainloop()

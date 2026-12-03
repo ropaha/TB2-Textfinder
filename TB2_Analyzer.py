@@ -403,5 +403,7 @@ class App(tk.Tk):
 
 
 if __name__ == "__main__":
+    from tb2.i18n import initialize_language
+    initialize_language()
     configure_app_identity("Signum.Analyzer")
     App().mainloop()
