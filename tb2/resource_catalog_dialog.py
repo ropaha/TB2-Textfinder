@@ -6,7 +6,7 @@ from tkinter import ttk, filedialog, messagebox
 from .resource_catalog import EXTENSIONS, load_catalog, scan_resources, save_catalog
 from .window_position import center_window
 from .i18n import _
-from .formatting import format_number
+from .formatting import format_datetime, format_number
 from .settings import load_option, remember_directory, load_export_folder, remember_export_folder
 
 def show_resource_catalog(parent):
@@ -55,9 +55,9 @@ def show_resource_catalog(parent):
         for ext in EXTENSIONS:
             entries = data["resources"].get(ext, []) if data else []
             unique = len({item["sha256"] for item in entries}) if data and data.get("schema") == 2 else "–"
-            tree.insert("", "end", values=(ext, len(entries), unique))
+            tree.insert("", "end", values=(ext, format_number(len(entries)), format_number(unique) if isinstance(unique, int) else unique))
         status.set(_("Katalog: {root}\nStand: {date} | Zugriffsprobleme: {count}").format(
-            root=data["resource_root"], date=data["created_at"], count=len(data.get("errors", [])))
+            root=data["resource_root"], date=format_datetime(data["created_at"]), count=format_number(len(data.get("errors", []))))
             if data else _("Noch kein Katalog vorhanden."))
         if data and data.get("schema") == 1:
             status.set(status.get() + "\n" + _("Noch ohne Prüfsummen – bitte neu erfassen."))
