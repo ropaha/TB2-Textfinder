@@ -145,7 +145,7 @@ def scan(root, mode, stop, notify):
 
 def compare(old, new):
     if old["schema"] != new["schema"] or old["mode"] != new["mode"]:
-        raise ValueError("Referenzschema oder Suchmodus stimmt nicht überein.")
+        raise ValueError(tr("Referenzschema oder Suchmodus stimmt nicht überein."))
     a, b = old["files"], new["files"]
     changes = []
     for key in sorted(a.keys() | b.keys()):
@@ -172,12 +172,15 @@ def compare(old, new):
 def save_new(path, root, payload):
     path = Path(path).resolve()
     if path == root or root in path.parents or path.suffix.lower() != ".json":
-        raise ValueError("JSON-Datei außerhalb des Quellordners wählen.")
+        raise ValueError(tr("JSON-Datei außerhalb des Quellordners wählen."))
     with path.open("x", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
 def category_label(category):
     labels = {
+        "Neue Datei": tr("Neue Datei"),
+        "Fehlende Datei": tr("Fehlende Datei"),
+        "Lesefehler": tr("Lesefehler"),
         "Datei verändert": tr("Datei verändert"),
         "Neu erkannt": tr("Neu erkannt"),
         "Nicht mehr sicher erkannt": tr("Nicht mehr sicher erkannt"),

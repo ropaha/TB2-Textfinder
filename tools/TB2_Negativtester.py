@@ -662,22 +662,28 @@ class App(tk.Tk):
             review_ignored = sum(ignored[category] for category in COUNTER_REVIEW)
             self.scan_summary = (
                 tr("{prefix} Datei(en) geprüft | {count} gezählt").format(prefix=prefix, count=format_number(recognized)) + duration + "\n" +
-                f"{format_number(fragments)} prüfen ({format_number(review_ignored)} ignoriert) | "
-                f"{format_number(probably_no_text)} kein Text erkannt "
-                f"({format_number(ignored['Kein Text erkannt'])} ignoriert) | "
-                f"{format_number(empty)} leer | {format_number(errors)} Lesefehler\n" +
-                " | ".join(f"{format_number(review_counts[category])} {category} "
-                           f"({format_number(ignored[category])} ignoriert)"
+                tr("{fragments} prüfen ({review_ignored} ignoriert) | "
+                   "{no_text} kein Text erkannt ({no_text_ignored} ignoriert) | "
+                   "{empty} leer | {errors} Lesefehler\n").format(
+                       fragments=format_number(fragments), review_ignored=format_number(review_ignored),
+                       no_text=format_number(probably_no_text), no_text_ignored=format_number(ignored["Kein Text erkannt"]),
+                       empty=format_number(empty), errors=format_number(errors)) +
+                " | ".join(tr("{count} {category} ({ignored} ignoriert)").format(
+                               count=format_number(review_counts[category]), category=category_label(category),
+                               ignored=format_number(ignored[category]))
                            for category in ("Unbekanntes Schriftformat", "Unbekannte Struktur", "Prüfen")))
             self.status_var.set(self.scan_summary)
             return
         self.scan_summary = (
             tr("{prefix} Datei(en) geprüft | {count} erkannt").format(prefix=prefix, count=format_number(recognized)) + duration + "\n" +
-            f"{format_number(fragments)} Fragmente ({format_number(ignored['Fragment'])} ignoriert) | "
-            f"{format_number(probably_no_text)} vermutlich ohne Text "
-            f"({format_number(ignored['Vermutlich kein Text'])} ignoriert) | "
-            f"{format_number(empty)} leer ({format_number(ignored['Leer'])} ignoriert) | "
-            f"{format_number(errors)} Lesefehler ({format_number(ignored['Fehler'])} ignoriert)")
+            tr("{fragments} Fragmente ({fragment_ignored} ignoriert) | "
+               "{no_text} vermutlich ohne Text ({no_text_ignored} ignoriert) | "
+               "{empty} leer ({empty_ignored} ignoriert) | "
+               "{errors} Lesefehler ({error_ignored} ignoriert)").format(
+                   fragments=format_number(fragments), fragment_ignored=format_number(ignored["Fragment"]),
+                   no_text=format_number(probably_no_text), no_text_ignored=format_number(ignored["Vermutlich kein Text"]),
+                   empty=format_number(empty), empty_ignored=format_number(ignored["Leer"]),
+                   errors=format_number(errors), error_ignored=format_number(ignored["Fehler"])))
         self.status_var.set(self.scan_summary)
 
     @staticmethod
@@ -733,11 +739,13 @@ class App(tk.Tk):
         def confirm(option, parent):
             reference, entry, source, target = option
             if not messagebox.askyesno(tr("Fehlende Schrift reparieren"),
-                f"Fehlende Schrift:\n{reference}\n\n"
-                f"Vorgeschlagene Ersatzschrift ({entry['reason']}):\n{source}\n\n"
-                f"Inhaltsgleiche vorhandene Kandidaten: {entry['copies']}\n\n"
-                f"Ziel:\n{target}\n\n"
-                "Die historische Identität ist nicht nachgewiesen. Schrift kopieren?",
+                tr("Fehlende Schrift:\n{reference}\n\n"
+                   "Vorgeschlagene Ersatzschrift ({reason}):\n{source}\n\n"
+                   "Inhaltsgleiche vorhandene Kandidaten: {copies}\n\n"
+                   "Ziel:\n{target}\n\n"
+                   "Die historische Identität ist nicht nachgewiesen. Schrift kopieren?").format(
+                       reference=reference, reason=entry["reason"], source=source,
+                       copies=entry["copies"], target=target),
                 parent=parent, default="no"):
                 self.status_var.set(tr("Schriftreparatur abgebrochen – keine Datei kopiert."))
                 return
@@ -859,11 +867,12 @@ class App(tk.Tk):
                 if target.exists():
                     raise FileExistsError(str(target))
                 if not messagebox.askyesno(tr("Fehlende Schriftressource ersetzen"),
-                    f"Gesuchte Schrift (nicht im Katalog):\n{reference}\n\n"
-                    f"Vorhandene Schrift ({reason}):\n{source}\n\n"
-                    f"Ziel der Kopie:\n{target}\n\n"
-                    "Die Übereinstimmung mit der ursprünglich verwendeten Schrift ist nicht nachweisbar.\n\n"
-                    "Soll die Schrift unter dem fehlenden Namen kopiert werden?", parent=win, default="no"):
+                    tr("Gesuchte Schrift (nicht im Katalog):\n{reference}\n\n"
+                       "Vorhandene Schrift ({reason}):\n{source}\n\n"
+                       "Ziel der Kopie:\n{target}\n\n"
+                       "Die Übereinstimmung mit der ursprünglich verwendeten Schrift ist nicht nachweisbar.\n\n"
+                       "Soll die Schrift unter dem fehlenden Namen kopiert werden?").format(
+                           reference=reference, reason=reason, source=source, target=target), parent=win, default="no"):
                     return
                 entry = copy_font(source, target, expected_hash)
             except (OSError, ValueError) as exc:
@@ -1268,9 +1277,11 @@ class App(tk.Tk):
             finally:
                 if zip_tmp.exists():
                     zip_tmp.unlink()
-            result = (f"TXT und ZIP gespeichert: {format_number(len(rows))} ZIP-Kandidaten, "
-                      f"{format_number(len(selected))} Dateien im ZIP, {format_number(len(skipped))} nicht aufgenommen.\n"
-                      f"TXT: {txt_path}\nZIP: {zip_path}")
+            result = tr("TXT und ZIP gespeichert: {rows} ZIP-Kandidaten, "
+                         "{selected} Dateien im ZIP, {skipped} nicht aufgenommen.\n"
+                         "TXT: {txt}\nZIP: {zip}").format(
+                             rows=format_number(len(rows)), selected=format_number(len(selected)),
+                             skipped=format_number(len(skipped)), txt=txt_path, zip=zip_path)
             remember_export_folder(txt_path.resolve().parent)
             self.events.put(("export_done", result, None))
         except (OSError, ValueError, zipfile.BadZipFile) as exc:
