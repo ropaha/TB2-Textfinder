@@ -7,13 +7,14 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, font as tkfont
 from threading import Thread, Event
 from queue import Queue, Empty
-from tb2.analyzer import analyze, WARNING_LABELS
+from tb2.analyzer import analyze
 from tb2.analyzer_resources import find_resource_root
 from tb2.analyzer_resource_dialog import show_resources
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.version import APP_VERSION
 from tb2 import dialogs, analyzer_review
 from tb2.formatting import format_number
+from tb2.i18n import _ as tr
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_folder, remember_folder, load_option, bind_option
@@ -21,7 +22,8 @@ from tb2.window_position import center_window
 from tb2.build_identity import window_title
 
 APP_TITLE = "Signum Analyzer"
-INFO_TEXT = "Analysiert Signum-Dokumente und verwaltet offene Prüffälle. Quelldateien werden ausschließlich gelesen. Die Erkennung ist noch nicht vollständig."
+def info_text():
+    return tr("Analysiert Signum-Dokumente und verwaltet offene Prüffälle. Quelldateien werden ausschließlich gelesen. Die Erkennung ist noch nicht vollständig.")
 
 
 def normalize_path(path):
@@ -36,7 +38,7 @@ class App(tk.Tk):
         center_window(self, 920, 600)
         self.minsize(850, 440)
         self.folder = tk.StringVar(value=normalize_path(load_folder()))
-        self.status = tk.StringVar(value="Ordner auswählen.")
+        self.status = tk.StringVar(value=tr("Ordner auswählen."))
         self.include_ignored = tk.BooleanVar(value=load_option("analyzer_include_ignored", False))
         bind_option(self.include_ignored, "analyzer_include_ignored")
         self.review_summary = tk.StringVar(value="")
@@ -63,38 +65,38 @@ class App(tk.Tk):
         row.pack(fill="x", pady=6)
         self.entry = ttk.Entry(row, textvariable=self.folder)
         self.entry.pack(side="left", fill="x", expand=True)
-        self.choose = ttk.Button(row, text="Signum-TBL-Ordner …", command=self.pick, width=24)
+        self.choose = ttk.Button(row, text=tr("Signum-TBL-Ordner …"), command=self.pick, width=24)
         self.choose.pack(side="left", padx=(8, 0))
         row = ttk.Frame(frame)
         row.pack(fill="x", pady=6)
-        self.resource_check = ttk.Checkbutton(row, text="Ressourcen überprüfen", variable=self.resource_enabled)
+        self.resource_check = ttk.Checkbutton(row, text=tr("Ressourcen überprüfen"), variable=self.resource_enabled)
         self.resource_check.pack(side="left")
         self.resource_entry = ttk.Entry(row, textvariable=self.resource_root)
         self.resource_entry.pack(side="left", fill="x", expand=True, padx=8)
-        self.resource_choose = ttk.Button(row, text="Signum-Stammordner …", command=self.pick_resource, width=24)
+        self.resource_choose = ttk.Button(row, text=tr("Signum-Stammordner …"), command=self.pick_resource, width=24)
         self.resource_choose.pack(side="left")
         row = ttk.Frame(frame)
         row.pack(fill="x", pady=6)
-        self.start = ttk.Button(row, text="Analyse starten", command=self.run_scan)
-        self.cancel = ttk.Button(row, text="Abbrechen", command=self.stop.set, state="disabled")
-        self.review_button = ttk.Button(row, text="Zu prüfende Dateien", command=self.show_details, state="disabled")
-        self.resource_button = ttk.Button(row, text="Ressourcen", command=self.show_resource_results, state="disabled")
+        self.start = ttk.Button(row, text=tr("Analyse starten"), command=self.run_scan)
+        self.cancel = ttk.Button(row, text=tr("Abbrechen"), command=self.stop.set, state="disabled")
+        self.review_button = ttk.Button(row, text=tr("Zu prüfende Dateien"), command=self.show_details, state="disabled")
+        self.resource_button = ttk.Button(row, text=tr("Ressourcen"), command=self.show_resource_results, state="disabled")
         for button in (self.start, self.cancel, self.review_button, self.resource_button):
             button.pack(side="left", padx=(0, 8))
         self.bar = ttk.Progressbar(frame, mode="determinate")
         self.bar.pack(fill="x", pady=6)
         ttk.Label(frame, textvariable=self.status, wraplength=680).pack(anchor="w")
-        ttk.Label(frame, text="Dateiformate – erkannte Werte, keine Vollständigkeitsgarantie").pack(anchor="w", pady=(12, 4))
+        ttk.Label(frame, text=tr("Dateiformate – erkannte Werte, keine Vollständigkeitsgarantie")).pack(anchor="w", pady=(12, 4))
         options = ttk.Frame(frame)
         options.pack(fill="x", pady=(0, 6))
-        self.include_checkbox = ttk.Checkbutton(options, text="Ignorierte Prüffälle berücksichtigen", variable=self.include_ignored, command=self.render_results)
+        self.include_checkbox = ttk.Checkbutton(options, text=tr("Ignorierte Prüffälle berücksichtigen"), variable=self.include_ignored, command=self.render_results)
         self.include_checkbox.pack(side="left")
         ttk.Label(options, textvariable=self.review_summary).pack(side="right")
         columns = ("version", "files", "chars", "lines", "warnings", "empty")
         table = ttk.Frame(frame)
         table.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(table, columns=columns, show="headings")
-        self.headings = dict(zip(columns, ("Dateiversion", "Dateien", "Zeichen", "Zeilen", "Mit Warnung", "Ohne Zeilen")))
+        self.headings = dict(zip(columns, (tr("Dateiversion"), tr("Dateien"), tr("Zeichen"), tr("Zeilen"), tr("Mit Warnung"), tr("Ohne Zeilen"))))
         configure_result_rows(self.tree, total=True)
         for key in columns:
             self.tree.column(key, width=110, anchor="w" if key == "version" else "e")
@@ -103,11 +105,11 @@ class App(tk.Tk):
         self.tree.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
-        ttk.Label(frame, text="Nur lesender Zugriff auf Signum-Dokumente. Prüfentscheidungen werden lokal gespeichert.").pack(anchor="w", pady=8)
+        ttk.Label(frame, text=tr("Nur lesender Zugriff auf Signum-Dokumente. Prüfentscheidungen werden lokal gespeichert.")).pack(anchor="w", pady=8)
         footer = ttk.Frame(frame)
         footer.pack(fill="x", pady=(10, 0))
-        ttk.Button(footer, text="Programm beenden", command=self.close).pack(side="right")
-        ttk.Button(footer, text="Info", command=self.show_info).pack(side="right", padx=(0, 8))
+        ttk.Button(footer, text=tr("Programm beenden"), command=self.close).pack(side="right")
+        ttk.Button(footer, text=tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.after(100, self.poll)
 
@@ -137,14 +139,14 @@ class App(tk.Tk):
                 for key, subtract in (("with_warnings", bool(warnings)), ("without_lines", not lines)):
                     groups[version][key] = groups[version].get(key, 0) - subtract
                     totals[key] = totals.get(key, 0) - subtract
-        self.review_summary.set(f"{format_number(len(self.details) - checked)} offen | {format_number(checked)} geprüft")
+        self.review_summary.set(tr("{open} offen | {checked} geprüft").format(open=format_number(len(self.details) - checked), checked=format_number(checked)))
         rows = sorted(groups.items(), key=lambda item: item[0].casefold())
         if self.sort_column == "version":
             rows.sort(key=lambda item: item[0].casefold(), reverse=self.sort_descending)
         else:
             key = dict(zip(("files", "chars", "lines", "warnings", "empty"), keys))[self.sort_column]
             rows.sort(key=lambda item: item[1].get(key, 0), reverse=self.sort_descending)
-        self.tree.insert("", "end", values=("Gesamt", format_number(totals.get("processed", 0)),
+        self.tree.insert("", "end", values=(tr("Gesamt"), format_number(totals.get("processed", 0)),
                          *(format_number(totals.get(k, 0)) for k in keys[1:])), tags=("row_total",))
         for index, (version, group) in enumerate(rows):
             self.tree.insert("", "end", values=(version, *(format_number(group.get(k, 0)) for k in keys)),
@@ -162,8 +164,8 @@ class App(tk.Tk):
         dialog = tk.Toplevel(self)
         self.detail_window = dialog
         dialog.protocol("WM_DELETE_WINDOW", self.close_details)
-        title = "Zu prüfende Dateien"
-        dialog.title(f"{title} – {APP_TITLE}")
+        title = tr("Zu prüfende Dateien")
+        dialog.title(tr("{title} – {app_title}").format(title=title, app_title=APP_TITLE))
         center_window(dialog, 1050, 550, parent=self)
         dialog.minsize(650, 320)
         dialog.transient(self)
@@ -175,7 +177,7 @@ class App(tk.Tk):
         filter_row = ttk.Frame(body)
         filter_row.pack(fill="x", pady=(0, 6))
         review_filter = tk.StringVar(value="open")
-        for label, value in (("Offene Prüffälle", "open"), ("Ignorierte Dateien", "checked"), ("Alle", "all")):
+        for label, value in ((tr("Offene Prüffälle"), "open"), (tr("Ignorierte Dateien"), "checked"), (tr("Alle"), "all")):
             ttk.Radiobutton(filter_row, text=label, value=value, variable=review_filter,
                             command=lambda: render()).pack(side="left", padx=(0, 12))
         footer = ttk.Frame(body)
@@ -195,11 +197,18 @@ class App(tk.Tk):
         tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
         paths = {}
         sort = ["name", False]
-        titles = {"name": "Dateiname", "version": "Dateiversion", "chars": "Zeichen",
-                  "lines": "Zeilen", "reason": "Warnungsgrund", "status": "Prüfstatus", "path": "Dateipfad"}
+        titles = {"name": tr("Dateiname"), "version": tr("Dateiversion"), "chars": tr("Zeichen"),
+                  "lines": tr("Zeilen"), "reason": tr("Warnungsgrund"), "status": tr("Prüfstatus"), "path": tr("Dateipfad")}
         titles = {col: titles[col] for col in columns}
+        warning_labels = {
+            "unknown_font_format": tr("Kein bekanntes Schriftformat"),
+            "incomplete_historical_line": tr("Historische Zeile unvollständig"),
+            "safety_limit": tr("Sicherheitslimit erreicht"),
+            "unknown_structure": tr("Unbekannte Struktur"),
+            "other": tr("Sonstige Warnung"),
+        }
         def reason(codes, lines):
-            return "; ".join(([ "Keine Zeilen" ] if not lines else []) + [WARNING_LABELS[c] for c in codes])
+            return "; ".join(([ tr("Keine Zeilen") ] if not lines else []) + [warning_labels[c] for c in codes])
         def render(column=None):
             if column is not None:
                 sort[:] = next_sort(column, sort[0], sort[1], column in ("chars", "lines"))
@@ -211,12 +220,12 @@ class App(tk.Tk):
                 return {"name": Path(path).name.casefold(), "version": version.casefold(),
                         "chars": chars, "lines": lines, "reason": reason(codes, lines).casefold(), "status": self.is_reviewed(path), "path": path.casefold()}[sort[0]]
             checked = sum(self.is_reviewed(r[0]) for r in rows)
-            summary.set(f"{format_number(len(rows))} Dateien | {format_number(len(rows)-checked)} offen | {format_number(checked)} geprüft")
+            summary.set(tr("{files} Dateien | {open} offen | {checked} geprüft").format(files=format_number(len(rows)), open=format_number(len(rows)-checked), checked=format_number(checked)))
             visible = [r for r in rows if review_filter.get() == "all" or
                        self.is_reviewed(r[0]) == (review_filter.get() == "checked")]
             for index, (path, version, chars, lines, _, codes) in enumerate(sorted(visible, key=key, reverse=sort[1])):
                 item = tree.insert("", "end", values=(Path(path).name, version, format_number(chars),
-                                   format_number(lines), reason(codes, lines), "Kein Text" if self.is_reviewed(path) else "Offen", path), tags=row_tags(index))
+                                   format_number(lines), reason(codes, lines), tr("Kein Text") if self.is_reviewed(path) else tr("Offen"), path), tags=row_tags(index))
                 paths[item] = path
             open_button.configure(state="disabled")
             ignore_button.configure(state="disabled")
@@ -224,7 +233,7 @@ class App(tk.Tk):
         style = ttk.Style(tree)
         body_font = tkfont.Font(root=tree, font=style.lookup("Treeview", "font") or "TkDefaultFont")
         heading_font = tkfont.Font(root=tree, font=style.lookup("Treeview.Heading", "font") or "TkHeadingFont")
-        reason_width = max([heading_font.measure("Warnungsgrund ▼")] + [body_font.measure(reason(r[5], r[3])) for r in rows]) + 24
+        reason_width = max([heading_font.measure(titles["reason"] + " ▼")] + [body_font.measure(reason(r[5], r[3])) for r in rows]) + 24
         for col in columns:
             width = {"name": 145, "version": 95, "chars": 65, "lines": 60, "reason": reason_width, "status": 95, "path": 420}[col]
             tree.column(col, width=width, minwidth=45 if col in ("chars", "lines") else 70, stretch=col == "path",
@@ -242,27 +251,27 @@ class App(tk.Tk):
             try:
                 os.startfile(paths[item])
             except (OSError, AttributeError):
-                messagebox.showerror("Öffnen", "Datei konnte nicht geöffnet werden. Bitte Dateizuordnung und Pfad prüfen.", parent=dialog)
-        ttk.Button(footer, text="Schließen", command=self.close_details).pack(side="right")
-        open_button = ttk.Button(footer, text="Öffnen", command=open_file, state="disabled")
+                messagebox.showerror(tr("Öffnen"), tr("Datei konnte nicht geöffnet werden. Bitte Dateizuordnung und Pfad prüfen."), parent=dialog)
+        ttk.Button(footer, text=tr("Schließen"), command=self.close_details).pack(side="right")
+        open_button = ttk.Button(footer, text=tr("Öffnen"), command=open_file, state="disabled")
         open_button.pack(side="right", padx=(0, 8))
         def toggle_review(checked):
             selected = tree.selection()
             if not selected:
                 return
             path = paths[selected[0]]
-            if checked and not messagebox.askyesno("Manuelle Prüfung", "Bestätigen, dass diese Datei keinen Text enthält?", parent=dialog):
+            if checked and not messagebox.askyesno(tr("Manuelle Prüfung"), tr("Bestätigen, dass diese Datei keinen Text enthält?"), parent=dialog):
                 return
             try:
                 self.reviews = analyzer_review.toggle(path, self.fingerprints.get(path), checked, self.scan_root)
             except (OSError, ValueError) as exc:
-                messagebox.showerror("Prüfstatus", str(exc), parent=dialog)
+                messagebox.showerror(tr("Prüfstatus"), str(exc), parent=dialog)
                 return
             self.render_results()
             render()
-        undo_button = ttk.Button(footer, text="Ignorieren aufheben", command=lambda: toggle_review(False), state="disabled")
+        undo_button = ttk.Button(footer, text=tr("Ignorieren aufheben"), command=lambda: toggle_review(False), state="disabled")
         undo_button.pack(side="right", padx=(0, 8))
-        ignore_button = ttk.Button(footer, text="Ignorieren", command=lambda: toggle_review(True), state="disabled")
+        ignore_button = ttk.Button(footer, text=tr("Ignorieren"), command=lambda: toggle_review(True), state="disabled")
         ignore_button.pack(side="right", padx=(0, 8))
         def selection_changed(_):
             state = "normal" if tree.selection() else "disabled"
@@ -297,7 +306,7 @@ class App(tk.Tk):
 
     def run_scan(self):
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
-            messagebox.showerror("Ordner", "Bitte einen gültigen Ordner auswählen.", parent=self)
+            messagebox.showerror(tr("Ordner"), tr("Bitte einen gültigen Ordner auswählen."), parent=self)
             return
         root = normalize_path(self.folder.get().strip())
         self.folder.set(root)
@@ -310,7 +319,7 @@ class App(tk.Tk):
                 self.pick_resource()
                 resource_root = self.resource_root.get().strip()
             if not resource_root or not Path(resource_root).is_dir():
-                messagebox.showerror("Ressourcen", "Bitte einen gültigen Signum-Stammordner auswählen.", parent=self)
+                messagebox.showerror(tr("Ressourcen"), tr("Bitte einen gültigen Signum-Stammordner auswählen."), parent=self)
                 return
             self.resource_root.set(normalize_path(str(resource_root)))
         self.resource_details = []
@@ -325,13 +334,13 @@ class App(tk.Tk):
             self.reviews = analyzer_review.load()
         except (OSError, ValueError):
             self.reviews = {}
-            messagebox.showwarning("Prüfliste", "Prüfliste konnte nicht geladen werden. Alle Fälle werden als offen angezeigt.", parent=self)
+            messagebox.showwarning(tr("Prüfliste"), tr("Prüfliste konnte nicht geladen werden. Alle Fälle werden als offen angezeigt."), parent=self)
         self.stop.clear()
         self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
         set_widget_state((self.start, self.choose, self.entry, self.review_button, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose), "disabled")
         self.cancel.configure(state="normal")
-        self.status.set("Dateien werden gesucht …")
+        self.status.set(tr("Dateien werden gesucht …"))
         self.bar.configure(value=0, maximum=1)
         def work():
             try:
@@ -356,7 +365,7 @@ class App(tk.Tk):
                 if kind == "progress":
                     i, total = value
                     self.bar.configure(maximum=max(total, 1), value=i)
-                    self.status.set(f"Analysiere {format_number(i)} / {format_number(total)} Dateien")
+                    self.status.set(tr("Analysiere {current} / {total} Dateien").format(current=format_number(i), total=format_number(total)))
                 else:
                     self.worker = None
                     if self.closing:
@@ -365,36 +374,36 @@ class App(tk.Tk):
                     set_widget_state((self.start, self.choose, self.entry, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose), "normal")
                     self.cancel.configure(state="disabled")
                     if kind == "error":
-                        self.status.set("Analyse fehlgeschlagen.")
-                        messagebox.showerror("Analyse", value, parent=self)
+                        self.status.set(tr("Analyse fehlgeschlagen."))
+                        messagebox.showerror(tr("Analyse"), value, parent=self)
                         continue
                     self.report, self.details, self.fingerprints, self.resource_details = value
                     self.resource_button.configure(state="normal" if self.report["resource_checked"] else "disabled")
                     value = self.report
                     totals = value["totals"]
                     self.review_button.configure(state="normal" if self.details else "disabled")
-                    state = "Fertig" if value["complete"] else "Unvollständig / abgebrochen"
+                    state = tr("Fertig") if value["complete"] else tr("Unvollständig / abgebrochen")
                     elapsed = perf_counter() - self.started_at
-                    self.status.set(f"{state}: {format_number(totals.get('processed', 0))} Dateien | "
-                                    f"{format_number(totals.get('characters', 0))} Zeichen | "
-                                    f"{format_number(totals.get('lines', 0))} Zeilen | "
-                                    f"{format_number(sum(value['errors'].values()))} Fehler | "
-                                    f"Dauer: {format_number(elapsed, 2)} s")
+                    self.status.set(tr("{state}: {files} Dateien | {characters} Zeichen | {lines} Zeilen | {errors} Fehler | Dauer: {duration} s").format(
+                        state=state, files=format_number(totals.get("processed", 0)),
+                        characters=format_number(totals.get("characters", 0)),
+                        lines=format_number(totals.get("lines", 0)),
+                        errors=format_number(sum(value["errors"].values())), duration=format_number(elapsed, 2)))
                     self.render_results()
         except Empty:
             pass
         self.after(100, self.poll)
 
     def show_info(self):
-        dialogs.show_info(self, APP_TITLE, INFO_TEXT)
+        dialogs.show_info(self, APP_TITLE, info_text())
 
     def close(self):
         if self.worker is not None:
-            if self.closing or not messagebox.askyesno("Programm beenden", "Analyse abbrechen und Programm beenden?", parent=self):
+            if self.closing or not messagebox.askyesno(tr("Programm beenden"), tr("Analyse abbrechen und Programm beenden?"), parent=self):
                 return
             self.closing = True
             self.stop.set()
-            self.status.set("Analyse wird beendet …")
+            self.status.set(tr("Analyse wird beendet …"))
         else:
             self.destroy()
 
