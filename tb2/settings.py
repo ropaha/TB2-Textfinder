@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 def settings_path():
     return Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".config") / "Signum Textfinder" / "TB2-Textfinder.json"
 
-def load_settings():
+def _read_settings():
     path = settings_path()
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -22,18 +22,29 @@ def load_settings():
             data = {}
     except (OSError, ValueError):
         data = {}
-    return migrate_signum_root(data) if isinstance(data, dict) else {}
+    return data if isinstance(data, dict) else {}
+
+
+def load_settings():
+    data = _read_settings()
+    migrated = migrate_signum_root(data)
+    if migrated != data:
+        _write_settings(migrated)
+    return migrated
 
 
 def migrate_signum_root(data):
-    """Prefer the previous Analyzer root; retain legacy values for recovery."""
-    if isinstance(data.get("signum_root"), str):
-        return data
+    """Consolidate legacy directory keys, preferring the Analyzer root."""
+    result = dict(data)
+    if not isinstance(result.get("signum_root"), str):
+        for key in ("analyzer_resource_root", "resource_folder"):
+            value = result.get(key)
+            if isinstance(value, str) and value.strip():
+                result["signum_root"] = value
+                break
     for key in ("analyzer_resource_root", "resource_folder"):
-        value = data.get(key)
-        if isinstance(value, str) and value.strip():
-            return {**data, "signum_root": value}
-    return data
+        result.pop(key, None)
+    return result
 
 def load_folder():
     folder = load_settings().get("folder", "")
@@ -87,11 +98,15 @@ def save_option(key, value):
 
 def save_options(values):
     """Merge settings and replace the JSON file in one atomic write."""
+    data = migrate_signum_root(_read_settings())
+    data.update(values)
+    return _write_settings(migrate_signum_root(data))
+
+
+def _write_settings(data):
     path = settings_path()
     temporary = None
     try:
-        data = load_settings()
-        data.update(values)
         path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
                                          prefix=".settings-", suffix=".tmp", delete=False) as f:

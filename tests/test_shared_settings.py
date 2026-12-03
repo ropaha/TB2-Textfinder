@@ -44,7 +44,26 @@ def test_signum_root_migrates_legacy_values(monkeypatch, tmp_path):
         path.write_text(settings.json.dumps(old), encoding="utf-8")
         assert settings.load_option("signum_root", "") == expected
         assert settings.dialog_settings()["signum_root"] == expected
+        assert settings.json.loads(path.read_text(encoding="utf-8")) == {
+            "signum_root": expected,
+        }
         assert settings.save_option("signum_root", "new")
         assert settings.load_option("signum_root", "") == "new"
-        assert all(settings.load_settings()[k] == v for k, v in old.items()
-                   if k != "signum_root")
+        assert settings.json.loads(path.read_text(encoding="utf-8")) == {
+            "signum_root": "new",
+        }
+
+
+def test_failed_migration_keeps_original_file(monkeypatch, tmp_path):
+    path = tmp_path / "settings.json"
+    monkeypatch.setattr(settings, "settings_path", lambda: path)
+    old = {"analyzer_resource_root": "analyzer", "future_key": 42}
+    path.write_text(settings.json.dumps(old), encoding="utf-8")
+
+    def fail(*args):
+        raise OSError("test failure")
+
+    monkeypatch.setattr(settings.os, "replace", fail)
+    assert settings.load_settings() == {"signum_root": "analyzer", "future_key": 42}
+    assert settings.json.loads(path.read_text(encoding="utf-8")) == old
+    assert list(tmp_path.iterdir()) == [path]
