@@ -7,6 +7,7 @@ from tb2.result_rows import configure_result_rows, row_tags
 from tb2.window_position import center_window
 from tb2.app_identity import apply_window_icon
 from tb2.i18n import _ as tr
+from tb2.formatting import format_number
 
 def resource_labels():
     return {"not_in_catalog": tr("Fehlend"), "ambiguous": tr("Mehrdeutig"),
@@ -46,7 +47,7 @@ def show_resources(parent, report, details):
     tree.pack(fill="both", expand=True, pady=8)
     paths = {}
     for i, ((kind, _, status), (name, files)) in enumerate(sorted(groups.items())):
-        item = tree.insert("", "end", text=name, values=(kinds.get(kind, kind), labels[status], len(files)), tags=row_tags(i))
+        item = tree.insert("", "end", text=name, values=(kinds.get(kind, kind), labels[status], format_number(len(files))), tags=row_tags(i))
         for path in sorted(files, key=str.casefold):
             child = tree.insert(item, "end", text=path)
             paths[child] = path

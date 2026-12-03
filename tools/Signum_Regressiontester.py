@@ -290,10 +290,10 @@ class App(tk.Tk):
         center_window(window, 850, 420, parent=self)
         labels = {"found": tr("Gefunden"), "ambiguous": tr("Mehrdeutig"), "not_in_catalog": tr("Nicht im Katalog"), "unknown": tr("Unbekannt"), "system_font": tr("Systemschrift (nicht geprüft)")}
         summary = tr("Katalog: {state}").format(state=tr("vollständig") if info.get("complete") else tr("fehlt / unvollständig"))
-        summary += tr(" | Geprüfte Dokumente: {count}").format(count=info.get("checked", 0))
-        summary += " | " + ", ".join(f"{labels.get(k,k)}: {v}" for k,v in sorted(info.get("statuses", {}).items()))
+        summary += tr(" | Geprüfte Dokumente: {count}").format(count=format_number(info.get("checked", 0)))
+        summary += " | " + ", ".join(f"{labels.get(k,k)}: {format_number(v)}" for k,v in sorted(info.get("statuses", {}).items()))
         if comparison:
-            summary += "\n" + (tr("Verglichene Dokumente: {compared} | Ressourcenänderungen: {changes}").format(compared=comparison["compared"], changes=len(comparison["changes"])) if comparison["comparable"] else tr(comparison["reason"]))
+            summary += "\n" + (tr("Verglichene Dokumente: {compared} | Ressourcenänderungen: {changes}").format(compared=format_number(comparison["compared"]), changes=format_number(len(comparison["changes"]))) if comparison["comparable"] else tr(comparison["reason"]))
         ttk.Label(window, text=summary, wraplength=810).pack(fill="x", padx=10, pady=10)
         tree = ttk.Treeview(window, columns=("file","reference","before","after"), show="headings", selectmode="browse")
         for key, label, width in (("file",tr("Datei"),320),("reference",tr("Ressource"),240),("before",tr("Vorher"),120),("after",tr("Aktuell"),120)):
@@ -494,7 +494,7 @@ class App(tk.Tk):
                     current = self.result.get("current",self.result)
                     changes = self.result.get("changes",[])
                     counts = Counter(c["category"] for c in changes)
-                    self.status.set(tr("{files} Dateien | {seconds} s | {errors} Ordnerfehler | ").format(files=len(current["files"]), seconds=f'{current["seconds"]:.2f}', errors=len(current["walk_errors"])) + (str({category_label(k): v for k, v in counts.items()}) if "changes" in self.result else tr("Referenz bereit")))
+                    self.status.set(tr("{files} Dateien | {seconds} s | {errors} Ordnerfehler | ").format(files=format_number(len(current["files"])), seconds=format_number(current["seconds"], 2), errors=format_number(len(current["walk_errors"]))) + (" | ".join(f"{category_label(k)}: {format_number(v)}" for k, v in counts.items()) if "changes" in self.result else tr("Referenz bereit")))
                     self.filter_categories = [None, *sorted(counts)]
                     self.filter.configure(values=(tr("Alle"), *(category_label(c) for c in self.filter_categories[1:])))
                     self.filter.current(0)

@@ -745,7 +745,7 @@ class App(tk.Tk):
                    "Ziel:\n{target}\n\n"
                    "Die historische Identität ist nicht nachgewiesen. Schrift kopieren?").format(
                        reference=reference, reason=entry["reason"], source=source,
-                       copies=entry["copies"], target=target),
+                       copies=format_number(entry["copies"]), target=target),
                 parent=parent, default="no"):
                 self.status_var.set(tr("Schriftreparatur abgebrochen – keine Datei kopiert."))
                 return
@@ -837,7 +837,7 @@ class App(tk.Tk):
                 tree.insert("", "end", values=(reference, "Fehlt – kein Ersatzkandidat", "", "", "", ""))
             for entry in candidates:
                 candidate = root / entry["path"]
-                iid = tree.insert("", "end", values=(reference, "Fehlt – Ersatzkandidat gefunden", entry["reason"], str(candidate), entry.get("size", ""), entry.get("sha256", "")))
+                iid = tree.insert("", "end", values=(reference, "Fehlt – Ersatzkandidat gefunden", entry["reason"], str(candidate), format_number(entry["size"]) if isinstance(entry.get("size"), int) else entry.get("size", ""), entry.get("sha256", "")))
                 paths[iid] = candidate
         def open_folder(event=None):
             selected = tree.selection()
