@@ -120,8 +120,6 @@ class App(tk.Tk):
         self.entry.grid(row=0, column=1, sticky="ew", padx=10)
         self.choose_button = self._localized(ttk.Button, frame, text=lambda: tr("Ordner wählen …"), command=self.choose)
         self.choose_button.grid(row=0, column=2)
-        self.check = self._localized(ttk.Checkbutton, frame, text=lambda: tr("Unterordner einbeziehen"), variable=self.recursive)
-        self.check.grid(row=1, column=1, sticky="w", pady=(10,2))
         self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.search_mode_var, "search_mode")
         mode_options = ttk.Frame(frame)
@@ -238,7 +236,7 @@ class App(tk.Tk):
         self.running = True
         self.stop.clear()
         self.button.configure(text=tr("Abbrechen"))
-        set_widget_state((self.entry, self.choose_button, self.check, self.settings_button, self.fast_radio, self.full_radio), "disabled")
+        set_widget_state((self.entry, self.choose_button, self.settings_button, self.fast_radio, self.full_radio), "disabled")
         self.status_localized.set(lambda: tr("Dateien werden ermittelt …"))
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
@@ -297,7 +295,7 @@ class App(tk.Tk):
                         self.issues_button.pack(side="left")
                     else:
                         self.issues_button.pack_forget()
-                    set_widget_state((self.entry, self.choose_button, self.check, self.settings_button, self.fast_radio, self.full_radio), "normal")
+                    set_widget_state((self.entry, self.choose_button, self.settings_button, self.fast_radio, self.full_radio), "normal")
                     self.update_button()
         except queue.Empty:
             pass

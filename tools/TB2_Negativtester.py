@@ -296,9 +296,6 @@ class App(tk.Tk):
         self.mode_box.grid(row=1, column=1, sticky="w", padx=10)
         self.recursive_var = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive_var, "recursive")
-        self.recursive_check = self._localized(ttk.Checkbutton, frame, text=lambda: tr("Unterordner einbeziehen"), variable=self.recursive_var)
-        self.recursive_check.grid(
-            row=1, column=2, sticky="w", pady=(9, 2))
         self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.search_mode_var, "search_mode")
         self._localized(ttk.Label, frame, text=lambda: tr("Suchmodus:")).grid(row=2, column=0, sticky="w")
@@ -498,7 +495,7 @@ class App(tk.Tk):
         self.start_scan()
 
     def _set_inputs_locked(self, locked):
-        for widget in (self.folder_entry, self.folder_button, self.recursive_check, self.settings_button, self.fast_radio, self.full_radio):
+        for widget in (self.folder_entry, self.folder_button, self.settings_button, self.fast_radio, self.full_radio):
             widget.configure(state="disabled" if locked else "normal")
         self.resource_button.configure(state="disabled" if locked else "normal")
         self.repair_button.configure(state="disabled" if locked else "normal")

@@ -101,14 +101,6 @@ class App(tk.Tk):
         self.choose.pack(side="left", padx=(8, 0))
         row = ttk.Frame(frame)
         row.pack(fill="x", pady=6)
-        self.resource_check = self._localized(ttk.Checkbutton, row, text=lambda: tr("Ressourcen überprüfen"), variable=self.resource_enabled)
-        self.resource_check.pack(side="left")
-        self.resource_entry = ttk.Entry(row, textvariable=self.resource_root)
-        self.resource_entry.pack(side="left", fill="x", expand=True, padx=8)
-        self.resource_choose = self._localized(ttk.Button, row, text=lambda: tr("Signum-Stammordner …"), command=self.pick_resource, width=24)
-        self.resource_choose.pack(side="left")
-        row = ttk.Frame(frame)
-        row.pack(fill="x", pady=6)
         self.start = self._localized(ttk.Button, row, text=lambda: tr("Analyse starten"), command=self.run_scan)
         self.cancel = self._localized(ttk.Button, row, text=lambda: tr("Abbrechen"), command=self.stop.set, state="disabled")
         self.review_button = self._localized(ttk.Button, row, text=lambda: tr("Zu prüfende Dateien"), command=self.show_details, state="disabled")
@@ -121,8 +113,6 @@ class App(tk.Tk):
         self._localized(ttk.Label, frame, text=lambda: tr("Dateiformate – erkannte Werte, keine Vollständigkeitsgarantie")).pack(anchor="w", pady=(12, 4))
         options = ttk.Frame(frame)
         options.pack(fill="x", pady=(0, 6))
-        self.include_checkbox = self._localized(ttk.Checkbutton, options, text=lambda: tr("Ignorierte Prüffälle berücksichtigen"), variable=self.include_ignored, command=self.render_results)
-        self.include_checkbox.pack(side="left")
         ttk.Label(options, textvariable=self.review_summary).pack(side="right")
         columns = ("version", "files", "chars", "lines", "warnings", "empty")
         table = ttk.Frame(frame)
@@ -325,11 +315,6 @@ class App(tk.Tk):
             self.folder.set(normalize_path(path))
             remember_folder(path)
 
-    def pick_resource(self):
-        path = filedialog.askdirectory(parent=self, initialdir=self.resource_root.get() or self.folder.get() or None)
-        if path:
-            self.resource_root.set(normalize_path(path))
-
     def show_resource_results(self):
         show_resources(self, self.report, self.resource_details)
 
@@ -367,7 +352,7 @@ class App(tk.Tk):
         self.stop.clear()
         self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
-        set_widget_state((self.start, self.choose, self.entry, self.review_button, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose, self.settings_button), "disabled")
+        set_widget_state((self.start, self.choose, self.entry, self.review_button, self.settings_button), "disabled")
         self.cancel.configure(state="normal")
         self.status_localized.set(lambda: tr("Dateien werden gesucht …"))
         self.bar.configure(value=0, maximum=1)
@@ -400,7 +385,7 @@ class App(tk.Tk):
                     if self.closing:
                         self.destroy()
                         return
-                    set_widget_state((self.start, self.choose, self.entry, self.include_checkbox, self.resource_check, self.resource_entry, self.resource_choose, self.settings_button), "normal")
+                    set_widget_state((self.start, self.choose, self.entry, self.settings_button), "normal")
                     self.cancel.configure(state="disabled")
                     if kind == "error":
                         self.status_localized.set(lambda: tr("Analyse fehlgeschlagen."))
