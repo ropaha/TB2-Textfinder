@@ -81,7 +81,7 @@ def show_settings(parent):
                  state="readonly").grid(row=0, column=1, sticky="ew", padx=8)
 
     folders = tab(_("Verzeichnisse"))
-    directory(folders, 0, "folder", _("Suchordner"))
+    directory(folders, 0, "last_folder", _("Suchordner"))
     directory(folders, 1, "export_folder", _("Exportordner"))
     directory(folders, 2, "signum_root", _("Signum-Stammordner"))
 
@@ -100,14 +100,14 @@ def show_settings(parent):
         values["language"] = (original["language"] if language.get() == selected
                               else choices[language.get()])
         changes = changed_options(original, values)
-        for key in ("folder", "export_folder",
+        for key in ("last_folder", "export_folder",
                     "signum_root"):
             if key not in changes or not changes[key]:
                 continue
             try:
                 path = Path(changes[key]).resolve()
                 valid = path.is_dir() and not (
-                    key == "folder" and path in settings_path().resolve().parents)
+                    key == "last_folder" and path in settings_path().resolve().parents)
             except (OSError, ValueError):
                 valid = False
             if not valid:

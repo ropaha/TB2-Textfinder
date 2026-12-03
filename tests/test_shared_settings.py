@@ -82,3 +82,19 @@ def test_export_folder_migrates_legacy_json_folder(monkeypatch, tmp_path):
         assert settings.json.loads(path.read_text(encoding="utf-8")) == {
             "export_folder": expected, "future_key": 42,
         }
+
+
+def test_last_folder_migrates_legacy_folder(monkeypatch, tmp_path):
+    path = tmp_path / "settings.json"
+    monkeypatch.setattr(settings, "settings_path", lambda: path)
+    for old, expected in [
+        ({"folder": "old"}, "old"),
+        ({"folder": "old", "last_folder": "new"}, "new"),
+        ({"folder": "old", "last_folder": ""}, ""),
+    ]:
+        path.write_text(settings.json.dumps({**old, "future_key": 42}), encoding="utf-8")
+        assert settings.load_last_folder() == expected
+        assert settings.dialog_settings()["last_folder"] == expected
+        assert settings.json.loads(path.read_text(encoding="utf-8")) == {
+            "last_folder": expected, "future_key": 42,
+        }

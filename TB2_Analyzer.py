@@ -19,7 +19,7 @@ from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
-from tb2.settings import load_folder, remember_folder, load_option, bind_option
+from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
 from tb2.window_position import center_window
 from tb2.build_identity import window_title
 
@@ -44,8 +44,8 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "folder" in changes:
-            self.folder.set(changes["folder"])
+        if "last_folder" in changes:
+            self.folder.set(changes["last_folder"])
         language_changed = "language" in changes
         if language_changed:
             set_language(changes["language"])
@@ -67,7 +67,7 @@ class App(tk.Tk):
         apply_window_icon(self)
         center_window(self, 920, 600)
         self.minsize(850, 440)
-        self.folder = tk.StringVar(value=normalize_path(load_folder()))
+        self.folder = tk.StringVar(value=normalize_path(load_last_folder()))
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Ordner auswählen."))
         self.status = self.status_localized.variable
         self.language_bindings.bind(self.status_localized.refresh)
@@ -313,7 +313,7 @@ class App(tk.Tk):
         path = filedialog.askdirectory(parent=self, initialdir=self.folder.get() or None)
         if path:
             self.folder.set(normalize_path(path))
-            remember_folder(path)
+            remember_last_folder(path)
 
     def show_resource_results(self):
         show_resources(self, self.report, self.resource_details)
@@ -324,7 +324,7 @@ class App(tk.Tk):
             return
         root = normalize_path(self.folder.get().strip())
         self.folder.set(root)
-        remember_folder(root)
+        remember_last_folder(root)
         resource_root = None
         if self.resource_enabled.get():
             detected = find_resource_root(root)

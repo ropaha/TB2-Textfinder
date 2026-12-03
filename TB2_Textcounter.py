@@ -15,7 +15,7 @@ from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
-from tb2.settings import load_folder, remember_folder, load_option, bind_option
+from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 APP_TITLE = 'Signum Textcounter'
@@ -75,8 +75,8 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "folder" in changes:
-            self.folder.set(changes["folder"])
+        if "last_folder" in changes:
+            self.folder.set(changes["last_folder"])
         language_changed = "language" in changes
         if language_changed:
             set_language(changes["language"])
@@ -98,7 +98,7 @@ class App(tk.Tk):
         self.title(window_title(APP_TITLE, APP_VERSION))
         center_window(self, 900, 560)
         self.minsize(720, 480)
-        self.folder = tk.StringVar(value=load_folder())
+        self.folder = tk.StringVar(value=load_last_folder())
         self.recursive = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive, "recursive")
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Bereit. Ordner auswählen und Zählung starten."))
@@ -174,7 +174,7 @@ class App(tk.Tk):
         selected = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
         if selected:
             self.folder.set(selected)
-            remember_folder(selected)
+            remember_last_folder(selected)
 
     def update_button(self, *_):
         if not self.running:
@@ -230,7 +230,7 @@ class App(tk.Tk):
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
             messagebox.showwarning(tr("Ordner fehlt"), tr("Bitte einen gültigen Ordner auswählen."), parent=self)
             return
-        remember_folder(self.folder.get().strip())
+        remember_last_folder(self.folder.get().strip())
         self.clear()
         self.started_at = perf_counter()
         self.running = True

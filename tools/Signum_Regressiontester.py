@@ -30,7 +30,7 @@ from tb2.result_rows import configure_result_rows, row_tags
 from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_catalog import load_catalog
 from tb2.resource_validation import ResourceIndex
-from tb2.settings import load_folder, remember_folder, load_export_folder, remember_export_folder, load_option, bind_option
+from tb2.settings import load_last_folder, remember_last_folder, load_export_folder, remember_export_folder, load_option, bind_option
 
 def parser_hashes():
     base = Path(__file__).resolve().parents[1]
@@ -203,8 +203,8 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "folder" in changes:
-            self.rootdir.set(changes["folder"])
+        if "last_folder" in changes:
+            self.rootdir.set(changes["last_folder"])
         language_changed = "language" in changes
         filter_index = self.filter.current()
         if language_changed:
@@ -227,7 +227,7 @@ class App(tk.Tk):
         self.title(window_title(tr("Signum Regressionstester"), APP_VERSION))
         center_window(self, 950, 600)
         self.minsize(720, 480)
-        self.rootdir = tk.StringVar(value=load_folder())
+        self.rootdir = tk.StringVar(value=load_last_folder())
         self.mode = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.mode, "search_mode")
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Quellordner wählen."))
@@ -436,7 +436,7 @@ class App(tk.Tk):
         p = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.rootdir.get() or None)
         if p:
             self.rootdir.set(p)
-            remember_folder(p)
+            remember_last_folder(p)
     def close(self):
         if self.running:
             self.stop.set()
@@ -450,7 +450,7 @@ class App(tk.Tk):
             return
         root = Path(self.rootdir.get()).resolve()
         mode = self.mode.get()
-        remember_folder(root)
+        remember_last_folder(root)
         old = None
         if comparison:
             p = filedialog.askopenfilename(filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None)

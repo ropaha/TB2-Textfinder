@@ -36,6 +36,9 @@ def load_settings():
 def migrate_directory_settings(data):
     """Consolidate legacy directory keys, preferring the Analyzer root and export folder."""
     result = dict(data)
+    legacy_folder = result.pop("folder", None)
+    if not isinstance(result.get("last_folder"), str) and isinstance(legacy_folder, str):
+        result["last_folder"] = legacy_folder
     if not isinstance(result.get("signum_root"), str):
         for key in ("analyzer_resource_root", "resource_folder"):
             value = result.get(key)
@@ -50,12 +53,12 @@ def migrate_directory_settings(data):
             result["export_folder"] = legacy_export
     return result
 
-def load_folder():
-    folder = load_settings().get("folder", "")
+def load_last_folder():
+    folder = load_settings().get("last_folder", "")
     return folder if isinstance(folder, str) else ""
 
-def remember_folder(folder):
-    remember_directory("folder", folder)
+def remember_last_folder(folder):
+    remember_directory("last_folder", folder)
 
 def load_export_folder():
     folder = load_settings().get("export_folder", "")
@@ -71,7 +74,7 @@ def remember_directory(key, folder):
         if not folder.is_dir():
             logger.warning("Settings directory does not exist: %s", folder)
             return
-        if key == "folder" and (path == folder or folder in path.parents):
+        if key == "last_folder" and (path == folder or folder in path.parents):
             logger.warning("Refusing settings ancestor as scan directory: %s", folder)
             return
         save_option(key, str(folder))
@@ -123,7 +126,7 @@ def _write_settings(data):
 
 # Shared defaults for the settings dialog; existing callers retain their defaults.
 SETTINGS_DEFAULTS = {
-    "folder": "",
+    "last_folder": "",
     "case_sensitive": False,
     "whole_word": True,
     "recursive": True,
