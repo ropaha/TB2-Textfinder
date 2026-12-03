@@ -4,7 +4,7 @@
 
 Ein kleines Windows-Programm zum Durchsuchen von `.TB2`-Dateien nach Texten, die in unterschiedlichen Signum-/SignumNext-Dateigenerationen gespeichert sein können.
 
-**Aktuelles Release:** 2.1.0. · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
+**Aktuelle Version:** 2.2.0. · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
 
 ![TB2-Textfinder Projektbanner](images/banner.svg)
 
@@ -46,6 +46,12 @@ Die bisher untersuchten Dateien lassen sich in meinem Bestand inzwischen praktis
 ## Einstellungen und Ignorierliste
 
 Unter `%LOCALAPPDATA%\Signum Textfinder` liegen die gemeinsamen Einstellungen (`TB2-Textfinder.json`) und die zentrale Ignorierliste (`TB2-Ignore.json`). Suchordner, Suchoptionen und Exportordner werden gespeichert. Die Ignorierliste enthält absolute Dateipfade und SHA-256-Prüfsummen. Geänderte Dateien werden bei Auffälligkeiten erneut angezeigt. Vorhandene `ignore.txt` werden einmalig übernommen, ohne sie zu verändern oder zu löschen. Die zentrale Liste ist benutzer- und rechnerbezogen.
+
+## Sprachen und Übersetzungen
+
+Die Programmoberfläche steht in Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch und Polnisch zur Verfügung. Die Sprache lässt sich im gemeinsamen Einstellungsdialog ohne Neustart wechseln.
+
+**Hinweis:** Die Übersetzungen aus dem Deutschen wurden mithilfe künstlicher Intelligenz (KI) erstellt und können sprachliche oder fachliche Fehler enthalten. Korrekturvorschläge sind willkommen und können über [GitHub Issues](https://github.com/ropaha/TB2-Textfinder/issues) gemeldet werden.
 
 ## Programmoberfläche
 
