@@ -32,6 +32,9 @@ def command(key, output, work):
            "--onefile", "--windowed", "--icon", str(ROOT / "images/logo.ico")]
     for filename in RESOURCES:
         cmd.extend(["--add-data", str(ROOT / filename) + ";" + str(Path(filename).parent)])
+    for catalog in sorted((ROOT / "locales").glob("*/LC_MESSAGES/messages.mo")):
+        destination = catalog.parent.relative_to(ROOT)
+        cmd.extend(["--add-data", str(catalog) + ";" + str(destination)])
     cmd.extend(["--add-data", str(work.parent / "build_identity.json") + ";."])
     cmd.extend(["--version-file", str(work / "version_info.txt")])
     for module in hidden:
