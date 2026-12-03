@@ -45,3 +45,8 @@ def _(message):
 def ngettext(singular, plural, number):
     """Translate a message with the catalog's plural rules."""
     return _translation.ngettext(singular, plural, number)
+
+
+def N_(message):
+    """Mark a source string for extraction without translating it yet."""
+    return message

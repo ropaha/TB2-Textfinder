@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, font as tkfont
 from threading import Thread, Event
 from queue import Queue, Empty
-from tb2.analyzer import analyze
+from tb2.analyzer import analyze, WARNING_LABELS
 from tb2.analyzer_resources import find_resource_root
 from tb2.analyzer_resource_dialog import show_resources
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -200,13 +200,7 @@ class App(tk.Tk):
         titles = {"name": tr("Dateiname"), "version": tr("Dateiversion"), "chars": tr("Zeichen"),
                   "lines": tr("Zeilen"), "reason": tr("Warnungsgrund"), "status": tr("Prüfstatus"), "path": tr("Dateipfad")}
         titles = {col: titles[col] for col in columns}
-        warning_labels = {
-            "unknown_font_format": tr("Kein bekanntes Schriftformat"),
-            "incomplete_historical_line": tr("Historische Zeile unvollständig"),
-            "safety_limit": tr("Sicherheitslimit erreicht"),
-            "unknown_structure": tr("Unbekannte Struktur"),
-            "other": tr("Sonstige Warnung"),
-        }
+        warning_labels = {code: tr(label) for code, label in WARNING_LABELS.items()}
         def reason(codes, lines):
             return "; ".join(([ tr("Keine Zeilen") ] if not lines else []) + [warning_labels[c] for c in codes])
         def render(column=None):
