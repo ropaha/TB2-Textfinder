@@ -22,7 +22,18 @@ def load_settings():
             data = {}
     except (OSError, ValueError):
         data = {}
-    return data if isinstance(data, dict) else {}
+    return migrate_signum_root(data) if isinstance(data, dict) else {}
+
+
+def migrate_signum_root(data):
+    """Prefer the previous Analyzer root; retain legacy values for recovery."""
+    if isinstance(data.get("signum_root"), str):
+        return data
+    for key in ("analyzer_resource_root", "resource_folder"):
+        value = data.get(key)
+        if isinstance(value, str) and value.strip():
+            return {**data, "signum_root": value}
+    return data
 
 def load_folder():
     folder = load_settings().get("folder", "")
@@ -107,10 +118,9 @@ SETTINGS_DEFAULTS = {
     "search_mode": "fast",
     "export_folder": "",
     "regression_json_folder": "",
-    "resource_folder": "",
+    "signum_root": "",
     "analyzer_include_ignored": False,
     "analyzer_resource_enabled": False,
-    "analyzer_resource_root": "",
     "language": "de-DE",
 }
 

@@ -34,7 +34,7 @@ msgstr " | Duration: {seconds} s"
 msgid " | Geprüfte Dokumente: {count}"
 msgstr " | Documents checked: {count}"
 
-#: TB2_Analyzer.py:105 TB2_Textcounter.py:238 tb2/settings_dialog.py:130 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
+#: TB2_Analyzer.py:105 TB2_Textcounter.py:238 tb2/settings_dialog.py:129 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
 msgid "Abbrechen"
 msgstr "Cancel"
 
@@ -188,7 +188,7 @@ msgstr "Please select a folder."
 msgid "Bitte einen Suchtext eingeben."
 msgstr "Please enter search text."
 
-#: TB2_Analyzer.py:323 TB2_Textcounter.py:231 TB2_Textfinder.py:535 tb2/settings_dialog.py:117 tools/TB2_Negativtester.py:510
+#: TB2_Analyzer.py:323 TB2_Textcounter.py:231 TB2_Textfinder.py:535 tb2/settings_dialog.py:116 tools/TB2_Negativtester.py:510
 msgid "Bitte einen gültigen Ordner auswählen."
 msgstr "Please select a valid folder."
 
@@ -1146,11 +1146,11 @@ msgstr "Are you sure you want to cancel the search and exit?"
 msgid "Sonstige Warnung"
 msgstr "Other warning"
 
-#: tb2/settings_dialog.py:131 tools/Signum_Regressiontester.py:551
+#: tb2/settings_dialog.py:130 tools/Signum_Regressiontester.py:551
 msgid "Speichern"
 msgstr "Save"
 
-#: TB2_Textfinder.py:806 tb2/settings_dialog.py:122
+#: TB2_Textfinder.py:806 tb2/settings_dialog.py:121
 msgid "Speichern fehlgeschlagen"
 msgstr "Save failed"
 
@@ -1584,7 +1584,7 @@ msgstr "skipped directories"
 msgid "übersprungene Verzeichnisse/Listen"
 msgstr "skipped directories/lists"
 
-#: TB2_Textfinder.py:453 tb2/settings_dialog.py:34 tb2/settings_dialog.py:116 tb2/settings_dialog.py:122 TB2_Textcounter.py:164 TB2_Analyzer.py:135 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
+#: TB2_Textfinder.py:453 tb2/settings_dialog.py:34 tb2/settings_dialog.py:115 tb2/settings_dialog.py:121 TB2_Textcounter.py:164 TB2_Analyzer.py:135 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
 msgid "Einstellungen"
 msgstr "Settings"
 
@@ -1612,10 +1612,6 @@ msgstr "Export folder"
 msgid "JSON-Ordner"
 msgstr "JSON folder"
 
-#: tb2/settings_dialog.py:87
-msgid "Ressourcenordner"
-msgstr "Resource folder"
-
 #: tb2/settings_dialog.py:89
 msgid "Suche und Verarbeitung"
 msgstr "Search and processing"
@@ -1624,6 +1620,6 @@ msgstr "Search and processing"
 msgid "Analyzer"
 msgstr "Analyzer"
 
-#: tb2/settings_dialog.py:97
+#: tb2/settings_dialog.py:87
 msgid "Signum-Stammordner"
 msgstr "Signum root folder"

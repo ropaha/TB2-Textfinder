@@ -21,7 +21,7 @@ def show_resource_catalog(parent):
     body = ttk.Frame(dialog, padding=12)
     body.pack(fill="both", expand=True)
     data = load_catalog()
-    root = tk.StringVar(value=load_option("resource_folder", "") or (data or {}).get("resource_root", ""))
+    root = tk.StringVar(value=load_option("signum_root", "") or (data or {}).get("resource_root", ""))
     status = tk.StringVar()
     ttk.Label(body, text=_("Ressourcenordner (inkl. Unterordner)")).pack(anchor="w")
     row = ttk.Frame(body)
@@ -98,7 +98,7 @@ def show_resource_catalog(parent):
             messagebox.showerror(_("Ressourcenkatalog"), error, parent=dialog)
         else:
             data = result
-            remember_directory("resource_folder", data["resource_root"])
+            remember_directory("signum_root", data["resource_root"])
         refresh()
     def scan():
         nonlocal running

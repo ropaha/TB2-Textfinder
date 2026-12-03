@@ -55,7 +55,7 @@ class App(tk.Tk):
                     child.destroy()
         self.include_ignored.set(load_option("analyzer_include_ignored", False))
         self.resource_enabled.set(load_option("analyzer_resource_enabled", False))
-        self.resource_root.set(load_option("analyzer_resource_root", ""))
+        self.resource_root.set(load_option("signum_root", ""))
         if language_changed:
             self.update_sort_headings()
         self.render_results()
@@ -76,8 +76,8 @@ class App(tk.Tk):
         self.review_summary = tk.StringVar(value="")
         self.resource_enabled = tk.BooleanVar(value=load_option("analyzer_resource_enabled", False))
         bind_option(self.resource_enabled, "analyzer_resource_enabled")
-        self.resource_root = tk.StringVar(value=normalize_path(load_option("analyzer_resource_root", "")))
-        bind_option(self.resource_root, "analyzer_resource_root")
+        self.resource_root = tk.StringVar(value=normalize_path(load_option("signum_root", "")))
+        bind_option(self.resource_root, "signum_root")
         self.resource_details = []
         self.report = None
         self.details = []

@@ -29,3 +29,22 @@ def test_failed_save_preserves_previous_settings(monkeypatch, tmp_path):
     assert not settings.save_options({"language": "it-IT"})
     assert settings.load_settings() == {"language": "de-DE"}
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_signum_root_migrates_legacy_values(monkeypatch, tmp_path):
+    path = tmp_path / "settings.json"
+    monkeypatch.setattr(settings, "settings_path", lambda: path)
+    for old, expected in [
+        ({"resource_folder": "catalog"}, "catalog"),
+        ({"analyzer_resource_root": "analyzer"}, "analyzer"),
+        ({"resource_folder": "catalog", "analyzer_resource_root": "analyzer"}, "analyzer"),
+        ({"resource_folder": "catalog", "analyzer_resource_root": ""}, "catalog"),
+        ({"resource_folder": "catalog", "signum_root": ""}, ""),
+    ]:
+        path.write_text(settings.json.dumps(old), encoding="utf-8")
+        assert settings.load_option("signum_root", "") == expected
+        assert settings.dialog_settings()["signum_root"] == expected
+        assert settings.save_option("signum_root", "new")
+        assert settings.load_option("signum_root", "") == "new"
+        assert all(settings.load_settings()[k] == v for k, v in old.items()
+                   if k != "signum_root")

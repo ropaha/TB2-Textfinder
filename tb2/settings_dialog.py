@@ -84,7 +84,7 @@ def show_settings(parent):
     directory(folders, 0, "folder", _("Suchordner"))
     directory(folders, 1, "export_folder", _("Exportordner"))
     directory(folders, 2, "regression_json_folder", _("JSON-Ordner"))
-    directory(folders, 3, "resource_folder", _("Ressourcenordner"))
+    directory(folders, 3, "signum_root", _("Signum-Stammordner"))
 
     search = tab(_("Suche und Verarbeitung"))
     check(search, 0, "recursive", _("Unterordner einbeziehen"))
@@ -94,7 +94,6 @@ def show_settings(parent):
     analyzer = tab(_("Analyzer"))
     check(analyzer, 0, "analyzer_include_ignored", _("Ignorierte Prüffälle berücksichtigen"))
     check(analyzer, 1, "analyzer_resource_enabled", _("Ressourcen überprüfen"))
-    directory(analyzer, 2, "analyzer_resource_root", _("Signum-Stammordner"))
 
     def save():
         nonlocal result
@@ -103,7 +102,7 @@ def show_settings(parent):
                               else choices[language.get()])
         changes = changed_options(original, values)
         for key in ("folder", "export_folder", "regression_json_folder",
-                    "resource_folder", "analyzer_resource_root"):
+                    "signum_root"):
             if key not in changes or not changes[key]:
                 continue
             try:
