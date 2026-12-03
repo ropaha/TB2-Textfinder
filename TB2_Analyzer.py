@@ -48,8 +48,7 @@ class App(tk.Tk):
         self.details = []
         self.fingerprints = {}
         self.reviews = {}
-        self.review_renderers = {}
-        self.detail_windows = {}
+        self.detail_window = None
         self.sort_column = "version"
         self.sort_descending = False
         self.started_at = None
@@ -158,14 +157,14 @@ class App(tk.Tk):
         return analyzer_review.matching(self.reviews, path, self.fingerprints.get(path))
 
     def show_details(self):
-        warnings = "review"
-        existing = self.detail_windows.get(warnings)
+        existing = self.detail_window
         if existing is not None and existing.winfo_exists():
             existing.lift()
             return
         rows = list(self.details)
         dialog = tk.Toplevel(self)
-        self.detail_windows[warnings] = dialog
+        self.detail_window = dialog
+        dialog.protocol("WM_DELETE_WINDOW", self.close_details)
         title = "Zu prüfende Dateien"
         dialog.title(f"{title} – {APP_TITLE}")
         center_window(dialog, 1050, 550, parent=self)
@@ -250,7 +249,7 @@ class App(tk.Tk):
                 os.startfile(paths[item])
             except (OSError, AttributeError):
                 messagebox.showerror("Öffnen", "Datei konnte nicht geöffnet werden. Bitte Dateizuordnung und Pfad prüfen.", parent=dialog)
-        ttk.Button(footer, text="Schließen", command=dialog.destroy).pack(side="right")
+        ttk.Button(footer, text="Schließen", command=self.close_details).pack(side="right")
         open_button = ttk.Button(footer, text="Öffnen", command=open_file, state="disabled")
         open_button.pack(side="right", padx=(0, 8))
         def toggle_review(checked):
@@ -266,9 +265,7 @@ class App(tk.Tk):
                 messagebox.showerror("Prüfstatus", str(exc), parent=dialog)
                 return
             self.render_results()
-            for flag, refresh in list(self.review_renderers.items()):
-                if self.detail_windows[flag].winfo_exists():
-                    refresh()
+            render()
         undo_button = ttk.Button(footer, text="Ignorieren aufheben", command=lambda: toggle_review(False), state="disabled")
         undo_button.pack(side="right", padx=(0, 8))
         ignore_button = ttk.Button(footer, text="Ignorieren", command=lambda: toggle_review(True), state="disabled")
@@ -282,8 +279,13 @@ class App(tk.Tk):
             undo_button.configure(state="normal" if checked else "disabled")
         tree.bind("<<TreeviewSelect>>", selection_changed)
         tree.bind("<Double-1>", open_file)
-        self.review_renderers[warnings] = render
         render()
+
+    def close_details(self):
+        dialog = self.detail_window
+        self.detail_window = None
+        if dialog is not None and dialog.winfo_exists():
+            dialog.destroy()
 
     def pick(self):
         path = filedialog.askdirectory(parent=self, initialdir=self.folder.get() or None)
@@ -322,11 +324,7 @@ class App(tk.Tk):
         self.report = None
         self.review_summary.set("")
         self.details = []
-        for dialog in self.detail_windows.values():
-            if dialog.winfo_exists():
-                dialog.destroy()
-        self.detail_windows.clear()
-        self.review_renderers.clear()
+        self.close_details()
         self.fingerprints = {}
         self.scan_root = root
         try:
