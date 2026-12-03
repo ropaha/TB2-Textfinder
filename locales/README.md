@@ -23,7 +23,9 @@ nur die daraus erzeugten MO-Dateien ein. MO-Dateien sind generierte Dateien und
 werden nicht versioniert. Für direkte Python-Starts nach Änderungen am Katalog
 `python tools/translations.py compile en` ausführen.
 Die gemeinsame Einstellung `language` in TB2-Textfinder.json akzeptiert
-`de-DE` (Standard) und `en-US`.
+`de-DE` (Standard) und Sprachcodes wie `en-US` oder `fr-FR`.
+Vorhandene kompilierte Kataloge werden automatisch geladen; fehlt ein Katalog,
+bleibt die Oberfläche deutsch. Neue Sprachen benötigen keine Codeänderung.
 Eine Sprachauswahl in der GUI ist noch nicht implementiert.
 
 Mit `python tools/translations.py check` wird die Vorlage auf Aktualität geprüft.

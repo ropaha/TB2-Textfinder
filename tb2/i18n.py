@@ -1,6 +1,7 @@
 """Shared translation interface; German source strings are the fallback."""
 
 import gettext
+import re
 from pathlib import Path
 import sys
 
@@ -16,7 +17,10 @@ _translation = gettext.NullTranslations()
 def set_language(language=DEFAULT_LANGUAGE):
     """Select a language explicitly, falling back to German without a catalog."""
     global _language, _translation
-    language = language.strip().replace("-", "_") or DEFAULT_LANGUAGE
+    if not isinstance(language, str) or not re.fullmatch(r"[a-zA-Z]{2,3}(?:[-_][a-zA-Z]{2})?", language.strip()):
+        language = DEFAULT_LANGUAGE
+    parts = language.strip().replace("-", "_").split("_")
+    language = parts[0].lower() + ("_" + parts[1].upper() if len(parts) == 2 else "")
     if language.split("_", 1)[0].lower() == DEFAULT_LANGUAGE:
         translation = gettext.NullTranslations()
         language = DEFAULT_LANGUAGE
@@ -56,7 +60,14 @@ def initialize_language():
     """Load the shared language preference before constructing the GUI."""
     from tb2.settings import load_option
     language = load_option("language", "de-DE")
-    # Only supported settings are accepted; never interpret arbitrary paths.
-    if language not in ("de-DE", "en-US"):
-        language = "de-DE"
     return set_language(language)
+
+
+def available_languages():
+    """Return German and the languages with compiled catalogs."""
+    languages = {DEFAULT_LANGUAGE}
+    for catalog in LOCALE_DIR.glob("*/LC_MESSAGES/messages.mo"):
+        code = catalog.parent.parent.name
+        if catalog.is_file() and re.fullmatch(r"[a-z]{2,3}(?:_[A-Z]{2})?", code):
+            languages.add(code.replace("_", "-"))
+    return sorted(languages)
