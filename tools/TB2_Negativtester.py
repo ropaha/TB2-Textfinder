@@ -38,7 +38,8 @@ from tkinter import filedialog, messagebox, ttk, font as tkfont
 
 
 MIN_CHARACTERS = 3
-INFO_TEXT = ("Schnell überspringt erkannte JPEG-Daten und kann Textmuster übersehen. Vollständig prüft alle Bytes. "
+def info_text():
+    return tr("Schnell überspringt erkannte JPEG-Daten und kann Textmuster übersehen. Vollständig prüft alle Bytes. "
              "Erkannt: mindestens 3 zusammenhängende Zeichen im bekannten TB2-Muster. "
              "Fragment: 2 Zeichen in passender Struktur – könnte Text enthalten, muss analysiert werden. "
              "Ohne Treffer: enthält vermutlich keinen Text. Dies ist keine sichere Aussage; "
@@ -222,54 +223,54 @@ class App(tk.Tk):
     def _build_ui(self):
         frame = ttk.Frame(self, padding=14)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="Zu prüfender Ordner:").grid(row=0, column=0, sticky="w")
+        ttk.Label(frame, text=tr("Zu prüfender Ordner:")).grid(row=0, column=0, sticky="w")
         self.folder_var = tk.StringVar(value=load_folder())
         self.folder_entry = ttk.Entry(frame, textvariable=self.folder_var)
         self.folder_entry.grid(row=0, column=1, sticky="ew", padx=10)
-        self.folder_button = ttk.Button(frame, text="Ordner wählen …", command=self.choose_folder)
+        self.folder_button = ttk.Button(frame, text=tr("Ordner wählen …"), command=self.choose_folder)
         self.folder_button.grid(row=0, column=2)
         self.mode_var = tk.StringVar(value=filter_label(MODE_KEYS[0]))
-        ttk.Label(frame, text="Prüfmodus:").grid(row=1, column=0, sticky="w")
+        ttk.Label(frame, text=tr("Prüfmodus:")).grid(row=1, column=0, sticky="w")
         self.mode_box = ttk.Combobox(frame, textvariable=self.mode_var,
                                      state="readonly", width=27,
                                      values=tuple(map(filter_label, MODE_KEYS)))
         self.mode_box.grid(row=1, column=1, sticky="w", padx=10)
         self.recursive_var = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive_var, "recursive")
-        self.recursive_check = ttk.Checkbutton(frame, text="Unterordner einbeziehen", variable=self.recursive_var)
+        self.recursive_check = ttk.Checkbutton(frame, text=tr("Unterordner einbeziehen"), variable=self.recursive_var)
         self.recursive_check.grid(
             row=1, column=2, sticky="w", pady=(9, 2))
         self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.search_mode_var, "search_mode")
-        ttk.Label(frame, text="Suchmodus:").grid(row=2, column=0, sticky="w")
+        ttk.Label(frame, text=tr("Suchmodus:")).grid(row=2, column=0, sticky="w")
         mode_options = ttk.Frame(frame)
         mode_options.grid(row=2, column=1, columnspan=2, sticky="w", padx=10, pady=(6, 2))
-        self.fast_radio = ttk.Radiobutton(mode_options, text="Schnell (JPEG überspringen)", variable=self.search_mode_var, value="fast")
+        self.fast_radio = ttk.Radiobutton(mode_options, text=tr("Schnell (JPEG überspringen)"), variable=self.search_mode_var, value="fast")
         self.fast_radio.pack(side="left", padx=(0, 14))
-        self.full_radio = ttk.Radiobutton(mode_options, text="Vollständig (alle Bytes)", variable=self.search_mode_var, value="full")
+        self.full_radio = ttk.Radiobutton(mode_options, text=tr("Vollständig (alle Bytes)"), variable=self.search_mode_var, value="full")
         self.full_radio.pack(side="left")
         actions = ttk.Frame(frame)
         actions.grid(row=3, column=0, columnspan=3, sticky="w", pady=(12, 10))
-        self.scan_button = ttk.Button(actions, text="Ordner prüfen", command=self.scan_or_cancel, state="disabled")
+        self.scan_button = ttk.Button(actions, text=tr("Ordner prüfen"), command=self.scan_or_cancel, state="disabled")
         self.scan_button.pack(side="left")
         self.issues_button = ttk.Button(
-            actions, text="Zugriffsprobleme", command=self.show_access_issues)
+            actions, text=tr("Zugriffsprobleme"), command=self.show_access_issues)
         # Erst nach einer Prüfung mit Zugriffsproblemen sichtbar.
-        self.open_button = ttk.Button(actions, text="Datei öffnen", command=self.open_selected, state="disabled")
+        self.open_button = ttk.Button(actions, text=tr("Datei öffnen"), command=self.open_selected, state="disabled")
         self.open_button.pack(side="left", padx=(8, 0))
-        self.ignore_button = ttk.Button(actions, text="Ignorieren", command=self.toggle_ignore, state="disabled")
+        self.ignore_button = ttk.Button(actions, text=tr("Ignorieren"), command=self.toggle_ignore, state="disabled")
         self.ignore_button.pack(side="left", padx=(8, 0))
-        self.copy_button = ttk.Button(actions, text="Pfade kopieren", command=self.copy_paths, state="disabled")
+        self.copy_button = ttk.Button(actions, text=tr("Pfade kopieren"), command=self.copy_paths, state="disabled")
         self.copy_button.pack(side="left", padx=(8, 0))
-        self.copy_row_button = ttk.Button(actions, text="Zeile kopieren", command=self.copy_selected_rows, state="disabled")
+        self.copy_row_button = ttk.Button(actions, text=tr("Zeile kopieren"), command=self.copy_selected_rows, state="disabled")
         self.copy_row_button.pack(side="left", padx=(8, 0))
-        self.save_button = ttk.Button(actions, text="TXT und ZIP speichern …", command=self.save_report, state="disabled")
+        self.save_button = ttk.Button(actions, text=tr("TXT und ZIP speichern …"), command=self.save_report, state="disabled")
         self.save_button.pack(side="left", padx=(8, 0))
-        self.clear_button = ttk.Button(actions, text="Leeren", command=self.clear, state="disabled")
+        self.clear_button = ttk.Button(actions, text=tr("Leeren"), command=self.clear, state="disabled")
         self.clear_button.pack(side="left", padx=(8, 0))
         self.progress = ttk.Progressbar(frame, mode="determinate")
         self.progress.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(0, 7))
-        self.status_var = tk.StringVar(value="Bereit. Ordner auswählen und Prüfung starten.")
+        self.status_var = tk.StringVar(value=tr("Bereit. Ordner auswählen und Prüfung starten."))
         status_frame = ttk.Frame(frame)
         status_frame.grid(row=5, column=0, columnspan=3, sticky="ew", pady=(0, 8))
         status_label = ttk.Label(status_frame, textvariable=self.status_var, justify="left", anchor="w")
@@ -278,7 +279,7 @@ class App(tk.Tk):
 
         filters = ttk.Frame(frame)
         filters.grid(row=6, column=0, columnspan=3, sticky="ew", pady=(3, 7))
-        ttk.Label(filters, text="Trefferliste filtern:").pack(side="left", padx=(0, 9))
+        ttk.Label(filters, text=tr("Trefferliste filtern:")).pack(side="left", padx=(0, 9))
         self.filter_box = ttk.Combobox(filters, textvariable=self.filter_var, state="disabled",
                                        values=tuple(map(filter_label, self.filter_options)), width=42)
         self.filter_box.pack(side="left")
@@ -292,7 +293,7 @@ class App(tk.Tk):
         self.resource_filter.bind("<<ComboboxSelected>>", self.apply_filter)
         self.mode_box.bind("<<ComboboxSelected>>", self._on_mode_change)
         self.filter_box.bind("<<ComboboxSelected>>", self.apply_filter)
-        self.visible_count_var = tk.StringVar(value="Noch keine Ergebnisse")
+        self.visible_count_var = tk.StringVar(value=tr("Noch keine Ergebnisse"))
         ttk.Label(filters, textvariable=self.visible_count_var).pack(side="left", padx=(14, 0))
         results_frame = ttk.Frame(frame)
         results_frame.grid(row=7, column=0, columnspan=3, sticky="nsew")
@@ -300,13 +301,13 @@ class App(tk.Tk):
         results_frame.rowconfigure(0, weight=1)
         self.tree = ttk.Treeview(results_frame, columns=("category", "path", "detail", "file_version", "exe_version", "resources"), show="headings")
         configure_result_rows(self.tree)
-        self.tree.heading("category", text="Status")
-        self.tree.heading("path", text="Dateipfad")
-        self.tree.heading("detail", text="Hinweis")
-        for column, title in (("file_version", "Dateiversion"), ("exe_version", "Programmversion")):
+        self.tree.heading("category", text=tr("Status"))
+        self.tree.heading("path", text=tr("Dateipfad"))
+        self.tree.heading("detail", text=tr("Hinweis"))
+        for column, title in (("file_version", tr("Dateiversion")), ("exe_version", tr("Programmversion"))):
             self.tree.heading(column, text=title)
             self.tree.column(column, width=120, stretch=False)
-        self.tree.heading("resources", text="Ressourcenstatus")
+        self.tree.heading("resources", text=tr("Ressourcenstatus"))
         self.tree.column("resources", width=260, stretch=False)
         self.tree.column("category", width=150, minwidth=120, stretch=False, anchor="w")
         self.tree.column("path", width=100, minwidth=100, stretch=False, anchor="w")
@@ -326,14 +327,14 @@ class App(tk.Tk):
 
         footer = ttk.Frame(frame)
         footer.grid(row=8, column=0, columnspan=3, sticky="ew", pady=(10, 0))
-        ttk.Button(footer, text="Programm beenden", command=self.request_exit).pack(side="right")
-        ttk.Button(footer, text="Info", command=self.show_info).pack(side="right", padx=(0, 8))
+        ttk.Button(footer, text=tr("Programm beenden"), command=self.request_exit).pack(side="right")
+        ttk.Button(footer, text=tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
 
-        self.resource_button = ttk.Button(footer, text="Ressourcen", command=lambda: show_resource_catalog(self))
+        self.resource_button = ttk.Button(footer, text=tr("Ressourcen"), command=lambda: show_resource_catalog(self))
         self.resource_button.pack(side="right", padx=(0, 8))
-        self.repair_button = ttk.Button(footer, text="Schrifthilfe", command=self.show_font_repair)
+        self.repair_button = ttk.Button(footer, text=tr("Schrifthilfe"), command=self.show_font_repair)
         self.repair_button.pack(side="right", padx=(0, 8))
-        self.selected_repair_button = ttk.Button(footer, text="Schrift reparieren …", command=self.repair_selected_file, state="disabled")
+        self.selected_repair_button = ttk.Button(footer, text=tr("Schrift reparieren …"), command=self.repair_selected_file, state="disabled")
         self.selected_repair_button.pack(side="left")
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(7, weight=1)
@@ -367,16 +368,16 @@ class App(tk.Tk):
         self.scan_totals = None
         self.scan_summary = ""
         self.apply_filter()
-        self.status_var.set("Prüfmodus gewechselt. Bitte Ordner erneut prüfen.")
+        self.status_var.set(tr("Prüfmodus gewechselt. Bitte Ordner erneut prüfen."))
 
     def show_info(self):
-        dialogs.show_info(self, "TB2-Negativtester", INFO_TEXT)
+        dialogs.show_info(self, "TB2-Negativtester", info_text())
 
     def show_access_issues(self):
-        dialogs.show_access_issues(self, "TB2-Negativtester", self.access_issues, "übersprungene Verzeichnisse/Listen")
+        dialogs.show_access_issues(self, "TB2-Negativtester", self.access_issues, tr("übersprungene Verzeichnisse/Listen"))
 
     def choose_folder(self):
-        folder = filedialog.askdirectory(title="Ordner mit TB2-/TBL-Dateien auswählen", initialdir=self.folder_var.get() or None)
+        folder = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder_var.get() or None)
         if folder:
             self.folder_var.set(folder)
             remember_folder(folder)
@@ -388,18 +389,18 @@ class App(tk.Tk):
                 self.scan_button.configure(state="disabled")
                 return
             if self.cancel_scan_event.is_set():
-                self.scan_button.configure(state="disabled", text="Abbruch läuft …")
+                self.scan_button.configure(state="disabled", text=tr("Abbruch läuft …"))
             else:
-                self.scan_button.configure(state="normal", text="Prüfung abbrechen")
+                self.scan_button.configure(state="normal", text=tr("Prüfung abbrechen"))
         else:
             self.scan_button.configure(
                 state="normal" if self.folder_var.get().strip() else "disabled",
-                text="Ordner prüfen")
+                text=tr("Ordner prüfen"))
 
     def request_exit(self):
         """Während einer Prüfung Rückfrage stellen und kontrolliert beenden."""
         if self.exporting:
-            messagebox.showinfo("Export läuft", "Bitte warten, bis TXT und ZIP gespeichert sind.")
+            messagebox.showinfo(tr("Export läuft"), tr("Bitte warten, bis TXT und ZIP gespeichert sind."))
             return
         if not self.scanning:
             self.destroy()
@@ -407,14 +408,14 @@ class App(tk.Tk):
         if self.exit_after_scan:
             return
         if not messagebox.askyesno(
-                "Programm beenden",
-                "Sind Sie sicher, dass Sie die Suche abbrechen und das Programm beenden möchten?",
+                tr("Programm beenden"),
+                tr("Sind Sie sicher, dass Sie die Suche abbrechen und das Programm beenden möchten?"),
                 parent=self):
             return
         self.exit_after_scan = True
         self.cancel_scan_event.set()
         self._update_scan_button()
-        self.status_var.set("Programm wird nach Abbruch der laufenden Arbeit beendet …")
+        self.status_var.set(tr("Programm wird nach Abbruch der laufenden Arbeit beendet …"))
 
     def scan_or_cancel(self):
         """Prüfung starten oder kooperativen Abbruch anfordern."""
@@ -422,7 +423,7 @@ class App(tk.Tk):
             if not self.cancel_scan_event.is_set():
                 self.cancel_scan_event.set()
                 self._update_scan_button()
-                self.status_var.set("Abbruch angefordert – laufender Verzeichniszugriff bzw. aktuelle Datei wird abgeschlossen …")
+                self.status_var.set(tr("Abbruch angefordert – laufender Verzeichniszugriff bzw. aktuelle Datei wird abgeschlossen …"))
             return
         self.start_scan()
 
@@ -439,7 +440,7 @@ class App(tk.Tk):
     def start_scan(self):
         folder_text = self.folder_var.get().strip()
         if not folder_text or not Path(folder_text).is_dir():
-            messagebox.showwarning("Ordner fehlt", "Bitte einen gültigen Ordner auswählen.")
+            messagebox.showwarning(tr("Ordner fehlt"), tr("Bitte einen gültigen Ordner auswählen."))
             return
         if self.scanning:
             return
@@ -469,7 +470,7 @@ class App(tk.Tk):
         self.ignore_button.configure(state="disabled")
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
-        self.status_var.set("Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …")
+        self.status_var.set(tr("Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"))
         threading.Thread(target=self._worker, args=(Path(folder_text), self.recursive_var.get(),
                                                     MODE_KEYS[max(0, self.mode_box.current())], self.search_mode_var.get()),
                          daemon=True).start()
@@ -546,21 +547,19 @@ class App(tk.Tk):
                     _, directories, found = event
                     if not self.cancel_scan_event.is_set():
                         self.status_var.set(
-                            f"Durchsuche Verzeichnisse: {format_number(directories)} Ordner, "
-                            f"{format_number(found)} TB2-/TBL-Datei(en) gefunden …")
+                            tr("Durchsuche Verzeichnisse: {directories} Ordner, {found} TB2-/TBL-Datei(en) gefunden …").format(directories=format_number(directories), found=format_number(found)))
                 elif event[0] == "discovery_done":
                     _, total, directories = event
                     self.progress.stop()
                     self.progress.configure(mode="determinate", maximum=max(total, 1), value=0)
                     if not self.cancel_scan_event.is_set():
                         self.status_var.set(
-                            f"Dateisuche abgeschlossen: {format_number(directories)} Ordner, "
-                            f"{format_number(total)} TB2-/TBL-Datei(en). Prüfung läuft …")
+                            tr("Dateisuche abgeschlossen: {directories} Ordner, {total} TB2-/TBL-Datei(en). Prüfung läuft …").format(directories=format_number(directories), total=format_number(total)))
                 elif event[0] == "progress":
                     _, current, total, name = event
                     self.progress.configure(value=current)
                     if not self.cancel_scan_event.is_set():
-                        self.status_var.set(f"Datei {format_number(current)}/{format_number(total)}: {name}")
+                        self.status_var.set(tr("Datei {current}/{total}: {name}").format(current=format_number(current), total=format_number(total), name=name))
                 elif event[0] == "finished":
                     if self.exit_after_scan:
                         self.destroy()
@@ -597,11 +596,11 @@ class App(tk.Tk):
                     self.access_issues = skipped
                     if skipped:
                         self.issues_button.configure(
-                            text=f"Zugriffsprobleme ({format_number(len(skipped))})")
+                            text=tr("Zugriffsprobleme ({count})").format(count=format_number(len(skipped))))
                         self.issues_button.pack(side="left", padx=(8, 0), after=self.scan_button)
                 elif event[0] == "export_progress":
                     _, current, total = event
-                    self.status_var.set(f"Diagnose-ZIP: {format_number(current)}/{format_number(total)} Dateien verarbeitet …")
+                    self.status_var.set(tr("Diagnose-ZIP: {current}/{total} Dateien verarbeitet …").format(current=format_number(current), total=format_number(total)))
                 elif event[0] == "export_done":
                     _, result, error = event
                     self.exporting = False
@@ -609,10 +608,10 @@ class App(tk.Tk):
                     self._update_scan_button()
                     self.apply_filter()
                     if error:
-                        messagebox.showerror("Export fehlgeschlagen", error)
+                        messagebox.showerror(tr("Export fehlgeschlagen"), error)
                     else:
                         self.status_var.set(result)
-                        messagebox.showinfo("Export abgeschlossen", result)
+                        messagebox.showinfo(tr("Export abgeschlossen"), result)
                 elif event[0] == "worker_error":
                     if self.exit_after_scan:
                         self.destroy()
@@ -622,7 +621,7 @@ class App(tk.Tk):
                     self._set_inputs_locked(False)
                     self.apply_filter()
                     self._update_scan_button()
-                    messagebox.showerror("Prüfung fehlgeschlagen", event[1])
+                    messagebox.showerror(tr("Prüfung fehlgeschlagen"), event[1])
         except queue.Empty:
             pass
         self.after(100, self._poll_events)
@@ -683,19 +682,19 @@ class App(tk.Tk):
         except Exception:
             details = traceback.format_exc()
             print(details, file=sys.stderr)
-            messagebox.showerror("Schriftreparatur – Programmfehler", details, parent=self)
+            messagebox.showerror(tr("Schriftreparatur – Programmfehler"), details, parent=self)
 
     def _repair_selected_file(self):
         paths = self.selected_paths()
         if self.scanning or self.exporting:
-            messagebox.showinfo("Schrift reparieren", "Bitte laufende Prüfung oder Export abwarten.", parent=self)
+            messagebox.showinfo(tr("Schrift reparieren"), tr("Bitte laufende Prüfung oder Export abwarten."), parent=self)
             return
         if len(paths) != 1:
-            messagebox.showinfo("Schrift reparieren", "Bitte genau eine Datei markieren.", parent=self)
+            messagebox.showinfo(tr("Schrift reparieren"), tr("Bitte genau eine Datei markieren."), parent=self)
             return
         catalog = load_catalog()
         if not catalog or ResourceIndex(catalog).digest != getattr(self, "resource_digest", None):
-            messagebox.showinfo("Schrift reparieren", "Bitte zuerst mit dem aktuellen Ressourcenkatalog prüfen.", parent=self)
+            messagebox.showinfo(tr("Schrift reparieren"), tr("Bitte zuerst mit dem aktuellen Ressourcenkatalog prüfen."), parent=self)
             return
         root = Path(catalog["resource_root"]).resolve()
         options = []
@@ -713,19 +712,19 @@ class App(tk.Tk):
                 except (OSError, ValueError) as exc:
                     rejected.append(f"{entry['path']}: {exc}")
         if not options:
-            messagebox.showinfo("Schrift reparieren", "Keine kopierbaren Ersatzkandidaten gefunden.\n\n" + "\n".join(rejected[:8]), parent=self)
+            messagebox.showinfo(tr("Schrift reparieren"), tr("Keine kopierbaren Ersatzkandidaten gefunden.\n\n") + "\n".join(rejected[:8]), parent=self)
             return
 
         def confirm(option, parent):
             reference, entry, source, target = option
-            if not messagebox.askyesno("Fehlende Schrift reparieren",
+            if not messagebox.askyesno(tr("Fehlende Schrift reparieren"),
                 f"Fehlende Schrift:\n{reference}\n\n"
                 f"Vorgeschlagene Ersatzschrift ({entry['reason']}):\n{source}\n\n"
                 f"Inhaltsgleiche vorhandene Kandidaten: {entry['copies']}\n\n"
                 f"Ziel:\n{target}\n\n"
                 "Die historische Identität ist nicht nachgewiesen. Schrift kopieren?",
                 parent=parent, default="no"):
-                self.status_var.set("Schriftreparatur abgebrochen – keine Datei kopiert.")
+                self.status_var.set(tr("Schriftreparatur abgebrochen – keine Datei kopiert."))
                 return
             try:
                 current = load_catalog()
@@ -735,16 +734,16 @@ class App(tk.Tk):
                     raise ValueError("Zielpfad wurde geändert.")
                 copied = copy_font(source, target, entry.get("sha256"))
             except (OSError, ValueError) as exc:
-                messagebox.showerror("Schrift reparieren", str(exc), parent=parent)
+                messagebox.showerror(tr("Schrift reparieren"), str(exc), parent=parent)
                 return
             try:
                 copied["path"] = target.relative_to(root).as_posix()
                 current["resources"][target.suffix[1:].upper()].append(copied)
                 save_catalog(current)
             except (OSError, ValueError, KeyError) as exc:
-                messagebox.showwarning("Schrift reparieren", f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\nBitte Katalog neu erstellen.", parent=parent)
+                messagebox.showwarning(tr("Schrift reparieren"), f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\nBitte Katalog neu erstellen.", parent=parent)
             else:
-                messagebox.showinfo("Schrift reparieren", "Schrift kopiert und SHA256 verifiziert. Katalog ergänzt. Bitte in Signum prüfen und erneut scannen.", parent=parent)
+                messagebox.showinfo(tr("Schrift reparieren"), tr("Schrift kopiert und SHA256 verifiziert. Katalog ergänzt. Bitte in Signum prüfen und erneut scannen."), parent=parent)
             if parent is not self:
                 parent.destroy()
 
@@ -752,24 +751,24 @@ class App(tk.Tk):
             confirm(options[0], self)
             return
         win = tk.Toplevel(self)
-        win.title("Ersatzschrift auswählen")
+        win.title(tr("Ersatzschrift auswählen"))
         win.transient(self)
         frame = ttk.Frame(win, padding=12)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="Bitte einen Ersatzkandidaten auswählen:").pack(anchor="w")
+        ttk.Label(frame, text=tr("Bitte einen Ersatzkandidaten auswählen:")).pack(anchor="w")
         choice = tk.IntVar(value=0)
         for i, (reference, entry, source, target) in enumerate(options):
             ttk.Radiobutton(frame, variable=choice, value=i,
                 text=f"{reference} — {entry['reason']} ({entry['copies']} Kopien)\\n{source}").pack(anchor="w", pady=4)
         buttons = ttk.Frame(frame)
         buttons.pack(fill="x", pady=(10, 0))
-        ttk.Button(buttons, text="Abbrechen", command=win.destroy).pack(side="right")
+        ttk.Button(buttons, text=tr("Abbrechen"), command=win.destroy).pack(side="right")
         def proceed():
             if 0 <= choice.get() < len(options):
                 confirm(options[choice.get()], win)
             else:
-                messagebox.showinfo("Schrift reparieren", "Bitte einen Kandidaten auswählen.", parent=win)
-        ttk.Button(buttons, text="Weiter", command=proceed).pack(side="right", padx=8)
+                messagebox.showinfo(tr("Schrift reparieren"), tr("Bitte einen Kandidaten auswählen."), parent=win)
+        ttk.Button(buttons, text=tr("Weiter"), command=proceed).pack(side="right", padx=8)
         win.update_idletasks()
         center_window(win, win.winfo_reqwidth(), win.winfo_reqheight(), parent=self)
         win.grab_set()
@@ -777,26 +776,26 @@ class App(tk.Tk):
     def show_font_repair(self, selected_path=None):
         catalog = load_catalog()
         if not catalog or ResourceIndex(catalog).digest != getattr(self, "resource_digest", None):
-            messagebox.showinfo("Schrifthilfe", "Bitte zuerst mit dem aktuellen Ressourcenkatalog prüfen.", parent=self)
+            messagebox.showinfo(tr("Schrifthilfe"), tr("Bitte zuerst mit dem aktuellen Ressourcenkatalog prüfen."), parent=self)
             return
         groups = self.resource_results.values() if selected_path is None else [self.resource_results.get(selected_path, [])]
         missing = sorted({ref["path"] for refs in groups
                           for ref in refs if ref["kind"] == "Schrift" and ref["status"] == "not_in_catalog"}, key=str.casefold)
         if not missing:
-            messagebox.showinfo("Schrifthilfe", "Keine fehlenden Schriftreferenzen im Prüfbericht.", parent=self)
+            messagebox.showinfo(tr("Schrifthilfe"), tr("Keine fehlenden Schriftreferenzen im Prüfbericht."), parent=self)
             return
         win = tk.Toplevel(self)
-        win.title("Schrifthilfe – mögliche Ersatzdateien")
+        win.title(tr("Schrifthilfe – mögliche Ersatzdateien"))
         win.geometry("1100x460")
         if selected_path is not None:
-            ttk.Label(win, text=f"Ausgewählte Datei: {selected_path}", wraplength=1000).pack(padx=10, pady=(8, 0))
-        ttk.Label(win, text="Namensähnlichkeit ist kein Identitätsnachweis. SHA256 vergleicht nur vorhandene Kandidaten.").pack(padx=10, pady=8)
+            ttk.Label(win, text=tr("Ausgewählte Datei: {path}").format(path=selected_path), wraplength=1000).pack(padx=10, pady=(8, 0))
+        ttk.Label(win, text=tr("Namensähnlichkeit ist kein Identitätsnachweis. SHA256 vergleicht nur vorhandene Kandidaten.")).pack(padx=10, pady=8)
         frame = ttk.Frame(win)
         frame.pack(fill="both", expand=True, padx=10)
         columns = ("reference", "status", "reason", "path", "size", "hash")
         tree = ttk.Treeview(frame, columns=columns, show="headings", selectmode="extended")
         configure_result_rows(tree)
-        for key, label, width in zip(columns, ("Gesuchte Schrift", "Ressourcenstatus", "Namensabgleich", "Kandidatenpfad", "Bytes", "SHA256"), (240, 260, 200, 400, 80, 460)):
+        for key, label, width in zip(columns, (tr("Gesuchte Schrift"), tr("Ressourcenstatus"), tr("Namensabgleich"), tr("Kandidatenpfad"), tr("Bytes"), "SHA256"), (240, 260, 200, 400, 80, 460)):
             tree.heading(key, text=label)
             tree.column(key, width=width, stretch=False)
         y = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
@@ -828,11 +827,11 @@ class App(tk.Tk):
                     raise OSError("Ungültiger Ressourcenpfad")
                 os.startfile(str(resolved.parent))
             except OSError as exc:
-                messagebox.showerror("Schrifthilfe", str(exc), parent=win)
+                messagebox.showerror(tr("Schrifthilfe"), str(exc), parent=win)
         def repair_selected():
             selected = tree.selection()
             if len(selected) != 1 or selected[0] not in paths:
-                messagebox.showinfo("Schrifthilfe", "Bitte genau einen Kandidaten auswählen.", parent=win)
+                messagebox.showinfo(tr("Schrifthilfe"), tr("Bitte genau einen Kandidaten auswählen."), parent=win)
                 return
             item = selected[0]
             reference, _, reason, _, _, expected_hash = tree.item(item, "values")
@@ -844,7 +843,7 @@ class App(tk.Tk):
                 target = repair_target(root, source, reference)
                 if target.exists():
                     raise FileExistsError(str(target))
-                if not messagebox.askyesno("Fehlende Schriftressource ersetzen",
+                if not messagebox.askyesno(tr("Fehlende Schriftressource ersetzen"),
                     f"Gesuchte Schrift (nicht im Katalog):\n{reference}\n\n"
                     f"Vorhandene Schrift ({reason}):\n{source}\n\n"
                     f"Ziel der Kopie:\n{target}\n\n"
@@ -853,17 +852,17 @@ class App(tk.Tk):
                     return
                 entry = copy_font(source, target, expected_hash)
             except (OSError, ValueError) as exc:
-                messagebox.showerror("Schrifthilfe", str(exc), parent=win)
+                messagebox.showerror(tr("Schrifthilfe"), str(exc), parent=win)
                 return
             try:
                 entry["path"] = target.relative_to(root).as_posix()
                 current["resources"][target.suffix[1:].upper()].append(entry)
                 save_catalog(current)
             except (OSError, ValueError, KeyError) as exc:
-                messagebox.showwarning("Schrifthilfe", f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\nBitte Katalog neu erstellen.", parent=win)
+                messagebox.showwarning(tr("Schrifthilfe"), f"Kopie verifiziert, Katalogaktualisierung fehlgeschlagen: {exc}\nBitte Katalog neu erstellen.", parent=win)
                 win.destroy()
                 return
-            messagebox.showinfo("Schrifthilfe", "Schrift kopiert und SHA256 verifiziert. Katalog ergänzt. Bitte in Signum prüfen und anschließend einen neuen Prüflauf starten.", parent=win)
+            messagebox.showinfo(tr("Schrifthilfe"), tr("Schrift kopiert und SHA256 verifiziert. Katalog ergänzt. Bitte in Signum prüfen und anschließend einen neuen Prüflauf starten."), parent=win)
             win.destroy()
 
         for index, item in enumerate(tree.get_children()):
@@ -887,9 +886,9 @@ class App(tk.Tk):
         tree.bind("<Double-1>", open_folder)
         buttons = ttk.Frame(win)
         buttons.pack(fill="x", padx=10, pady=10)
-        ttk.Button(buttons, text="Schließen", command=win.destroy).pack(side="right")
-        ttk.Button(buttons, text="Schrift kopieren", command=repair_selected).pack(side="right", padx=(0, 8))
-        ttk.Button(buttons, text="Ordner öffnen", command=open_folder).pack(side="right", padx=(0, 8))
+        ttk.Button(buttons, text=tr("Schließen"), command=win.destroy).pack(side="right")
+        ttk.Button(buttons, text=tr("Schrift kopieren"), command=repair_selected).pack(side="right", padx=(0, 8))
+        ttk.Button(buttons, text=tr("Ordner öffnen"), command=open_folder).pack(side="right", padx=(0, 8))
 
     def resource_value(self, path):
         refs = self.resource_results.get(path, [])
@@ -939,7 +938,7 @@ class App(tk.Tk):
             if path in selected_paths:
                 self.tree.selection_add(iid)
         self._fit_result_columns()
-        self.visible_count_var.set(f"{format_number(len(visible))} von {format_number(len(self.rows))} angezeigt")
+        self.visible_count_var.set(tr("{visible} von {total} angezeigt").format(visible=format_number(len(visible)), total=format_number(len(self.rows))))
         self.clear_button.configure(state="normal" if self.rows and not self.scanning and not self.exporting else "disabled")
         state = "normal" if self.rows and not self.scanning and not self.exporting else "disabled"
         self.copy_button.configure(state=state)
@@ -982,7 +981,7 @@ class App(tk.Tk):
         self.copy_row_button.configure(state="normal" if paths and not self.scanning else "disabled")
         self.ignore_button.configure(
             state="normal" if uniform else "disabled",
-            text="Ignorieren aufheben" if uniform and True in states else "Ignorieren")
+            text=tr("Ignorieren aufheben") if uniform and True in states else tr("Ignorieren"))
 
     def copy_selected_rows(self, _event=None):
         """Vollstaendige Ergebniszeilen einschliesslich ungekürztem Hinweis kopieren."""
@@ -995,7 +994,7 @@ class App(tk.Tk):
         if lines:
             self.clipboard_clear()
             self.clipboard_append("\n".join(lines))
-            self.status_var.set(f"{format_number(len(lines))} vollständige Ergebniszeile(n) kopiert.")
+            self.status_var.set(tr("{count} vollständige Ergebniszeile(n) kopiert.").format(count=format_number(len(lines))))
 
     def toggle_ignore(self):
         paths = self.selected_paths()
@@ -1006,7 +1005,7 @@ class App(tk.Tk):
         try:
             tb2_ignore.toggle(paths, should_ignore, self.scan_root)
         except (OSError, ValueError) as exc:
-            messagebox.showerror("Ignorierliste nicht gespeichert", str(exc))
+            messagebox.showerror(tr("Ignorierliste nicht gespeichert"), str(exc))
             return
         keys = {self._path_key(Path(path)) for path in paths}
         self.ignored_paths = (self.ignored_paths | keys if should_ignore
@@ -1035,22 +1034,22 @@ class App(tk.Tk):
 
     def open_path(self, path):
         if not Path(path).is_file():
-            messagebox.showerror("Datei nicht gefunden", f"Datei nicht erreichbar:\n\n{path}")
+            messagebox.showerror(tr("Datei nicht gefunden"), tr("Datei nicht erreichbar:\n\n{path}").format(path=path))
             return
         try:
             if not hasattr(os, "startfile"):
-                messagebox.showerror("Nicht verfügbar", "Das Öffnen über Dateizuordnung benötigt Windows.")
+                messagebox.showerror(tr("Nicht verfügbar"), tr("Das Öffnen über Dateizuordnung benötigt Windows."))
                 return
             os.startfile(path)
         except OSError as exc:
-            messagebox.showerror("Öffnen fehlgeschlagen", str(exc))
+            messagebox.showerror(tr("Öffnen fehlgeschlagen"), str(exc))
 
     def copy_paths(self):
         paths = [row[1] for row in self.filtered_rows()]
         if paths:
             self.clipboard_clear()
             self.clipboard_append("\n".join(paths))
-            self.status_var.set(f"{format_number(len(paths))} Pfad/Pfade kopiert.")
+            self.status_var.set(tr("{count} Pfad/Pfade kopiert.").format(count=format_number(len(paths))))
 
     def _report_text(self):
         """Der vollständige Bericht bleibt unabhängig von Filter und ZIP-Limit."""
@@ -1086,34 +1085,34 @@ class App(tk.Tk):
         if self.scanning or self.exporting or self.scan_totals is None:
             return
         consent = messagebox.askyesno(
-            "Datenschutzhinweis – Export",
-            "Die von Ihnen exportierten Daten könnten personenbezogene Daten "
+            tr("Datenschutzhinweis – Export"),
+            tr("Die von Ihnen exportierten Daten könnten personenbezogene Daten "
             "enthalten.\n\nSind Sie sicher, dass Sie die Funktion ausführen "
             "möchten?\n\nEine unzulässige Verarbeitung oder Weitergabe "
-            "könnte gegen die Datenschutz-Grundverordnung (DSGVO) verstoßen.",
+            "könnte gegen die Datenschutz-Grundverordnung (DSGVO) verstoßen."),
             icon="warning", default="no", parent=self)
         if not consent:
             return
         options = tk.Toplevel(self)
-        options.title("Diagnose-ZIP – Exportoptionen")
+        options.title(tr("Diagnose-ZIP – Exportoptionen"))
         options.transient(self)
-        scope = tk.StringVar(value="all")
+        scope = tk.StringVar(value=tr("all"))
         deduplicate = tk.BooleanVar(value=True)
         accepted = []
         panel = ttk.Frame(options, padding=16)
         panel.pack(fill="both", expand=True)
-        ttk.Label(panel, text="Dateien im Diagnose-ZIP").pack(anchor="w")
-        ttk.Radiobutton(panel, text="Alle auffälligen Dateien", variable=scope, value="all").pack(anchor="w")
-        ttk.Radiobutton(panel, text="Nur gefilterte Dateien", variable=scope, value="filtered").pack(anchor="w")
-        ttk.Checkbutton(panel, text="Inhaltsgleiche Duplikate überspringen (SHA-256)", variable=deduplicate).pack(anchor="w", pady=8)
-        ttk.Label(panel, text="Der TXT-Bericht bleibt vollständig.").pack(anchor="w")
+        ttk.Label(panel, text=tr("Dateien im Diagnose-ZIP")).pack(anchor="w")
+        ttk.Radiobutton(panel, text=tr("Alle auffälligen Dateien"), variable=scope, value="all").pack(anchor="w")
+        ttk.Radiobutton(panel, text=tr("Nur gefilterte Dateien"), variable=scope, value="filtered").pack(anchor="w")
+        ttk.Checkbutton(panel, text=tr("Inhaltsgleiche Duplikate überspringen (SHA-256)"), variable=deduplicate).pack(anchor="w", pady=8)
+        ttk.Label(panel, text=tr("Der TXT-Bericht bleibt vollständig.")).pack(anchor="w")
         buttons = ttk.Frame(panel)
         buttons.pack(fill="x", pady=(12, 0))
         def accept():
             accepted.append((scope.get(), deduplicate.get()))
             options.destroy()
-        ttk.Button(buttons, text="Weiter", command=accept).pack(side="right")
-        ttk.Button(buttons, text="Abbrechen", command=options.destroy).pack(side="right", padx=8)
+        ttk.Button(buttons, text=tr("Weiter"), command=accept).pack(side="right")
+        ttk.Button(buttons, text=tr("Abbrechen"), command=options.destroy).pack(side="right", padx=8)
         options.update_idletasks()
         center_window(options, options.winfo_reqwidth(), options.winfo_reqheight(), parent=self)
         options.grab_set()
@@ -1122,15 +1121,15 @@ class App(tk.Tk):
             return
         export_scope, skip_duplicates = accepted[0]
         destination = filedialog.asksaveasfilename(
-            title="TXT und Diagnose-ZIP speichern", defaultextension=".txt",
-            filetypes=[("Textdatei", "*.txt")],
+            title=tr("TXT und Diagnose-ZIP speichern"), defaultextension=".txt",
+            filetypes=[(tr("Textdatei"), "*.txt")],
             initialfile="TB2_Negativtester_Bericht.txt", initialdir=load_export_folder() or None, parent=self)
         if not destination:
             return
         txt_path = Path(destination).with_suffix(".txt")
         zip_path = txt_path.with_suffix(".zip")
         if zip_path.exists() and not messagebox.askyesno(
-                "ZIP überschreiben?",
+                tr("ZIP überschreiben?"),
                 f"Die ZIP-Datei existiert bereits:\n{zip_path}\n\nÜberschreiben?",
                 icon="warning", default="no", parent=self):
             return
@@ -1141,7 +1140,7 @@ class App(tk.Tk):
         self._set_inputs_locked(True)
         self._update_scan_button()
         self.apply_filter()
-        self.status_var.set("TXT und Diagnose-ZIP werden erstellt …")
+        self.status_var.set(tr("TXT und Diagnose-ZIP werden erstellt …"))
         threading.Thread(
             target=self._export_worker,
             args=(txt_path, zip_path, report, rows, root, frozenset(self.ignored_paths), skip_duplicates, export_scope),
@@ -1276,7 +1275,7 @@ class App(tk.Tk):
         self.open_button.configure(state="disabled")
         self.ignore_button.configure(state="disabled")
         self.save_button.configure(state="disabled")
-        self.status_var.set("Ergebnisliste geleert.")
+        self.status_var.set(tr("Ergebnisliste geleert."))
 
 
 if __name__ == "__main__":
