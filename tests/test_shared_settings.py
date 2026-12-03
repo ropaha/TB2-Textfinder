@@ -67,3 +67,18 @@ def test_failed_migration_keeps_original_file(monkeypatch, tmp_path):
     assert settings.load_settings() == {"signum_root": "analyzer", "future_key": 42}
     assert settings.json.loads(path.read_text(encoding="utf-8")) == old
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_export_folder_migrates_legacy_json_folder(monkeypatch, tmp_path):
+    path = tmp_path / "settings.json"
+    monkeypatch.setattr(settings, "settings_path", lambda: path)
+    for old, expected in [
+        ({"regression_json_folder": "json"}, "json"),
+        ({"export_folder": "export", "regression_json_folder": "json"}, "export"),
+        ({"export_folder": "", "regression_json_folder": "json"}, "json"),
+    ]:
+        path.write_text(settings.json.dumps({**old, "future_key": 42}), encoding="utf-8")
+        assert settings.dialog_settings()["export_folder"] == expected
+        assert settings.json.loads(path.read_text(encoding="utf-8")) == {
+            "export_folder": expected, "future_key": 42,
+        }

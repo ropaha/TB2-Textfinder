@@ -83,8 +83,7 @@ def show_settings(parent):
     folders = tab(_("Verzeichnisse"))
     directory(folders, 0, "folder", _("Suchordner"))
     directory(folders, 1, "export_folder", _("Exportordner"))
-    directory(folders, 2, "regression_json_folder", _("JSON-Ordner"))
-    directory(folders, 3, "signum_root", _("Signum-Stammordner"))
+    directory(folders, 2, "signum_root", _("Signum-Stammordner"))
 
     search = tab(_("Suche und Verarbeitung"))
     check(search, 0, "recursive", _("Unterordner einbeziehen"))
@@ -101,7 +100,7 @@ def show_settings(parent):
         values["language"] = (original["language"] if language.get() == selected
                               else choices[language.get()])
         changes = changed_options(original, values)
-        for key in ("folder", "export_folder", "regression_json_folder",
+        for key in ("folder", "export_folder",
                     "signum_root"):
             if key not in changes or not changes[key]:
                 continue

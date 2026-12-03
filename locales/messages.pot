@@ -33,7 +33,7 @@ msgstr ""
 msgid " | Geprüfte Dokumente: {count}"
 msgstr ""
 
-#: TB2_Analyzer.py:105 TB2_Textcounter.py:238 tb2/settings_dialog.py:129 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
+#: TB2_Analyzer.py:105 TB2_Textcounter.py:238 tb2/settings_dialog.py:128 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
 msgid "Abbrechen"
 msgstr ""
 
@@ -187,7 +187,7 @@ msgstr ""
 msgid "Bitte einen Suchtext eingeben."
 msgstr ""
 
-#: TB2_Analyzer.py:323 TB2_Textcounter.py:231 TB2_Textfinder.py:535 tb2/settings_dialog.py:116 tools/TB2_Negativtester.py:510
+#: TB2_Analyzer.py:323 TB2_Textcounter.py:231 TB2_Textfinder.py:535 tb2/settings_dialog.py:115 tools/TB2_Negativtester.py:510
 msgid "Bitte einen gültigen Ordner auswählen."
 msgstr ""
 
@@ -558,7 +558,7 @@ msgstr ""
 msgid "Gezählt"
 msgstr ""
 
-#: tb2/settings_dialog.py:92
+#: tb2/settings_dialog.py:91
 msgid "Groß-/Kleinschreibung beachten"
 msgstr ""
 
@@ -594,7 +594,7 @@ msgstr ""
 msgid "Ignorierte Dateien"
 msgstr ""
 
-#: tb2/settings_dialog.py:95
+#: tb2/settings_dialog.py:94
 msgid "Ignorierte Prüffälle berücksichtigen"
 msgstr ""
 
@@ -807,7 +807,7 @@ msgstr ""
 msgid "Noch ohne Prüfsummen – bitte neu erfassen."
 msgstr ""
 
-#: tb2/settings_dialog.py:91
+#: tb2/settings_dialog.py:90
 msgid "Nur ganze Wörter"
 msgstr ""
 
@@ -996,7 +996,7 @@ msgstr ""
 msgid "Ressourcen erfassen"
 msgstr ""
 
-#: tb2/settings_dialog.py:96
+#: tb2/settings_dialog.py:95
 msgid "Ressourcen überprüfen"
 msgstr ""
 
@@ -1145,11 +1145,11 @@ msgstr ""
 msgid "Sonstige Warnung"
 msgstr ""
 
-#: tb2/settings_dialog.py:130 tools/Signum_Regressiontester.py:551
+#: tb2/settings_dialog.py:129 tools/Signum_Regressiontester.py:551
 msgid "Speichern"
 msgstr ""
 
-#: TB2_Textfinder.py:806 tb2/settings_dialog.py:121
+#: TB2_Textfinder.py:806 tb2/settings_dialog.py:120
 msgid "Speichern fehlgeschlagen"
 msgstr ""
 
@@ -1282,7 +1282,7 @@ msgstr ""
 msgid "Unbekanntes Schriftformat (Textcounter)"
 msgstr ""
 
-#: tb2/settings_dialog.py:90
+#: tb2/settings_dialog.py:89
 msgid "Unterordner einbeziehen"
 msgstr ""
 
@@ -1583,7 +1583,7 @@ msgstr ""
 msgid "übersprungene Verzeichnisse/Listen"
 msgstr ""
 
-#: TB2_Textfinder.py:453 tb2/settings_dialog.py:34 tb2/settings_dialog.py:115 tb2/settings_dialog.py:121 TB2_Textcounter.py:164 TB2_Analyzer.py:135 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
+#: TB2_Textfinder.py:453 tb2/settings_dialog.py:34 tb2/settings_dialog.py:114 tb2/settings_dialog.py:120 TB2_Textcounter.py:164 TB2_Analyzer.py:135 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
 msgid "Einstellungen"
 msgstr ""
 
@@ -1607,18 +1607,14 @@ msgstr ""
 msgid "Exportordner"
 msgstr ""
 
-#: tb2/settings_dialog.py:86
-msgid "JSON-Ordner"
-msgstr ""
-
-#: tb2/settings_dialog.py:89
+#: tb2/settings_dialog.py:88
 msgid "Suche und Verarbeitung"
 msgstr ""
 
-#: tb2/settings_dialog.py:94
+#: tb2/settings_dialog.py:93
 msgid "Analyzer"
 msgstr ""
 
-#: tb2/settings_dialog.py:87
+#: tb2/settings_dialog.py:86
 msgid "Signum-Stammordner"
 msgstr ""

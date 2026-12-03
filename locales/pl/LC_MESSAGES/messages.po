@@ -34,7 +34,7 @@ msgstr " | Czas: {seconds} s"
 msgid " | Geprüfte Dokumente: {count}"
 msgstr " | Sprawdzone dokumenty: {count}"
 
-#: TB2_Analyzer.py:105 TB2_Textcounter.py:238 tb2/settings_dialog.py:129 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
+#: TB2_Analyzer.py:105 TB2_Textcounter.py:238 tb2/settings_dialog.py:128 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
 msgid "Abbrechen"
 msgstr "Anuluj"
 
@@ -188,7 +188,7 @@ msgstr "Wybierz folder."
 msgid "Bitte einen Suchtext eingeben."
 msgstr "Wpisz szukany tekst."
 
-#: TB2_Analyzer.py:323 TB2_Textcounter.py:231 TB2_Textfinder.py:535 tb2/settings_dialog.py:116 tools/TB2_Negativtester.py:510
+#: TB2_Analyzer.py:323 TB2_Textcounter.py:231 TB2_Textfinder.py:535 tb2/settings_dialog.py:115 tools/TB2_Negativtester.py:510
 msgid "Bitte einen gültigen Ordner auswählen."
 msgstr "Wybierz prawidłowy folder."
 
@@ -559,7 +559,7 @@ msgstr "Szukany tekst:"
 msgid "Gezählt"
 msgstr "Zliczono"
 
-#: tb2/settings_dialog.py:92
+#: tb2/settings_dialog.py:91
 msgid "Groß-/Kleinschreibung beachten"
 msgstr "Uwzględnij wielkość liter"
 
@@ -595,7 +595,7 @@ msgstr "Ignorowane"
 msgid "Ignorierte Dateien"
 msgstr "Ignorowane pliki"
 
-#: tb2/settings_dialog.py:95
+#: tb2/settings_dialog.py:94
 msgid "Ignorierte Prüffälle berücksichtigen"
 msgstr "Uwzględnij ignorowane przypadki"
 
@@ -808,7 +808,7 @@ msgstr "Nie zakończono jeszcze wyszukiwania."
 msgid "Noch ohne Prüfsummen – bitte neu erfassen."
 msgstr "Brak sum kontrolnych – utwórz katalog ponownie."
 
-#: tb2/settings_dialog.py:91
+#: tb2/settings_dialog.py:90
 msgid "Nur ganze Wörter"
 msgstr "Tylko całe słowa"
 
@@ -997,7 +997,7 @@ msgstr "Zasoby"
 msgid "Ressourcen erfassen"
 msgstr "Zbierz zasoby"
 
-#: tb2/settings_dialog.py:96
+#: tb2/settings_dialog.py:95
 msgid "Ressourcen überprüfen"
 msgstr "Sprawdź zasoby"
 
@@ -1146,11 +1146,11 @@ msgstr "Czy na pewno anulować wyszukiwanie i zamknąć program?"
 msgid "Sonstige Warnung"
 msgstr "Inne ostrzeżenie"
 
-#: tb2/settings_dialog.py:130 tools/Signum_Regressiontester.py:551
+#: tb2/settings_dialog.py:129 tools/Signum_Regressiontester.py:551
 msgid "Speichern"
 msgstr "Zapisz"
 
-#: TB2_Textfinder.py:806 tb2/settings_dialog.py:121
+#: TB2_Textfinder.py:806 tb2/settings_dialog.py:120
 msgid "Speichern fehlgeschlagen"
 msgstr "Zapisywanie nie powiodło się"
 
@@ -1283,7 +1283,7 @@ msgstr "Nieznany format czcionki"
 msgid "Unbekanntes Schriftformat (Textcounter)"
 msgstr "Nieznany format czcionki (Textcounter)"
 
-#: tb2/settings_dialog.py:90
+#: tb2/settings_dialog.py:89
 msgid "Unterordner einbeziehen"
 msgstr "Uwzględnij podfoldery"
 
@@ -1584,7 +1584,7 @@ msgstr "pominięte foldery"
 msgid "übersprungene Verzeichnisse/Listen"
 msgstr "pominięte foldery/listy"
 
-#: TB2_Textfinder.py:453 tb2/settings_dialog.py:34 tb2/settings_dialog.py:115 tb2/settings_dialog.py:121 TB2_Textcounter.py:164 TB2_Analyzer.py:135 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
+#: TB2_Textfinder.py:453 tb2/settings_dialog.py:34 tb2/settings_dialog.py:114 tb2/settings_dialog.py:120 TB2_Textcounter.py:164 TB2_Analyzer.py:135 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
 msgid "Einstellungen"
 msgstr "Ustawienia"
 
@@ -1608,18 +1608,14 @@ msgstr "Folder wyszukiwania"
 msgid "Exportordner"
 msgstr "Folder eksportu"
 
-#: tb2/settings_dialog.py:86
-msgid "JSON-Ordner"
-msgstr "Folder JSON"
-
-#: tb2/settings_dialog.py:89
+#: tb2/settings_dialog.py:88
 msgid "Suche und Verarbeitung"
 msgstr "Wyszukiwanie i przetwarzanie"
 
-#: tb2/settings_dialog.py:94
+#: tb2/settings_dialog.py:93
 msgid "Analyzer"
 msgstr "Analyzer"
 
-#: tb2/settings_dialog.py:87
+#: tb2/settings_dialog.py:86
 msgid "Signum-Stammordner"
 msgstr "Folder główny Signum"

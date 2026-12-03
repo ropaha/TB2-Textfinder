@@ -27,14 +27,14 @@ def _read_settings():
 
 def load_settings():
     data = _read_settings()
-    migrated = migrate_signum_root(data)
+    migrated = migrate_directory_settings(data)
     if migrated != data:
         _write_settings(migrated)
     return migrated
 
 
-def migrate_signum_root(data):
-    """Consolidate legacy directory keys, preferring the Analyzer root."""
+def migrate_directory_settings(data):
+    """Consolidate legacy directory keys, preferring the Analyzer root and export folder."""
     result = dict(data)
     if not isinstance(result.get("signum_root"), str):
         for key in ("analyzer_resource_root", "resource_folder"):
@@ -44,6 +44,10 @@ def migrate_signum_root(data):
                 break
     for key in ("analyzer_resource_root", "resource_folder"):
         result.pop(key, None)
+    legacy_export = result.pop("regression_json_folder", None)
+    if not isinstance(result.get("export_folder"), str) or not result["export_folder"].strip():
+        if isinstance(legacy_export, str) and legacy_export.strip():
+            result["export_folder"] = legacy_export
     return result
 
 def load_folder():
@@ -52,13 +56,6 @@ def load_folder():
 
 def remember_folder(folder):
     remember_directory("folder", folder)
-
-def load_json_folder():
-    folder = load_settings().get("regression_json_folder", "")
-    return folder if isinstance(folder, str) and folder and Path(folder).is_dir() else ""
-
-def remember_json_folder(folder):
-    remember_directory("regression_json_folder", folder)
 
 def load_export_folder():
     folder = load_settings().get("export_folder", "")
@@ -98,9 +95,9 @@ def save_option(key, value):
 
 def save_options(values):
     """Merge settings and replace the JSON file in one atomic write."""
-    data = migrate_signum_root(_read_settings())
+    data = migrate_directory_settings(_read_settings())
     data.update(values)
-    return _write_settings(migrate_signum_root(data))
+    return _write_settings(migrate_directory_settings(data))
 
 
 def _write_settings(data):
@@ -132,7 +129,6 @@ SETTINGS_DEFAULTS = {
     "recursive": True,
     "search_mode": "fast",
     "export_folder": "",
-    "regression_json_folder": "",
     "signum_root": "",
     "analyzer_include_ignored": False,
     "analyzer_resource_enabled": False,

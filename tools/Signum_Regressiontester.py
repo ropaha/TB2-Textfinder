@@ -30,7 +30,7 @@ from tb2.result_rows import configure_result_rows, row_tags
 from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_catalog import load_catalog
 from tb2.resource_validation import ResourceIndex
-from tb2.settings import load_folder, remember_folder, load_json_folder, remember_json_folder, load_option, bind_option
+from tb2.settings import load_folder, remember_folder, load_export_folder, remember_export_folder, load_option, bind_option
 
 def parser_hashes():
     base = Path(__file__).resolve().parents[1]
@@ -453,7 +453,7 @@ class App(tk.Tk):
         remember_folder(root)
         old = None
         if comparison:
-            p = filedialog.askopenfilename(filetypes=[("JSON","*.json")], initialdir=load_json_folder() or None)
+            p = filedialog.askopenfilename(filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None)
             if not p: return
             try:
                 with open(p,encoding="utf-8") as f: old = json.load(f)
@@ -472,7 +472,7 @@ class App(tk.Tk):
                         default="no", parent=self,
                     ):
                         return
-                remember_json_folder(Path(p).resolve().parent)
+                remember_export_folder(Path(p).resolve().parent)
             except Exception as e:
                 messagebox.showerror(tr("Referenz"),str(e))
                 return
@@ -541,11 +541,11 @@ class App(tk.Tk):
             pass
         self.after(100,self.poll)
     def export(self, compact=False):
-        p = filedialog.asksaveasfilename(defaultextension=".json",filetypes=[("JSON","*.json")], initialdir=load_json_folder() or None)
+        p = filedialog.asksaveasfilename(defaultextension=".json",filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None)
         if p:
             try:
                 save_new(p,self.source,compact_report(self.result) if compact else self.result)
-                remember_json_folder(Path(p).resolve().parent)
+                remember_export_folder(Path(p).resolve().parent)
                 self.status_localized.set(lambda p=p: tr("Gespeichert: {path}").format(path=p))
             except Exception as e:
                 messagebox.showerror(tr("Speichern"),str(e))
