@@ -22,6 +22,8 @@ def show_resources(parent, report, details):
     body.pack(fill="both", expand=True)
     counts = report["resource_counts"]
     labels = resource_labels()
+    kinds = {"Schrift": tr("Schrift"), "Stein": tr("Stein"),
+             "Ornament": tr("Ornament"), "Baustein": tr("Baustein")}
     summary = " | ".join(f"{label}: {counts.get(key, 0)}" for key, label in labels.items())
     ttk.Label(body, text=tr("{summary} (Referenzen)").format(summary=summary)).pack(anchor="w")
     if report["resource_errors"] or not report["complete"]:
@@ -44,7 +46,7 @@ def show_resources(parent, report, details):
     tree.pack(fill="both", expand=True, pady=8)
     paths = {}
     for i, ((kind, _, status), (name, files)) in enumerate(sorted(groups.items())):
-        item = tree.insert("", "end", text=name, values=(tr(kind), labels[status], len(files)), tags=row_tags(i))
+        item = tree.insert("", "end", text=name, values=(kinds.get(kind, kind), labels[status], len(files)), tags=row_tags(i))
         for path in sorted(files, key=str.casefold):
             child = tree.insert(item, "end", text=path)
             paths[child] = path
