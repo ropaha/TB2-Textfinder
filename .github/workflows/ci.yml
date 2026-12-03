@@ -30,8 +30,15 @@ jobs:
       - name: Check translation template
         if: matrix.python-version == '3.12'
         run: python tools/translations.py check
-      - name: Compile English translation
-        run: python tools/translations.py compile en
+      - name: Compile translation catalogs
+        shell: pwsh
+        run: |
+          Get-ChildItem locales -Directory | ForEach-Object {
+            if (Test-Path (Join-Path $_.FullName "LC_MESSAGES/messages.po")) {
+              python tools/translations.py compile $_.Name
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          }
       - name: Run unit tests
         run: python -m pytest -q
 
