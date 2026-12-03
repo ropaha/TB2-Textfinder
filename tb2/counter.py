@@ -3,6 +3,21 @@ from tb2.muster import extract_counter_lines
 
 SPACE_CODE = 0xFA
 
+
+def count_glyphs(glyphs):
+    """Count glyphs excluding Signum spaces."""
+    return sum(c != SPACE_CODE for c in glyphs)
+
+
+def add_font_count(counts, font, glyphs):
+    """Accumulate one line, retaining zero-count font entries."""
+    counts[font.upper()] += count_glyphs(glyphs)
+
+
+def count_characters(lines):
+    """Count all non-space glyphs across extracted lines."""
+    return sum(count_glyphs(glyphs) for _, glyphs in lines)
+
 def counter_lines(data, mode, *, spans=None):
     if mode != "fast":
         return extract_counter_lines(data)

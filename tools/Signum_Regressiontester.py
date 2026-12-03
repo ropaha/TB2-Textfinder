@@ -13,7 +13,7 @@ from tkinter import ttk, filedialog, messagebox
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tb2.metadata import extract_metadata, summarize_metadata
-from tb2.counter import counter_lines, SPACE_CODE
+from tb2.counter import counter_lines, add_font_count
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.muster import historical_resource_document
@@ -115,7 +115,7 @@ def scan(root, mode, stop, notify):
             counts = Counter()
             sequence = hashlib.sha256()
             for font, glyphs in lines:
-                counts[font.upper()] += sum(c != SPACE_CODE for c in glyphs)
+                add_font_count(counts, font, glyphs)
                 sequence.update(json.dumps([font.upper(), list(glyphs)], ensure_ascii=True, separators=(",", ":")).encode("ascii"))
                 sequence.update(b"\n")
             row.update(fonts=dict(counts), lines=len(lines), warnings=warnings,

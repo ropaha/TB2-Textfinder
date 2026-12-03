@@ -4,7 +4,7 @@ from pathlib import Path
 from threading import Event
 import hashlib
 
-from tb2.counter import counter_lines, SPACE_CODE
+from tb2.counter import counter_lines, count_characters
 from tb2.metadata import extract_metadata
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
@@ -66,7 +66,7 @@ def analyze(root, stop=None, progress=None, *, details=None, fingerprints=None, 
                     resource_counts[ref["status"]] += 1
                     if resource_details is not None and ref["status"] not in ("found", "system_font"):
                         resource_details.append((str(path.absolute()), ref))
-            chars = sum(sum(c != SPACE_CODE for c in glyphs) for _, glyphs in lines)
+            chars = count_characters(lines)
             group["characters"] += chars
             group["lines"] += len(lines)
             group["with_warnings"] += bool(warnings)

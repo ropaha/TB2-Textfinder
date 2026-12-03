@@ -20,7 +20,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk, messagebox
 from tb2.muster import historical_resource_document
-from tb2.counter import counter_lines, SPACE_CODE
+from tb2.counter import counter_lines, add_font_count
 
 def scan(root, recursive, stop, events, mode="fast"):
     counts = Counter()
@@ -46,7 +46,7 @@ def scan(root, recursive, stop, events, mode="fast"):
                 if warnings or (not lines and resources is None):
                     uncertain += 1
                 for font, glyphs in lines:
-                    counts[font.upper()] += sum(c != SPACE_CODE for c in glyphs)
+                    add_font_count(counts, font, glyphs)
             except Exception as exc:
                 errors += 1
                 events.put(("error", f"{path}: {exc}"))
