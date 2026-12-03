@@ -10,14 +10,15 @@ from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.analyzer_resources import inventory_resources, check_resources
 from tb2.resource_validation import ResourceIndex
+from tb2.i18n import N_
 
 
 WARNING_LABELS = {
-    "unknown_font_format": "Kein bekanntes Schriftformat",
-    "incomplete_historical_line": "Historische Zeile unvollständig",
-    "safety_limit": "Sicherheitslimit erreicht",
-    "unknown_structure": "Unbekannte Struktur",
-    "other": "Sonstige Warnung",
+    "unknown_font_format": N_("Kein bekanntes Schriftformat"),
+    "incomplete_historical_line": N_("Historische Zeile unvollständig"),
+    "safety_limit": N_("Sicherheitslimit erreicht"),
+    "unknown_structure": N_("Unbekannte Struktur"),
+    "other": N_("Sonstige Warnung"),
 }
 
 
