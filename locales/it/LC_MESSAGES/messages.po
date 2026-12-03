@@ -34,6 +34,7 @@ msgstr " | Durata: {seconds} s"
 msgid " | Geprüfte Dokumente: {count}"
 msgstr " | Documenti verificati: {count}"
 
+#: tb2/settings_dialog.py:134
 #: TB2_Analyzer.py:81 TB2_Textcounter.py:205
 #: tools/Signum_Regressiontester.py:234 tools/TB2_Negativtester.py:788
 #: tools/TB2_Negativtester.py:1139
@@ -191,6 +192,7 @@ msgstr "Selezionare una cartella."
 msgid "Bitte einen Suchtext eingeben."
 msgstr "Inserire il testo da cercare."
 
+#: tb2/settings_dialog.py:121
 #: TB2_Analyzer.py:303 TB2_Textcounter.py:198 TB2_Textfinder.py:509
 #: tools/TB2_Negativtester.py:458
 msgid "Bitte einen gültigen Ordner auswählen."
@@ -568,6 +570,7 @@ msgstr "Testo da cercare:"
 msgid "Gezählt"
 msgstr "Conteggiato"
 
+#: tb2/settings_dialog.py:96
 #: TB2_Textfinder.py:389
 msgid "Groß-/Kleinschreibung beachten"
 msgstr "Distingui maiuscole e minuscole"
@@ -605,6 +608,7 @@ msgstr "Ignorato"
 msgid "Ignorierte Dateien"
 msgstr "File ignorati"
 
+#: tb2/settings_dialog.py:99
 #: TB2_Analyzer.py:92
 msgid "Ignorierte Prüffälle berücksichtigen"
 msgstr "Includi casi ignorati"
@@ -820,6 +824,7 @@ msgstr "Nessuna ricerca completata."
 msgid "Noch ohne Prüfsummen – bitte neu erfassen."
 msgstr "Checksum mancanti – ricreare il catalogo."
 
+#: tb2/settings_dialog.py:95
 #: TB2_Textfinder.py:387
 msgid "Nur ganze Wörter"
 msgstr "Solo parole intere"
@@ -871,6 +876,7 @@ msgstr "Seleziona cartella con file TB2/TBL"
 msgid "Ordner prüfen"
 msgstr "Verifica cartella"
 
+#: tb2/settings_dialog.py:68
 #: TB2_Textcounter.py:88 TB2_Textfinder.py:370
 #: tb2/resource_catalog_dialog.py:35 tools/Signum_Regressiontester.py:216
 #: tools/TB2_Negativtester.py:245
@@ -1017,6 +1023,7 @@ msgstr "Risorse"
 msgid "Ressourcen erfassen"
 msgstr "Raccogli risorse"
 
+#: tb2/settings_dialog.py:100
 #: TB2_Analyzer.py:72
 msgid "Ressourcen überprüfen"
 msgstr "Verifica risorse"
@@ -1182,10 +1189,12 @@ msgstr "Annullare davvero la ricerca e uscire?"
 msgid "Sonstige Warnung"
 msgstr "Altro avviso"
 
+#: tb2/settings_dialog.py:135
 #: tools/Signum_Regressiontester.py:513
 msgid "Speichern"
 msgstr "Salva"
 
+#: tb2/settings_dialog.py:126
 #: TB2_Textfinder.py:776
 msgid "Speichern fehlgeschlagen"
 msgstr "Salvataggio non riuscito"
@@ -1320,6 +1329,7 @@ msgstr "Formato font sconosciuto"
 msgid "Unbekanntes Schriftformat (Textcounter)"
 msgstr "Formato font sconosciuto (Textcounter)"
 
+#: tb2/settings_dialog.py:94
 #: TB2_Textcounter.py:90 TB2_Textfinder.py:385 tools/TB2_Negativtester.py:255
 msgid "Unterordner einbeziehen"
 msgstr "Includi sottocartelle"
@@ -1624,3 +1634,50 @@ msgstr "cartelle ignorate"
 msgid "übersprungene Verzeichnisse/Listen"
 msgstr "cartelle/elenchi ignorati"
 
+#: tb2/settings_dialog.py:37 tb2/settings_dialog.py:120 tb2/settings_dialog.py:126
+msgid "Einstellungen"
+msgstr "Impostazioni"
+
+#: tb2/settings_dialog.py:76
+msgid "Allgemein"
+msgstr "Generale"
+
+#: tb2/settings_dialog.py:77
+msgid "Sprache"
+msgstr "Lingua"
+
+#: tb2/settings_dialog.py:84
+msgid "Die Sprachänderung wird nach einem Neustart wirksam."
+msgstr "La modifica della lingua avrà effetto dopo il riavvio."
+
+#: tb2/settings_dialog.py:87
+msgid "Verzeichnisse"
+msgstr "Cartelle"
+
+#: tb2/settings_dialog.py:88
+msgid "Suchordner"
+msgstr "Cartella di ricerca"
+
+#: tb2/settings_dialog.py:89
+msgid "Exportordner"
+msgstr "Cartella di esportazione"
+
+#: tb2/settings_dialog.py:90
+msgid "JSON-Ordner"
+msgstr "Cartella JSON"
+
+#: tb2/settings_dialog.py:91
+msgid "Ressourcenordner"
+msgstr "Cartella delle risorse"
+
+#: tb2/settings_dialog.py:93
+msgid "Suche und Verarbeitung"
+msgstr "Ricerca ed elaborazione"
+
+#: tb2/settings_dialog.py:98
+msgid "Analyzer"
+msgstr "Analyzer"
+
+#: tb2/settings_dialog.py:101
+msgid "Signum-Stammordner"
+msgstr "Cartella principale di Signum"
