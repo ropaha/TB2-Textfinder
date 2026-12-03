@@ -6,6 +6,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from .settings import settings_path
+from .resource_inventory import iter_resource_files
 
 EXTENSIONS = ("FNT", "FN2", "FN3", "ORN", "BAU", "STN")
 
@@ -18,15 +19,7 @@ def scan_resources(root, progress=None):
         raise NotADirectoryError(root)
     resources = {ext: [] for ext in EXTENSIONS}
     errors = []
-    candidates = []
-    for folder, dirs, files in os.walk(root, followlinks=False, onerror=lambda e: errors.append(str(e))):
-        dirs.sort(key=str.casefold)
-        for name in sorted(files, key=str.casefold):
-            path = Path(folder) / name
-            ext = path.suffix[1:].upper()
-            if ext not in resources:
-                continue
-            candidates.append((ext, path))
+    candidates = list(iter_resource_files(root, EXTENSIONS, errors))
     total = len(candidates)
     if progress:
         progress(0, total)
