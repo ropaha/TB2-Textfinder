@@ -25,7 +25,7 @@ from tb2.result_rows import configure_result_rows, row_tags
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
 from tb2.resource_paths import mask_resource_paths
 from tb2.whole_words import contains_whole_word
-from tb2.search_engine import scan_file
+from tb2.search_engine import contains_term, scan_file
 from pathlib import Path
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
