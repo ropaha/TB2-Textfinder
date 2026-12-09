@@ -2,6 +2,8 @@
 from __future__ import annotations
 import re
 
+from tb2.search_engine import _glyph_char_codes
+
 PROFILES = (
     (106, "a"), (106, "b"), (80, "a"), (80, "a7"),
     (98, "a7"), (80, "early"), (80, "v80"), (80, "e80"),
@@ -34,7 +36,6 @@ def _word_byte(value: int) -> bool:
     return False
 
 def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
-    from TB2_Textfinder import _glyph_char_codes
     codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
     if not codes or any(not c for c in codes): return False
     for stride, kind in PROFILES:
