@@ -4,7 +4,7 @@
 
 Ein kleines Windows-Programm zum Durchsuchen von `.TB2`-Dateien nach Texten, die in unterschiedlichen Signum-/SignumNext-Dateigenerationen gespeichert sein können.
 
-**Aktueller Entwicklungsstand:** 2.2.1-dev (letztes Release: 2.2.0). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
+**Aktueller Entwicklungsstand:** 2.3.0-dev (letztes Release: 2.2.0). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
 
 ![TB2-Textfinder Projektbanner](images/banner.svg)
 
@@ -85,7 +85,7 @@ Für den direkten Start des Python-Skripts werden keine zusätzlichen Pakete ben
 2. Python 3.10 oder neuer installieren.
 3. `packaging/Build_EXE.bat` (alle drei Anwenderprogramme) im entpackten Projektordner doppelt anklicken.
 4. Beim ersten Lauf wird eine Internetverbindung benötigt, um die Build-Abhängigkeiten zu installieren.
-5. Die fertigen Dateien liegen unter `dist\\TB2_Textfinder.exe` und `dist\\TB2_Textcounter.exe`.
+5. Die fertigen Dateien liegen unter `dist\\TB2_Textfinder.exe`, `dist\\TB2_Textcounter.exe` und `dist\\TB2_Analyzer.exe`.
 
 Die Build-Skripte verwenden eine lokale virtuelle Umgebung unter `.venv`, installieren PyInstaller und erstellen eigenständige EXE-Dateien ohne zusätzliches Konsolenfenster.
 

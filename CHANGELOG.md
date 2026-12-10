@@ -6,6 +6,13 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unveröffentlicht] – Entwicklungsbranch dev
 
+- Textfinder: verbesserte Ganzwortsuche an Glyphengrenzen und bei UTF-16LE; gemischte Groß-/Kleinschreibung in Klartext wird in den unterstützten Suchkodierungen berücksichtigt.
+- Anwenderprogramme verwenden ausschließlich die JPEG-überspringende Suche; interne Entwicklungswerkzeuge behalten ihre Suchmodi.
+- Textfinder: unerwartete Fehler einzelner Dateien werden gemeldet, ohne den gesamten Suchlauf abzubrechen.
+- Einheitliche Ordnerbeschriftungen und Sicherheitsabfrage beim Verwerfen geänderter Einstellungen.
+- GUI-unabhängiger Suchkern, gemeinsame Glyphenprofile und strukturelle Funktions- und Profilnamen; historischer Kontext bleibt dokumentiert.
+- Praxistest: 14.548 Dateien, 624.135 Zeichen, 60.666 Zeilen; keine Abweichungen in den 14.542 Referenzdateien oder deren Ressourcenprüfung. Analyzer ohne neue Auffälligkeiten. Referenzsuchen mit 17 Ganzwort- und 47 Teilworttreffern erfolgreich; gemischte Klartextsuche im Gesamtbestand rund 15 % langsamer (nicht kontrollierter Laufzeitvergleich). Keine Garantie für andere Bestände.
+
 ## [2.2.0] – Release (2026-12-03)
 
 - Alle fünf Programme unterstützen Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch und Polnisch. Dynamischer Sprachwechsel ohne Neustart; vorhandene Eingaben und Ergebnisse bleiben erhalten.
