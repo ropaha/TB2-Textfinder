@@ -1143,7 +1143,7 @@ msgid "Signum-Ressourcen"
 msgstr ""
 
 #: tb2/settings_dialog.py:86
-msgid "Signum-Stammordner"
+msgid "Signum-Ordner"
 msgstr ""
 
 #: TB2_Textcounter.py:120 TB2_Textfinder.py:98 TB2_Analyzer.py:100
@@ -1225,7 +1225,7 @@ msgid "Suchmodus:"
 msgstr ""
 
 #: tb2/settings_dialog.py:84
-msgid "Suchordner"
+msgid "Signum-TBL-Ordner"
 msgstr ""
 
 #: TB2_Textfinder.py:245

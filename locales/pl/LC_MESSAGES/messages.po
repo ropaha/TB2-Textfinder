@@ -1591,8 +1591,8 @@ msgid "Verzeichnisse"
 msgstr "Katalogi"
 
 #: tb2/settings_dialog.py:84
-msgid "Suchordner"
-msgstr "Folder wyszukiwania"
+msgid "Signum-TBL-Ordner"
+msgstr "Folder TBL Signum"
 
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
@@ -1607,8 +1607,8 @@ msgid "Analyzer"
 msgstr "Analyzer"
 
 #: tb2/settings_dialog.py:86
-msgid "Signum-Stammordner"
-msgstr "Folder główny Signum"
+msgid "Signum-Ordner"
+msgstr "Folder Signum"
 
 #: tb2/resource_catalog_dialog.py:32 tb2/resource_catalog_dialog.py:35
 msgid "Signum-Ordner …"

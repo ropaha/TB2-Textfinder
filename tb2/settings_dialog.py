@@ -81,9 +81,9 @@ def show_settings(parent):
                  state="readonly").grid(row=0, column=1, sticky="ew", padx=8)
 
     folders = tab(_("Verzeichnisse"))
-    directory(folders, 0, "last_folder", _("Suchordner"))
+    directory(folders, 0, "last_folder", _("Signum-TBL-Ordner"))
     directory(folders, 1, "export_folder", _("Exportordner"))
-    directory(folders, 2, "signum_root", _("Signum-Stammordner"))
+    directory(folders, 2, "signum_root", _("Signum-Ordner"))
 
     search = tab(_("Suche und Verarbeitung"))
     check(search, 0, "recursive", _("Unterordner einbeziehen"))
