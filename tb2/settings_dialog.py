@@ -90,6 +90,16 @@ def show_settings(parent):
     check(search, 1, "whole_word", _("Nur ganze Wörter"))
     check(search, 2, "case_sensitive", _("Groß-/Kleinschreibung beachten"))
 
+    mode = tk.StringVar(dialog, value=original["search_mode"])
+    variables["search_mode"] = mode
+    mode_options = ttk.Frame(search)
+    mode_options.grid(row=3, column=0, columnspan=3, sticky="w", pady=6)
+    ttk.Label(mode_options, text=_("Suchmodus:")).pack(side="left", padx=(0, 10))
+    ttk.Radiobutton(mode_options, text=_("Schnell (JPEG überspringen)"),
+                    variable=mode, value="fast").pack(side="left", padx=(0, 14))
+    ttk.Radiobutton(mode_options, text=_("Vollständig (alle Bytes)"),
+                    variable=mode, value="full").pack(side="left")
+
     analyzer = tab(_("Analyzer"))
     check(analyzer, 0, "analyzer_include_ignored", _("Ignorierte Prüffälle berücksichtigen"))
     check(analyzer, 1, "analyzer_resource_enabled", _("Ressourcen überprüfen"))

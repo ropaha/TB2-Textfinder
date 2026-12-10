@@ -22,7 +22,7 @@ from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
-from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
+from tb2.settings import load_last_folder, remember_last_folder, load_option, load_export_folder, remember_export_folder
 from tb2.resource_paths import mask_resource_paths
 from tb2.whole_words import contains_whole_word
 from tb2.search_engine import contains_term, scan_file
@@ -104,17 +104,6 @@ class App(tk.Tk):
         self.case_var = tk.BooleanVar(value=load_option("case_sensitive", False))
         self.whole_word_var = tk.BooleanVar(value=load_option("whole_word", True))
         self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
-        bind_option(self.search_mode_var, "search_mode")
-
-        mode_options = ttk.Frame(frame)
-        mode_options.grid(row=3, column=1, columnspan=2, sticky="w", pady=(4, 2))
-        self._localized(ttk.Label, mode_options, text=lambda: tr("Suchmodus:")).pack(side="left", padx=(0, 10))
-        self.fast_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Schnell (JPEG überspringen)"),
-                        variable=self.search_mode_var, value="fast")
-        self.fast_radio.pack(side="left", padx=(0, 14))
-        self.full_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Vollständig (alle Bytes)"), variable=self.search_mode_var,
-                        value="full")
-        self.full_radio.pack(side="left")
 
         actions = ttk.Frame(frame)
         actions.grid(row=4, column=0, columnspan=3, sticky="w", pady=(12, 10))
@@ -188,6 +177,7 @@ class App(tk.Tk):
         self.recursive_var.set(load_option("recursive", True))
         self.case_var.set(load_option("case_sensitive", False))
         self.whole_word_var.set(load_option("whole_word", True))
+        self.search_mode_var.set(load_option("search_mode", "fast"))
         if "language" in changes:
             set_language(changes["language"])
             self.language_bindings.refresh()
@@ -245,7 +235,7 @@ class App(tk.Tk):
         self.start_scan()
 
     def _set_inputs_locked(self, locked):
-        set_widget_state((self.term_entry, self.folder_entry, self.folder_button, self.settings_button, self.fast_radio, self.full_radio), "disabled" if locked else "normal")
+        set_widget_state((self.term_entry, self.folder_entry, self.folder_button, self.settings_button), "disabled" if locked else "normal")
 
     def start_scan(self):
         folder_text = self.folder_var.get().strip()
