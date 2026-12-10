@@ -98,3 +98,12 @@ def test_last_folder_migrates_legacy_folder(monkeypatch, tmp_path):
         assert settings.json.loads(path.read_text(encoding="utf-8")) == {
             "last_folder": expected, "future_key": 42,
         }
+
+
+def test_obsolete_search_mode_is_removed(monkeypatch, tmp_path):
+    path = tmp_path / "settings.json"
+    monkeypatch.setattr(settings, "settings_path", lambda: path)
+    path.write_text(settings.json.dumps({"search_mode": "full", "recursive": False}), encoding="utf-8")
+    assert settings.load_settings() == {"recursive": False}
+    assert settings.json.loads(path.read_text(encoding="utf-8")) == {"recursive": False}
+    assert "search_mode" not in settings.dialog_settings()

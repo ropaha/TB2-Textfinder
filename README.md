@@ -22,7 +22,7 @@ Die bisher untersuchten Dateien lassen sich in meinem Bestand inzwischen praktis
 
 - Durchsucht einen gewählten Ordner nach `.TB2`- und `.TBL`-Dateien, auf Wunsch einschließlich Unterordnern.
 - Sucht Klartext und mehrere bislang empirisch beobachtete Glyphen-/Datensatzmuster.
-- Zwei Suchmodi: **Schnell** (Standard; überspringt erkannte JPEG-Bereiche) und **Vollständig** (prüft alle Bytes). Die schnelle Suche kann Treffer übersehen.
+- Erkannte JPEG-Bereiche werden übersprungen, damit Bildmetadaten keine Texttreffer erzeugen.
 - Filtert erkennbare eingebettete Ressourcen- und Netzwerkdateipfade, um Fehlalarme zu reduzieren.
 - Zeigt nach der Suche die benötigte Laufzeit an.
 - **Info**-Fenster mit Hinweisen und vollständiger MIT-Lizenz.
