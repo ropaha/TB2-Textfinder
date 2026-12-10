@@ -48,13 +48,16 @@ def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
 def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     pattern = re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)",
                          0 if case_sensitive else re.IGNORECASE)
-    # UTF-16 nur bei nachweisbarem UTF-16-Muster; andernfalls können
-    # die NUL-Bytes künstliche Wortgrenzen vortäuschen.
+    # Single-byte and UTF-8 text are checked before UTF-16LE.
     encodings = ("utf-8", "cp850", "cp1252", "latin-1")
-    if b"\x00" in data: encodings += ("utf-16le",)
     for encoding in encodings:
         if pattern.search(data.decode(encoding, errors="replace")):
             return True
+    # Binary containers can start UTF-16LE text at either byte alignment.
+    if b"\x00" in data:
+        for offset in (0, 1):
+            if pattern.search(data[offset:].decode("utf-16le", errors="replace")):
+                return True
     return False
 
 def contains_whole_word(data: bytes, term: str, case_sensitive: bool = False) -> bool:

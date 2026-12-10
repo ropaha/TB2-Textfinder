@@ -21,6 +21,17 @@ class WholeWordTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(contains_whole_word(text.encode("utf-8"), "Hagen"), expected)
 
+    def test_utf16_alignment(self):
+        for prefix in (b"", b"\xff"):
+            for text, expected in (
+                ("Hagen", True), ("(Hagen)", True),
+                ("Wittenhagen", False), ("Hagenberg", False),
+                ("Müller-Hagen", True), ("Hagen_Müller", False),
+            ):
+                with self.subTest(prefix=prefix, text=text):
+                    data = prefix + text.encode("utf-16le")
+                    self.assertEqual(contains_whole_word(data, "Hagen"), expected)
+
     def test_glyph(self):
         for text, expected in [
             ("Hagen", True), ("Wittenhagen", False),
