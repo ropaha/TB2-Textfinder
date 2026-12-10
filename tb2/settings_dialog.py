@@ -94,12 +94,23 @@ def show_settings(parent):
     check(analyzer, 0, "analyzer_include_ignored", _("Ignorierte Prüffälle berücksichtigen"))
     check(analyzer, 1, "analyzer_resource_enabled", _("Ressourcen überprüfen"))
 
-    def save():
-        nonlocal result
+    def current_changes():
         values = {key: var.get() for key, var in variables.items()}
         values["language"] = (original["language"] if language.get() == selected
                               else choices[language.get()])
-        changes = changed_options(original, values)
+        return changed_options(original, values)
+
+    def cancel():
+        if current_changes() and not messagebox.askyesno(
+                _("Ungespeicherte Änderungen"),
+                _("Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"),
+                parent=dialog, default=messagebox.NO):
+            return
+        dialog.destroy()
+
+    def save():
+        nonlocal result
+        changes = current_changes()
         for key in ("last_folder", "export_folder",
                     "signum_root"):
             if key not in changes or not changes[key]:
@@ -125,10 +136,10 @@ def show_settings(parent):
 
     buttons = ttk.Frame(body)
     buttons.pack(fill="x", pady=(12, 0))
-    ttk.Button(buttons, text=_("Abbrechen"), command=dialog.destroy).pack(side="right")
+    ttk.Button(buttons, text=_("Abbrechen"), command=cancel).pack(side="right")
     ttk.Button(buttons, text=_("Speichern"), command=save).pack(side="right", padx=8)
-    dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
-    dialog.bind("<Escape>", lambda event: dialog.destroy())
+    dialog.protocol("WM_DELETE_WINDOW", cancel)
+    dialog.bind("<Escape>", lambda event: cancel())
     dialog.wait_visibility()
     dialog.grab_set()
     dialog.wait_window()

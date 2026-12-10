@@ -1609,3 +1609,15 @@ msgstr "Analyzer"
 #: tb2/settings_dialog.py:86
 msgid "Signum-Stammordner"
 msgstr "Cartella principale di Signum"
+
+#: tb2/resource_catalog_dialog.py:32 tb2/resource_catalog_dialog.py:35
+msgid "Signum-Ordner …"
+msgstr "Cartella Signum …"
+
+#: tb2/settings_dialog.py:105
+msgid "Ungespeicherte Änderungen"
+msgstr "Modifiche non salvate"
+
+#: tb2/settings_dialog.py:106
+msgid "Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"
+msgstr "Sei sicuro di voler scartare le modifiche?"

@@ -29,10 +29,10 @@ def show_resource_catalog(parent):
     entry = ttk.Entry(row, textvariable=root, width=55)
     entry.pack(side="left", fill="x", expand=True)
     def choose():
-        folder = filedialog.askdirectory(parent=dialog, initialdir=root.get() or None)
+        folder = filedialog.askdirectory(parent=dialog, title=_("Signum-Ordner …"), initialdir=root.get() or None)
         if folder:
             root.set(folder)
-    choose_button = ttk.Button(row, text=_("Ordner wählen …"), command=choose)
+    choose_button = ttk.Button(row, text=_("Signum-Ordner …"), command=choose)
     choose_button.pack(side="left", padx=(5, 0))
     tree = ttk.Treeview(body, columns=("type", "count", "unique"), show="headings", height=6)
     tree.heading("type", text=_("Dateityp"))

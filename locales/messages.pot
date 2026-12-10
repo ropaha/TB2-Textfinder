@@ -33,7 +33,7 @@ msgstr ""
 msgid " | Geprüfte Dokumente: {count}"
 msgstr ""
 
-#: TB2_Analyzer.py:105 TB2_Textcounter.py:228 tb2/settings_dialog.py:128 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
+#: TB2_Analyzer.py:105 TB2_Textcounter.py:228 tb2/settings_dialog.py:139 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
 msgid "Abbrechen"
 msgstr ""
 
@@ -195,7 +195,7 @@ msgstr ""
 msgid "Bitte einen Suchtext eingeben."
 msgstr ""
 
-#: TB2_Analyzer.py:323 TB2_Textcounter.py:221 TB2_Textfinder.py:242 tb2/settings_dialog.py:115 tools/TB2_Negativtester.py:510
+#: TB2_Analyzer.py:323 TB2_Textcounter.py:221 TB2_Textfinder.py:242 tb2/settings_dialog.py:126 tools/TB2_Negativtester.py:510
 msgid "Bitte einen gültigen Ordner auswählen."
 msgstr ""
 
@@ -416,7 +416,7 @@ msgstr ""
 msgid "Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"
 msgstr ""
 
-#: TB2_Analyzer.py:135 TB2_Textcounter.py:154 TB2_Textfinder.py:160 tb2/settings_dialog.py:34 tb2/settings_dialog.py:114 tb2/settings_dialog.py:120 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
+#: TB2_Analyzer.py:135 TB2_Textcounter.py:154 TB2_Textfinder.py:160 tb2/settings_dialog.py:34 tb2/settings_dialog.py:125 tb2/settings_dialog.py:131 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
 msgid "Einstellungen"
 msgstr ""
 
@@ -865,7 +865,7 @@ msgstr ""
 msgid "Ordner fehlt"
 msgstr ""
 
-#: TB2_Textcounter.py:164 TB2_Textfinder.py:196 tools/Signum_Regressiontester.py:436 tools/TB2_Negativtester.py:447
+#: TB2_Analyzer.py:313 TB2_Textcounter.py:164 TB2_Textfinder.py:196 tools/Signum_Regressiontester.py:436 tools/TB2_Negativtester.py:447
 msgid "Ordner mit TB2-/TBL-Dateien auswählen"
 msgstr ""
 
@@ -873,7 +873,7 @@ msgstr ""
 msgid "Ordner prüfen"
 msgstr ""
 
-#: TB2_Textcounter.py:120 TB2_Textfinder.py:98 tb2/resource_catalog_dialog.py:35 tb2/settings_dialog.py:65 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
+#: tb2/settings_dialog.py:65 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
 msgid "Ordner wählen …"
 msgstr ""
 
@@ -1146,7 +1146,7 @@ msgstr ""
 msgid "Signum-Stammordner"
 msgstr ""
 
-#: TB2_Analyzer.py:100
+#: TB2_Textcounter.py:120 TB2_Textfinder.py:98 TB2_Analyzer.py:100
 msgid "Signum-TBL-Ordner …"
 msgstr ""
 
@@ -1160,11 +1160,11 @@ msgstr ""
 msgid "Sonstige Warnung"
 msgstr ""
 
-#: tb2/settings_dialog.py:129 tools/Signum_Regressiontester.py:551
+#: tb2/settings_dialog.py:140 tools/Signum_Regressiontester.py:551
 msgid "Speichern"
 msgstr ""
 
-#: TB2_Textfinder.py:508 tb2/settings_dialog.py:120
+#: TB2_Textfinder.py:508 tb2/settings_dialog.py:131
 msgid "Speichern fehlgeschlagen"
 msgstr ""
 
@@ -1607,4 +1607,16 @@ msgstr ""
 
 #: tools/TB2_Negativtester.py:444
 msgid "übersprungene Verzeichnisse/Listen"
+msgstr ""
+
+#: tb2/resource_catalog_dialog.py:32 tb2/resource_catalog_dialog.py:35
+msgid "Signum-Ordner …"
+msgstr ""
+
+#: tb2/settings_dialog.py:105
+msgid "Ungespeicherte Änderungen"
+msgstr ""
+
+#: tb2/settings_dialog.py:106
+msgid "Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"
 msgstr ""

@@ -310,7 +310,7 @@ class App(tk.Tk):
             dialog.destroy()
 
     def pick(self):
-        path = filedialog.askdirectory(parent=self, initialdir=self.folder.get() or None)
+        path = filedialog.askdirectory(parent=self, title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
         if path:
             self.folder.set(normalize_path(path))
             remember_last_folder(path)

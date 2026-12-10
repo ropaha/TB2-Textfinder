@@ -117,7 +117,7 @@ class App(tk.Tk):
         self._localized(ttk.Label, frame, text=lambda: tr("Ordner:")).grid(row=0, column=0, sticky="w")
         self.entry = ttk.Entry(frame, textvariable=self.folder)
         self.entry.grid(row=0, column=1, sticky="ew", padx=10)
-        self.choose_button = self._localized(ttk.Button, frame, text=lambda: tr("Ordner wählen …"), command=self.choose)
+        self.choose_button = self._localized(ttk.Button, frame, text=lambda: tr("Signum-TBL-Ordner …"), command=self.choose)
         self.choose_button.grid(row=0, column=2)
         actions = ttk.Frame(frame)
         actions.grid(row=3, column=0, columnspan=3, sticky="w", pady=(12,10))
