@@ -4,7 +4,7 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
-## [Unveröffentlicht] – Entwicklungsbranch dev
+## [2.3.0] – Release
 
 - Textfinder: verbesserte Ganzwortsuche an Glyphengrenzen und bei UTF-16LE; gemischte Groß-/Kleinschreibung in Klartext wird in den unterstützten Suchkodierungen berücksichtigt.
 - Anwenderprogramme verwenden ausschließlich die JPEG-überspringende Suche; interne Entwicklungswerkzeuge behalten ihre Suchmodi.
