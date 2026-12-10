@@ -20,7 +20,7 @@ msgstr ""
 
 #: TB2_Textfinder.py:390
 #, python-brace-format
-msgid " {errors} Datei(en) konnten nicht gelesen werden."
+msgid " {errors} Datei(en) konnten nicht verarbeitet werden."
 msgstr ""
 
 #: tools/TB2_Negativtester.py:703
@@ -337,7 +337,7 @@ msgid ""
 "Datei(en). Prüfung läuft …"
 msgstr ""
 
-#: TB2_Textfinder.py:354
+#: TB2_Textfinder.py:352
 #, python-brace-format
 msgid ""
 "Dateisuche abgeschlossen: {directories} Ordner, {total} TB2-/TBL-"
@@ -405,7 +405,7 @@ msgid ""
 "Datenschutz-Grundverordnung (DSGVO) verstoßen."
 msgstr ""
 
-#: TB2_Textfinder.py:345 tools/TB2_Negativtester.py:617
+#: TB2_Textfinder.py:343 tools/TB2_Negativtester.py:617
 #, python-brace-format
 msgid ""
 "Durchsuche Verzeichnisse: {directories} Ordner, {found} TB2-/TBL-"
@@ -1602,7 +1602,7 @@ msgid "Öffnen fehlgeschlagen"
 msgstr ""
 
 #: TB2_Textfinder.py:193
-msgid "übersprungene Verzeichnisse"
+msgid "übersprungene Dateien/Verzeichnisse"
 msgstr ""
 
 #: tools/TB2_Negativtester.py:444

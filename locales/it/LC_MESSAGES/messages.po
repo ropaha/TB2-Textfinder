@@ -21,8 +21,8 @@ msgstr ""
 
 #: TB2_Textfinder.py:688
 #, python-brace-format
-msgid " {errors} Datei(en) konnten nicht gelesen werden."
-msgstr " Impossibile leggere {errors} file."
+msgid " {errors} Datei(en) konnten nicht verarbeitet werden."
+msgstr " Impossibile elaborare {errors} file."
 
 #: tools/TB2_Negativtester.py:703
 #, python-brace-format
@@ -1567,8 +1567,8 @@ msgid "Öffnen fehlgeschlagen"
 msgstr "Apertura non riuscita"
 
 #: TB2_Textfinder.py:486
-msgid "übersprungene Verzeichnisse"
-msgstr "cartelle ignorate"
+msgid "übersprungene Dateien/Verzeichnisse"
+msgstr "file/cartelle saltati"
 
 #: tools/TB2_Negativtester.py:444
 msgid "übersprungene Verzeichnisse/Listen"

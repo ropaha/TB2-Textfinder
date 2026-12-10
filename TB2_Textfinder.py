@@ -190,7 +190,7 @@ class App(tk.Tk):
         dialogs.show_info(self, APP_TITLE, info_text())
 
     def show_access_issues(self):
-        dialogs.show_access_issues(self, APP_TITLE, self.access_issues, tr("übersprungene Verzeichnisse"))
+        dialogs.show_access_issues(self, APP_TITLE, self.access_issues, tr("übersprungene Dateien/Verzeichnisse"))
 
     def choose_folder(self):
         folder = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder_var.get() or None)
@@ -322,13 +322,11 @@ class App(tk.Tk):
                         hit = contains_whole_word(data[previous:], term, case_sensitive)
                 else:
                     hit = candidate
-                error = None
-            except (OSError, ValueError, MemoryError) as exc:
-                hit, error = False, str(exc)
-            if hit:
-                found.append(str(path.resolve()))
-            if error:
+                if hit:
+                    found.append(str(path.resolve()))
+            except Exception as exc:
                 errors += 1
+                self.events.put(("file_error", f"{path}: {type(exc).__name__}: {exc}"))
             processed = index
             self.events.put(("progress", index, len(files), path.name))
         self.events.put(("finished", found, len(files), errors, perf_counter() - started,
@@ -353,6 +351,8 @@ class App(tk.Tk):
                         self.status_text.set(lambda: 
                             tr("Dateisuche abgeschlossen: {directories} Ordner, {total} TB2-/TBL-Datei(en). Suche läuft …").format(
                                 directories=format_number(directories), total=format_number(total)))
+                elif event[0] == "file_error":
+                    self.access_issues.append(event[1])
                 elif event[0] == "progress":
                     _, current, total, filename = event
                     self.progress.configure(value=current)
@@ -387,7 +387,7 @@ class App(tk.Tk):
                             msg = tr("Fertig: {found} Treffer in {total} Datei(en) – {seconds} s.").format(
                                 found=format_number(len(found)), total=format_number(total), seconds=format_number(seconds, 2))
                         if errors:
-                            msg += tr(" {errors} Datei(en) konnten nicht gelesen werden.").format(errors=format_number(errors))
+                            msg += tr(" {errors} Datei(en) konnten nicht verarbeitet werden.").format(errors=format_number(errors))
                         return msg
                     self.summary_text.set(render_summary)
                     self.status_text.set(lambda cancelled=cancelled: tr("Suche abgebrochen.") if cancelled else tr("Suche abgeschlossen."))
