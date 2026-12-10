@@ -63,9 +63,9 @@ msgstr "Geannuleerd"
 #: TB2_Textfinder.py:679
 #, python-brace-format
 msgid ""
-"Abgebrochen ({mode}): {processed}/{total} Dateien geprüft, {found} "
+"Abgebrochen: {processed}/{total} Dateien geprüft, {found} "
 "Treffer – {seconds} s."
-msgstr "Geannuleerd ({mode}): {processed}/{total} bestanden gecontroleerd, {found} treffers – {seconds} s."
+msgstr "Geannuleerd: {processed}/{total} bestanden gecontroleerd, {found} treffers – {seconds} s."
 
 #: tools/Signum_Regressiontester.py:527
 msgid "Abgebrochen – kein Ergebnis gespeichert."
@@ -488,8 +488,8 @@ msgstr "Voltooid"
 
 #: TB2_Textfinder.py:684
 #, python-brace-format
-msgid "Fertig ({mode}): {found} Treffer in {total} Datei(en) – {seconds} s."
-msgstr "Voltooid ({mode}): {found} treffers in {total} bestand(en) – {seconds} s."
+msgid "Fertig: {found} Treffer in {total} Datei(en) – {seconds} s."
+msgstr "Voltooid: {found} treffers in {total} bestand(en) – {seconds} s."
 
 #: tools/TB2_Negativtester.py:702
 #, python-brace-format
@@ -1029,18 +1029,13 @@ msgstr "Bronstatus"
 msgid "Schließen"
 msgstr "Sluiten"
 
-#: TB2_Textfinder.py:680 TB2_Textfinder.py:685
-msgid "Schnell"
-msgstr "Snel"
-
 #: TB2_Textcounter.py:128 TB2_Textfinder.py:393 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:304
 msgid "Schnell (JPEG überspringen)"
 msgstr "Snel (JPEG overslaan)"
 
 #: TB2_Textfinder.py:41
 msgid ""
-"Schnell überspringt JPEG-Daten und kann Treffer übersehen; Vollständig "
-"entspricht der bisherigen Suche. Datei in der Trefferliste markieren und "
+"Erkannte JPEG-Daten werden übersprungen. Datei in der Trefferliste markieren und "
 "auf 'Datei öffnen' klicken – oder den Treffer doppelt anklicken. Die "
 "TB2-Datei wird mit dem in Windows verknüpften Programm geöffnet. Suche in"
 " Klartext sowie in untersuchten TB2-Glyphenmustern mehrerer Generationen "
@@ -1051,7 +1046,7 @@ msgid ""
 "noch kein Beweis, dass der Text fehlt. Die experimentelle Ganzwortsuche "
 "prüft Wortgrenzen in bekannten Datenmustern; bei unbekannten Formaten "
 "kann sie Treffer übersehen. Bindestriche gelten als Wortgrenzen."
-msgstr "Snel slaat JPEG-gegevens over en kan treffers missen; Volledig komt overeen met de oorspronkelijke zoekactie. Selecteer een bestand in de resultatenlijst en klik op 'Bestand openen' of dubbelklik op de treffer. Het TB2-bestand wordt geopend met het gekoppelde Windows-programma. Zoekt in platte tekst en onderzochte TB2-glyfpatronen uit meerdere generaties (recordafstanden van 80, 98, 106 en 587 bytes, met verschillende markeringen). Umlauts en andere enkelbyte-tekens worden ondersteund. Hoofdletters en kleine letters worden standaard niet onderscheiden, ook bij umlauts. De formaten worden nog onderzocht; geen treffer bewijst dus niet dat de tekst ontbreekt. De experimentele zoekfunctie voor hele woorden controleert woordgrenzen in bekende patronen en kan treffers missen in onbekende formaten. Koppeltekens gelden als woordgrenzen."
+msgstr "Herkende JPEG-gegevens worden overgeslagen. Selecteer een bestand in de resultatenlijst en klik op 'Bestand openen' of dubbelklik op de treffer. Het TB2-bestand wordt geopend met het gekoppelde Windows-programma. Zoekt in platte tekst en onderzochte TB2-glyfpatronen uit meerdere generaties (recordafstanden van 80, 98, 106 en 587 bytes, met verschillende markeringen). Umlauts en andere enkelbyte-tekens worden ondersteund. Hoofdletters en kleine letters worden standaard niet onderscheiden, ook bij umlauts. De formaten worden nog onderzocht; geen treffer bewijst dus niet dat de tekst ontbreekt. De experimentele zoekfunctie voor hele woorden controleert woordgrenzen in bekende patronen en kan treffers missen in onbekende formaten. Koppeltekens gelden als woordgrenzen."
 
 #: tools/TB2_Negativtester.py:44
 msgid ""
@@ -1321,10 +1316,6 @@ msgstr "Waarschijnlijk geen tekst"
 msgid "Versionsverlauf bis {version}"
 msgstr "Versiegeschiedenis tot {version}"
 
-#: TB2_Textfinder.py:680 TB2_Textfinder.py:685
-msgid "Vollständig"
-msgstr "Volledig"
-
 #: TB2_Textcounter.py:130 TB2_Textfinder.py:396 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:306
 msgid "Vollständig (alle Bytes)"
 msgstr "Volledig (alle bytes)"
@@ -1427,11 +1418,10 @@ msgstr "Tellen"
 #: TB2_Textcounter.py:23
 msgid ""
 "Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. "
-"Leerzeichen werden nicht gezählt. Schnell überspringt erkannte JPEG-"
-"Bereiche und kann Zeichen übersehen. Vollständig analysiert alle Bytes. "
+"Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. "
 "Die Erkennung ist noch nicht vollständig. Quelldateien werden "
 "ausschließlich binär gelesen."
-msgstr "Telt herkende tekens per lettertype in TB2- en TBL-bestanden. Spaties worden niet geteld. Snel slaat herkende JPEG-gebieden over en kan tekens missen. Volledig analyseert alle bytes. De herkenning is nog niet volledig. Bronbestanden worden uitsluitend binair gelezen."
+msgstr "Telt herkende tekens per lettertype in TB2- en TBL-bestanden. Spaties worden niet geteld. Herkende JPEG-gebieden worden overgeslagen. De herkenning is nog niet volledig. Bronbestanden worden uitsluitend binair gelezen."
 
 #: TB2_Textcounter.py:248
 msgid "Zählung abbrechen und Programm beenden?"

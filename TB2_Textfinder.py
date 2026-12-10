@@ -37,7 +37,7 @@ APP_TITLE = "Signum Textfinder"
 
 def info_text():
     return tr(
-        "Schnell überspringt JPEG-Daten und kann Treffer übersehen; Vollständig entspricht der bisherigen Suche. "
+        "Erkannte JPEG-Daten werden übersprungen. "
         "Datei in der Trefferliste markieren und auf 'Datei öffnen' klicken – "
         "oder den Treffer doppelt anklicken. Die TB2-Datei wird mit dem in Windows "
         "verknüpften Programm geöffnet. Suche in Klartext sowie in untersuchten TB2-Glyphenmustern mehrerer Generationen "
@@ -103,7 +103,6 @@ class App(tk.Tk):
         self.recursive_var = tk.BooleanVar(value=load_option("recursive", True))
         self.case_var = tk.BooleanVar(value=load_option("case_sensitive", False))
         self.whole_word_var = tk.BooleanVar(value=load_option("whole_word", True))
-        self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
 
         actions = ttk.Frame(frame)
         actions.grid(row=4, column=0, columnspan=3, sticky="w", pady=(12, 10))
@@ -177,7 +176,6 @@ class App(tk.Tk):
         self.recursive_var.set(load_option("recursive", True))
         self.case_var.set(load_option("case_sensitive", False))
         self.whole_word_var.set(load_option("whole_word", True))
-        self.search_mode_var.set(load_option("search_mode", "fast"))
         if "language" in changes:
             set_language(changes["language"])
             self.language_bindings.refresh()
@@ -270,12 +268,12 @@ class App(tk.Tk):
         threading.Thread(
             target=self._discover_and_scan,
             args=(Path(folder_text), self.recursive_var.get(), term,
-                  self.case_var.get(), self.search_mode_var.get(), self.whole_word_var.get()),
+                  self.case_var.get(), self.whole_word_var.get()),
             daemon=True,
         ).start()
 
     def _discover_and_scan(self, root: Path, recursive: bool, term: str,
-                           case_sensitive: bool, mode: str, whole_word: bool):
+                           case_sensitive: bool, whole_word: bool):
         skipped = []
 
         def on_walk_error(exc):
@@ -288,14 +286,14 @@ class App(tk.Tk):
                 progress=lambda dirs, total: self.events.put(("discovery", dirs, total)))
             self.events.put(("discovery_done", len(files), directories_checked, skipped))
             if self.cancel_scan_event.is_set() or not files:
-                self.events.put(("finished", [], len(files), 0, mode, 0.0, 0,
+                self.events.put(("finished", [], len(files), 0, 0.0, 0,
                                  self.cancel_scan_event.is_set()))
                 return
-            self._scan_worker(files, term, case_sensitive, mode, whole_word)
+            self._scan_worker(files, term, case_sensitive, whole_word)
         except Exception as exc:
             self.events.put(("worker_error", str(exc)))
 
-    def _scan_worker(self, files: list[Path], term: str, case_sensitive: bool, mode: str, whole_word: bool):
+    def _scan_worker(self, files: list[Path], term: str, case_sensitive: bool, whole_word: bool):
         found: list[str] = []
         errors = 0
         started = perf_counter()
@@ -303,40 +301,37 @@ class App(tk.Tk):
         for index, path in enumerate(files, start=1):
             if self.cancel_scan_event.is_set():
                 break
-            if mode == "fast":
-                try:
-                    from tb2.jpeg_fast import contains_term_fast
-                    data = mask_resource_paths(path.read_bytes())
-                    # Zweistufige Ganzwortsuche: Nur Kandidaten mit einem
-                    # Teilworttreffer benötigen die teure Wortgrenzenprüfung.
-                    # JPEG-Bereiche werden in beiden Stufen identisch behandelt.
-                    candidate = contains_term_fast(data, term, case_sensitive)
-                    if whole_word and candidate:
-                        from tb2.jpeg_fast import jpeg_ranges
-                        spans = jpeg_ranges(data)
-                        previous = 0
-                        hit = False
-                        for begin, end in spans:
-                            if begin > previous and contains_whole_word(data[previous:begin], term, case_sensitive):
-                                hit = True
-                                break
-                            previous = max(previous, end)
-                        if not hit and previous < len(data):
-                            hit = contains_whole_word(data[previous:], term, case_sensitive)
-                    else:
-                        hit = candidate
-                    error = None
-                except (OSError, ValueError, MemoryError) as exc:
-                    hit, error = False, str(exc)
-            else:
-                hit, error = scan_file(path, term, case_sensitive, whole_word)
+            try:
+                from tb2.jpeg_fast import contains_term_fast
+                data = mask_resource_paths(path.read_bytes())
+                # Zweistufige Ganzwortsuche: Nur Kandidaten mit einem
+                # Teilworttreffer benötigen die teure Wortgrenzenprüfung.
+                # JPEG-Bereiche werden in beiden Stufen identisch behandelt.
+                candidate = contains_term_fast(data, term, case_sensitive)
+                if whole_word and candidate:
+                    from tb2.jpeg_fast import jpeg_ranges
+                    spans = jpeg_ranges(data)
+                    previous = 0
+                    hit = False
+                    for begin, end in spans:
+                        if begin > previous and contains_whole_word(data[previous:begin], term, case_sensitive):
+                            hit = True
+                            break
+                        previous = max(previous, end)
+                    if not hit and previous < len(data):
+                        hit = contains_whole_word(data[previous:], term, case_sensitive)
+                else:
+                    hit = candidate
+                error = None
+            except (OSError, ValueError, MemoryError) as exc:
+                hit, error = False, str(exc)
             if hit:
                 found.append(str(path.resolve()))
             if error:
                 errors += 1
             processed = index
             self.events.put(("progress", index, len(files), path.name))
-        self.events.put(("finished", found, len(files), errors, mode, perf_counter() - started,
+        self.events.put(("finished", found, len(files), errors, perf_counter() - started,
                          processed, self.cancel_scan_event.is_set()))
 
     def _poll_events(self):
@@ -367,7 +362,7 @@ class App(tk.Tk):
                     if self.exit_after_scan:
                         self.destroy()
                         return
-                    _, found, total, errors, mode, seconds, processed, cancelled = event
+                    _, found, total, errors, seconds, processed, cancelled = event
                     self.progress.stop()
                     self.result_paths = found
                     for index, path in enumerate(found):
@@ -382,16 +377,14 @@ class App(tk.Tk):
                     self.save_button.configure(state=state)
                     # Die Datei-Öffnen-Schaltfläche wird erst nach Auswahl eines Treffers aktiviert.
                     self.open_button.configure(state="disabled")
-                    def render_summary(found=found, total=total, errors=errors, mode=mode,
+                    def render_summary(found=found, total=total, errors=errors,
                                        seconds=seconds, processed=processed, cancelled=cancelled):
                         if cancelled:
-                            msg = tr("Abgebrochen ({mode}): {processed}/{total} Dateien geprüft, {found} Treffer – {seconds} s.").format(
-                                mode=tr("Schnell") if mode == "fast" else tr("Vollständig"),
+                            msg = tr("Abgebrochen: {processed}/{total} Dateien geprüft, {found} Treffer – {seconds} s.").format(
                                 processed=format_number(processed), total=format_number(total),
                                 found=format_number(len(found)), seconds=format_number(seconds, 2))
                         else:
-                            msg = tr("Fertig ({mode}): {found} Treffer in {total} Datei(en) – {seconds} s.").format(
-                                mode=tr("Schnell") if mode == "fast" else tr("Vollständig"),
+                            msg = tr("Fertig: {found} Treffer in {total} Datei(en) – {seconds} s.").format(
                                 found=format_number(len(found)), total=format_number(total), seconds=format_number(seconds, 2))
                         if errors:
                             msg += tr(" {errors} Datei(en) konnten nicht gelesen werden.").format(errors=format_number(errors))

@@ -20,14 +20,14 @@ from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 APP_TITLE = 'Signum Textcounter'
 def info_text():
-    return tr('Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Schnell überspringt erkannte JPEG-Bereiche und kann Zeichen übersehen. Vollständig analysiert alle Bytes. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.')
+    return tr('Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.')
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk, messagebox
 from tb2.muster import historical_resource_document
 from tb2.counter import counter_lines, add_font_count
 
-def scan(root, recursive, stop, events, mode="fast"):
+def scan(root, recursive, stop, events):
     counts = Counter()
     files = lines_total = uncertain = errors = 0
     def walk_error(exc):
@@ -46,7 +46,7 @@ def scan(root, recursive, stop, events, mode="fast"):
                 with path.open("rb") as source:
                     data = source.read()
                 resources = historical_resource_document(data)
-                lines, warnings = ([], []) if resources is not None else counter_lines(data, mode)
+                lines, warnings = ([], []) if resources is not None else counter_lines(data, "fast")
                 lines_total += len(lines)
                 if warnings or (not lines and resources is None):
                     uncertain += 1
@@ -85,7 +85,6 @@ class App(tk.Tk):
                 if isinstance(child, tk.Toplevel):
                     child.destroy()
         self.recursive.set(load_option("recursive", True))
-        self.search_mode_var.set(load_option("search_mode", "fast"))
         if language_changed:
             self.update_sort_headings()
             self.render_results()
@@ -120,7 +119,6 @@ class App(tk.Tk):
         self.entry.grid(row=0, column=1, sticky="ew", padx=10)
         self.choose_button = self._localized(ttk.Button, frame, text=lambda: tr("Ordner wählen …"), command=self.choose)
         self.choose_button.grid(row=0, column=2)
-        self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
         actions = ttk.Frame(frame)
         actions.grid(row=3, column=0, columnspan=3, sticky="w", pady=(12,10))
         self.button = self._localized(ttk.Button, actions, text=lambda: tr("Zählen"), command=self.start, state="disabled")
@@ -232,7 +230,7 @@ class App(tk.Tk):
         self.status_localized.set(lambda: tr("Dateien werden ermittelt …"))
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
-        threading.Thread(target=scan, args=(Path(self.folder.get()), self.recursive.get(), self.stop, self.events, self.search_mode_var.get()), daemon=True).start()
+        threading.Thread(target=scan, args=(Path(self.folder.get()), self.recursive.get(), self.stop, self.events), daemon=True).start()
 
     def request_exit(self):
         if not self.running:

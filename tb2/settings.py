@@ -36,6 +36,7 @@ def load_settings():
 def migrate_directory_settings(data):
     """Consolidate legacy directory keys, preferring the Analyzer root and export folder."""
     result = dict(data)
+    result.pop("search_mode", None)
     legacy_folder = result.pop("folder", None)
     if not isinstance(result.get("last_folder"), str) and isinstance(legacy_folder, str):
         result["last_folder"] = legacy_folder
@@ -85,8 +86,6 @@ def load_option(key, default):
     value = load_settings().get(key, default)
     if type(value) is not type(default):
         return default
-    if key == "search_mode" and value not in ("fast", "full"):
-        return default
     return value
 
 def bind_option(variable, key):
@@ -130,7 +129,6 @@ SETTINGS_DEFAULTS = {
     "case_sensitive": False,
     "whole_word": True,
     "recursive": True,
-    "search_mode": "fast",
     "export_folder": "",
     "signum_root": "",
     "analyzer_include_ignored": False,
@@ -146,8 +144,6 @@ def dialog_settings():
     for key, default in SETTINGS_DEFAULTS.items():
         value = data.get(key, default)
         if type(value) is not type(default):
-            value = default
-        if key == "search_mode" and value not in ("fast", "full"):
             value = default
         result[key] = value
     return result
