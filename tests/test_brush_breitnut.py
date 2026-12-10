@@ -1,5 +1,5 @@
 import unittest
-from tb2.muster import extract_counter_lines, _confirmed_counter_glyph
+from tb2.muster import extract_counter_lines, _glyph_counter_profile
 
 class HistoricalGlyphTests(unittest.TestCase):
     def check_line(self, font, glyphs, stride, marker):
@@ -26,4 +26,4 @@ class HistoricalGlyphTests(unittest.TestCase):
         self.check_line(b"EK", b"e", 98, 0x81)
 
     def test_invalid_marker(self):
-        self.assertFalse(_confirmed_counter_glyph(b"A\x82" + bytes(8), 0, "brush587"))
+        self.assertFalse(_glyph_counter_profile(b"A\x82" + bytes(8), 0, "brush587"))
