@@ -53,10 +53,20 @@ class GlyphProfileTests(unittest.TestCase):
                 data = records("-AbCd-", stride, offset, marker)
                 self.assertTrue(contains_whole_word(data, "abcd"))
 
-    def test_existing_end_of_file_difference(self):
+    def test_profile_specific_end_of_file_bounds(self):
+        for stride, offset, marker in PROFILES:
+            minimum = offset + len(marker)
+            for tail in range(minimum, 11):
+                with self.subTest(stride=stride, marker=marker, tail=tail):
+                    data = records("AbCd", stride, offset, marker, tail)
+                    self.assertTrue(contains_term(data, "abcd"))
+                    self.assertTrue(contains_whole_word(data, "abcd"))
+                    data = records("AbCdX", stride, offset, marker, tail)
+                    self.assertTrue(contains_term(data, "abcd"))
+                    self.assertFalse(contains_whole_word(data, "abcd"))
+
+    def test_truncated_variable_record_is_not_a_match(self):
         marker = b"\x80\x11\x22\x33\x44\x55\x81"
-        for tail in (8, 9, 10):
-            with self.subTest(tail=tail):
-                data = records("AbCd", 80, 1, marker, tail)
-                self.assertTrue(contains_term(data, "abcd"))
-                self.assertEqual(contains_whole_word(data, "abcd"), tail == 10)
+        data = records("AbCd", 80, 1, marker)[:-3]
+        self.assertFalse(contains_term(data, "abcd"))
+        self.assertFalse(contains_whole_word(data, "abcd"))
