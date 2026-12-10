@@ -1046,7 +1046,7 @@ msgid ""
 "noch kein Beweis, dass der Text fehlt. Die experimentelle Ganzwortsuche "
 "prüft Wortgrenzen in bekannten Datenmustern; bei unbekannten Formaten "
 "kann sie Treffer übersehen. Bindestriche gelten als Wortgrenzen."
-msgstr ""
+msgstr "Les données JPEG reconnues sont ignorées. Sélectionnez un fichier dans les résultats et cliquez sur « Ouvrir le fichier » ou double-cliquez sur le résultat. Le fichier TB2 s’ouvre avec l’application associée sous Windows. Recherche dans le texte brut et les motifs de glyphes TB2 étudiés de plusieurs générations (intervalles de 80, 98, 106 et 587 octets, avec différents marqueurs). Les caractères accentués et autres caractères sur un octet sont pris en compte. La casse est ignorée par défaut, même pour les caractères accentués. Les formats restent à l’étude ; l’absence de résultat ne prouve donc pas l’absence du texte. La recherche expérimentale de mots entiers vérifie les limites des mots dans les motifs connus ; elle peut manquer des résultats dans les formats inconnus. Les traits d’union sont considérés comme des limites de mots."
 
 #: tools/TB2_Negativtester.py:44
 msgid ""
@@ -1421,7 +1421,7 @@ msgid ""
 "Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. "
 "Die Erkennung ist noch nicht vollständig. Quelldateien werden "
 "ausschließlich binär gelesen."
-msgstr ""
+msgstr "Compte les caractères détectés par police dans les fichiers TB2 et TBL. Les espaces ne sont pas comptés. Les zones JPEG détectées sont ignorées. La détection n’est pas encore exhaustive. Les fichiers sources sont uniquement lus en mode binaire."
 
 #: TB2_Textcounter.py:248
 msgid "Zählung abbrechen und Programm beenden?"

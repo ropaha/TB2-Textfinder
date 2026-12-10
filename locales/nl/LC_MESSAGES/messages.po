@@ -1046,7 +1046,7 @@ msgid ""
 "noch kein Beweis, dass der Text fehlt. Die experimentelle Ganzwortsuche "
 "prüft Wortgrenzen in bekannten Datenmustern; bei unbekannten Formaten "
 "kann sie Treffer übersehen. Bindestriche gelten als Wortgrenzen."
-msgstr ""
+msgstr "Herkende JPEG-gegevens worden overgeslagen. Selecteer een bestand in de resultatenlijst en klik op 'Bestand openen' of dubbelklik op de treffer. Het TB2-bestand wordt geopend met het gekoppelde Windows-programma. Zoekt in platte tekst en onderzochte TB2-glyfpatronen uit meerdere generaties (recordafstanden van 80, 98, 106 en 587 bytes, met verschillende markeringen). Umlauts en andere enkelbyte-tekens worden ondersteund. Hoofdletters en kleine letters worden standaard niet onderscheiden, ook bij umlauts. De formaten worden nog onderzocht; geen treffer bewijst dus niet dat de tekst ontbreekt. De experimentele zoekfunctie voor hele woorden controleert woordgrenzen in bekende patronen en kan treffers missen in onbekende formaten. Koppeltekens gelden als woordgrenzen."
 
 #: tools/TB2_Negativtester.py:44
 msgid ""
@@ -1421,7 +1421,7 @@ msgid ""
 "Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. "
 "Die Erkennung ist noch nicht vollständig. Quelldateien werden "
 "ausschließlich binär gelesen."
-msgstr ""
+msgstr "Telt herkende tekens per lettertype in TB2- en TBL-bestanden. Spaties worden niet geteld. Herkende JPEG-gebieden worden overgeslagen. De herkenning is nog niet volledig. Bronbestanden worden uitsluitend binair gelezen."
 
 #: TB2_Textcounter.py:248
 msgid "Zählung abbrechen und Programm beenden?"
