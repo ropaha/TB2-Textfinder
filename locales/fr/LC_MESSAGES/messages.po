@@ -63,9 +63,9 @@ msgstr "Annulé"
 #: TB2_Textfinder.py:679
 #, python-brace-format
 msgid ""
-"Abgebrochen ({mode}): {processed}/{total} Dateien geprüft, {found} "
+"Abgebrochen: {processed}/{total} Dateien geprüft, {found} "
 "Treffer – {seconds} s."
-msgstr "Annulé ({mode}) : {processed}/{total} fichiers vérifiés, {found} résultats – {seconds} s."
+msgstr "Annulé : {processed}/{total} fichiers vérifiés, {found} résultats – {seconds} s."
 
 #: tools/Signum_Regressiontester.py:527
 msgid "Abgebrochen – kein Ergebnis gespeichert."
@@ -488,8 +488,8 @@ msgstr "Terminé"
 
 #: TB2_Textfinder.py:684
 #, python-brace-format
-msgid "Fertig ({mode}): {found} Treffer in {total} Datei(en) – {seconds} s."
-msgstr "Terminé ({mode}) : {found} résultats dans {total} fichier(s) – {seconds} s."
+msgid "Fertig: {found} Treffer in {total} Datei(en) – {seconds} s."
+msgstr "Terminé : {found} résultats dans {total} fichier(s) – {seconds} s."
 
 #: tools/TB2_Negativtester.py:702
 #, python-brace-format
@@ -1029,18 +1029,13 @@ msgstr "État des ressources"
 msgid "Schließen"
 msgstr "Fermer"
 
-#: TB2_Textfinder.py:680 TB2_Textfinder.py:685
-msgid "Schnell"
-msgstr "Rapide"
-
 #: TB2_Textcounter.py:128 TB2_Textfinder.py:393 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:304
 msgid "Schnell (JPEG überspringen)"
 msgstr "Rapide (ignorer JPEG)"
 
 #: TB2_Textfinder.py:41
 msgid ""
-"Schnell überspringt JPEG-Daten und kann Treffer übersehen; Vollständig "
-"entspricht der bisherigen Suche. Datei in der Trefferliste markieren und "
+"Erkannte JPEG-Daten werden übersprungen. Datei in der Trefferliste markieren und "
 "auf 'Datei öffnen' klicken – oder den Treffer doppelt anklicken. Die "
 "TB2-Datei wird mit dem in Windows verknüpften Programm geöffnet. Suche in"
 " Klartext sowie in untersuchten TB2-Glyphenmustern mehrerer Generationen "
@@ -1051,7 +1046,7 @@ msgid ""
 "noch kein Beweis, dass der Text fehlt. Die experimentelle Ganzwortsuche "
 "prüft Wortgrenzen in bekannten Datenmustern; bei unbekannten Formaten "
 "kann sie Treffer übersehen. Bindestriche gelten als Wortgrenzen."
-msgstr "Rapide ignore les données JPEG et peut manquer des résultats ; Complet correspond à la recherche initiale. Sélectionnez un fichier dans les résultats et cliquez sur « Ouvrir le fichier » ou double-cliquez sur le résultat. Le fichier TB2 s’ouvre avec l’application associée sous Windows. Recherche dans le texte brut et les motifs de glyphes TB2 étudiés de plusieurs générations (intervalles de 80, 98, 106 et 587 octets, avec différents marqueurs). Les caractères accentués et autres caractères sur un octet sont pris en compte. La casse est ignorée par défaut, même pour les caractères accentués. Les formats restent à l’étude ; l’absence de résultat ne prouve donc pas l’absence du texte. La recherche expérimentale de mots entiers vérifie les limites des mots dans les motifs connus ; elle peut manquer des résultats dans les formats inconnus. Les traits d’union sont considérés comme des limites de mots."
+msgstr ""
 
 #: tools/TB2_Negativtester.py:44
 msgid ""
@@ -1321,10 +1316,6 @@ msgstr "Probablement aucun texte"
 msgid "Versionsverlauf bis {version}"
 msgstr "Historique des versions jusqu’à {version}"
 
-#: TB2_Textfinder.py:680 TB2_Textfinder.py:685
-msgid "Vollständig"
-msgstr "Complet"
-
 #: TB2_Textcounter.py:130 TB2_Textfinder.py:396 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:306
 msgid "Vollständig (alle Bytes)"
 msgstr "Complet (tous les octets)"
@@ -1427,11 +1418,10 @@ msgstr "Compter"
 #: TB2_Textcounter.py:23
 msgid ""
 "Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. "
-"Leerzeichen werden nicht gezählt. Schnell überspringt erkannte JPEG-"
-"Bereiche und kann Zeichen übersehen. Vollständig analysiert alle Bytes. "
+"Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. "
 "Die Erkennung ist noch nicht vollständig. Quelldateien werden "
 "ausschließlich binär gelesen."
-msgstr "Compte les caractères détectés par police dans les fichiers TB2 et TBL. Les espaces ne sont pas comptés. Rapide ignore les zones JPEG détectées et peut manquer des caractères. Complet analyse tous les octets. La détection n’est pas encore exhaustive. Les fichiers sources sont uniquement lus en mode binaire."
+msgstr ""
 
 #: TB2_Textcounter.py:248
 msgid "Zählung abbrechen und Programm beenden?"
