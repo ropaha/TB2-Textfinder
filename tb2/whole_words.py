@@ -48,11 +48,26 @@ def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
 def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     pattern = re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)",
                          0 if case_sensitive else re.IGNORECASE)
-    # Single-byte and UTF-8 text are checked before UTF-16LE.
-    encodings = ("utf-8", "cp850", "cp1252", "latin-1")
-    for encoding in encodings:
-        if pattern.search(data.decode(encoding, errors="replace")):
-            return True
+    # A different decoding must not turn a word character into a separator
+    # at the same byte occurrence. Keep independent occurrences separate.
+    term_pattern = re.compile(re.escape(term), pattern.flags)
+    accepted = set()
+    blocked = set()
+    for encoding in ("utf-8", "cp850", "cp1252", "latin-1"):
+        decoded = data.decode(encoding, errors="surrogateescape")
+        for match in term_pattern.finditer(decoded):
+            start, end = match.span()
+            if encoding == "utf-8":
+                span = (len(decoded[:start].encode(encoding, errors="surrogateescape")),
+                        len(decoded[:end].encode(encoding, errors="surrogateescape")))
+            else:
+                span = (start, end)
+            if pattern.match(decoded, start):
+                accepted.add(span)
+            else:
+                blocked.add(span)
+    if accepted - blocked:
+        return True
     # Binary containers can start UTF-16LE text at either byte alignment.
     if b"\x00" in data:
         for offset in (0, 1):
