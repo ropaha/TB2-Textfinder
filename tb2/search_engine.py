@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tb2.muster import (
-    PROFILES,
+    fixed_glyph_profiles,
     find_all,
     _early_80_record,
     _variable_marker_record,
@@ -273,14 +273,9 @@ def _matches_legacy_mixed_records(data: bytes, term: str, case_sensitive: bool) 
 def contains_term(data: bytes, term: str, case_sensitive: bool = False) -> bool:
     if any(data.find(needle) >= 0 for needle in _plain_needles(term, case_sensitive)):
         return True
-    for _profile_name, marker, strides in PROFILES:
-        for stride in strides:
-            # Auch bei 80-Byte-Datensaetzen kommt ein variabler 6-Byte-Vorspann
-            # vor. Die Marker beginnen dann bei +7.
-            offsets = (1, 7) if stride == 0x50 and marker == b"\x81\x00\x00" else ((7,) if stride == 0x62 else (1,))
-            for marker_offset in offsets:
-                if _matches_glyph_profile(data, term, marker, stride, case_sensitive, marker_offset):
-                    return True
+    for stride, marker, marker_offset in fixed_glyph_profiles():
+        if _matches_glyph_profile(data, term, marker, stride, case_sensitive, marker_offset):
+            return True
     return (_matches_variable_80(data, term, case_sensitive)
             or _matches_wide_587(data, term, case_sensitive)
             or _matches_early_80(data, term, case_sensitive)
