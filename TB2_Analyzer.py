@@ -19,7 +19,7 @@ from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
-from tb2.settings import load_folder, remember_folder, load_option, bind_option
+from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
 from tb2.window_position import center_window
 from tb2.build_identity import window_title
 
@@ -44,8 +44,8 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "folder" in changes:
-            self.folder.set(changes["folder"])
+        if "last_folder" in changes:
+            self.folder.set(changes["last_folder"])
         language_changed = "language" in changes
         if language_changed:
             set_language(changes["language"])
@@ -55,7 +55,7 @@ class App(tk.Tk):
                     child.destroy()
         self.include_ignored.set(load_option("analyzer_include_ignored", False))
         self.resource_enabled.set(load_option("analyzer_resource_enabled", False))
-        self.resource_root.set(load_option("analyzer_resource_root", ""))
+        self.resource_root.set(load_option("signum_root", ""))
         if language_changed:
             self.update_sort_headings()
         self.render_results()
@@ -67,7 +67,7 @@ class App(tk.Tk):
         apply_window_icon(self)
         center_window(self, 920, 600)
         self.minsize(850, 440)
-        self.folder = tk.StringVar(value=normalize_path(load_folder()))
+        self.folder = tk.StringVar(value=normalize_path(load_last_folder()))
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Ordner auswählen."))
         self.status = self.status_localized.variable
         self.language_bindings.bind(self.status_localized.refresh)
@@ -76,8 +76,8 @@ class App(tk.Tk):
         self.review_summary = tk.StringVar(value="")
         self.resource_enabled = tk.BooleanVar(value=load_option("analyzer_resource_enabled", False))
         bind_option(self.resource_enabled, "analyzer_resource_enabled")
-        self.resource_root = tk.StringVar(value=normalize_path(load_option("analyzer_resource_root", "")))
-        bind_option(self.resource_root, "analyzer_resource_root")
+        self.resource_root = tk.StringVar(value=normalize_path(load_option("signum_root", "")))
+        bind_option(self.resource_root, "signum_root")
         self.resource_details = []
         self.report = None
         self.details = []
@@ -310,10 +310,10 @@ class App(tk.Tk):
             dialog.destroy()
 
     def pick(self):
-        path = filedialog.askdirectory(parent=self, initialdir=self.folder.get() or None)
+        path = filedialog.askdirectory(parent=self, title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
         if path:
             self.folder.set(normalize_path(path))
-            remember_folder(path)
+            remember_last_folder(path)
 
     def show_resource_results(self):
         show_resources(self, self.report, self.resource_details)
@@ -324,7 +324,7 @@ class App(tk.Tk):
             return
         root = normalize_path(self.folder.get().strip())
         self.folder.set(root)
-        remember_folder(root)
+        remember_last_folder(root)
         resource_root = None
         if self.resource_enabled.get():
             detected = find_resource_root(root)

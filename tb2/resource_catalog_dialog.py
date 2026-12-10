@@ -21,7 +21,7 @@ def show_resource_catalog(parent):
     body = ttk.Frame(dialog, padding=12)
     body.pack(fill="both", expand=True)
     data = load_catalog()
-    root = tk.StringVar(value=load_option("resource_folder", "") or (data or {}).get("resource_root", ""))
+    root = tk.StringVar(value=load_option("signum_root", "") or (data or {}).get("resource_root", ""))
     status = tk.StringVar()
     ttk.Label(body, text=_("Ressourcenordner (inkl. Unterordner)")).pack(anchor="w")
     row = ttk.Frame(body)
@@ -29,10 +29,10 @@ def show_resource_catalog(parent):
     entry = ttk.Entry(row, textvariable=root, width=55)
     entry.pack(side="left", fill="x", expand=True)
     def choose():
-        folder = filedialog.askdirectory(parent=dialog, initialdir=root.get() or None)
+        folder = filedialog.askdirectory(parent=dialog, title=_("Signum-Ordner …"), initialdir=root.get() or None)
         if folder:
             root.set(folder)
-    choose_button = ttk.Button(row, text=_("Ordner wählen …"), command=choose)
+    choose_button = ttk.Button(row, text=_("Signum-Ordner …"), command=choose)
     choose_button.pack(side="left", padx=(5, 0))
     tree = ttk.Treeview(body, columns=("type", "count", "unique"), show="headings", height=6)
     tree.heading("type", text=_("Dateityp"))
@@ -98,7 +98,7 @@ def show_resource_catalog(parent):
             messagebox.showerror(_("Ressourcenkatalog"), error, parent=dialog)
         else:
             data = result
-            remember_directory("resource_folder", data["resource_root"])
+            remember_directory("signum_root", data["resource_root"])
         refresh()
     def scan():
         nonlocal running

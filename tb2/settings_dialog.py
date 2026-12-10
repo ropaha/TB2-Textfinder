@@ -81,10 +81,9 @@ def show_settings(parent):
                  state="readonly").grid(row=0, column=1, sticky="ew", padx=8)
 
     folders = tab(_("Verzeichnisse"))
-    directory(folders, 0, "folder", _("Suchordner"))
+    directory(folders, 0, "last_folder", _("Signum-TBL-Ordner"))
     directory(folders, 1, "export_folder", _("Exportordner"))
-    directory(folders, 2, "regression_json_folder", _("JSON-Ordner"))
-    directory(folders, 3, "resource_folder", _("Ressourcenordner"))
+    directory(folders, 2, "signum_root", _("Signum-Ordner"))
 
     search = tab(_("Suche und Verarbeitung"))
     check(search, 0, "recursive", _("Unterordner einbeziehen"))
@@ -94,22 +93,32 @@ def show_settings(parent):
     analyzer = tab(_("Analyzer"))
     check(analyzer, 0, "analyzer_include_ignored", _("Ignorierte Prüffälle berücksichtigen"))
     check(analyzer, 1, "analyzer_resource_enabled", _("Ressourcen überprüfen"))
-    directory(analyzer, 2, "analyzer_resource_root", _("Signum-Stammordner"))
 
-    def save():
-        nonlocal result
+    def current_changes():
         values = {key: var.get() for key, var in variables.items()}
         values["language"] = (original["language"] if language.get() == selected
                               else choices[language.get()])
-        changes = changed_options(original, values)
-        for key in ("folder", "export_folder", "regression_json_folder",
-                    "resource_folder", "analyzer_resource_root"):
+        return changed_options(original, values)
+
+    def cancel():
+        if current_changes() and not messagebox.askyesno(
+                _("Ungespeicherte Änderungen"),
+                _("Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"),
+                parent=dialog, default=messagebox.NO):
+            return
+        dialog.destroy()
+
+    def save():
+        nonlocal result
+        changes = current_changes()
+        for key in ("last_folder", "export_folder",
+                    "signum_root"):
             if key not in changes or not changes[key]:
                 continue
             try:
                 path = Path(changes[key]).resolve()
                 valid = path.is_dir() and not (
-                    key == "folder" and path in settings_path().resolve().parents)
+                    key == "last_folder" and path in settings_path().resolve().parents)
             except (OSError, ValueError):
                 valid = False
             if not valid:
@@ -127,10 +136,10 @@ def show_settings(parent):
 
     buttons = ttk.Frame(body)
     buttons.pack(fill="x", pady=(12, 0))
-    ttk.Button(buttons, text=_("Abbrechen"), command=dialog.destroy).pack(side="right")
+    ttk.Button(buttons, text=_("Abbrechen"), command=cancel).pack(side="right")
     ttk.Button(buttons, text=_("Speichern"), command=save).pack(side="right", padx=8)
-    dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
-    dialog.bind("<Escape>", lambda event: dialog.destroy())
+    dialog.protocol("WM_DELETE_WINDOW", cancel)
+    dialog.bind("<Escape>", lambda event: cancel())
     dialog.wait_visibility()
     dialog.grab_set()
     dialog.wait_window()

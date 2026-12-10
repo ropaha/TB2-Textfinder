@@ -1,5 +1,5 @@
 import unittest
-from tb2.muster import extract_counter_lines, _eva2neu_variable
+from tb2.muster import extract_counter_lines, _glyph_variable_contour_72
 
 class VariableEvaTests(unittest.TestCase):
     def fixture(self):
@@ -27,12 +27,12 @@ class VariableEvaTests(unittest.TestCase):
 
     def test_truncated(self):
         data, start = self.fixture()
-        self.assertIsNone(_eva2neu_variable(data[:-1], start, len(data)-1))
+        self.assertIsNone(_glyph_variable_contour_72(data[:-1], start, len(data)-1))
 
     def test_bad_length(self):
         data, start = self.fixture()
         data[start+355] = 11
-        self.assertIsNone(_eva2neu_variable(data, start, len(data)))
+        self.assertIsNone(_glyph_variable_contour_72(data, start, len(data)))
 
     def test_jpeg_skip_preserves_version(self):
         from unittest.mock import patch

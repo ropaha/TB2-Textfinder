@@ -21,8 +21,8 @@ msgstr ""
 
 #: TB2_Textfinder.py:688
 #, python-brace-format
-msgid " {errors} Datei(en) konnten nicht gelesen werden."
-msgstr " Nie można odczytać plików: {errors}."
+msgid " {errors} Datei(en) konnten nicht verarbeitet werden."
+msgstr " Nie udało się przetworzyć {errors} plików."
 
 #: tools/TB2_Negativtester.py:703
 #, python-brace-format
@@ -34,7 +34,7 @@ msgstr " | Czas: {seconds} s"
 msgid " | Geprüfte Dokumente: {count}"
 msgstr " | Sprawdzone dokumenty: {count}"
 
-#: TB2_Analyzer.py:105 TB2_Textcounter.py:238 tb2/settings_dialog.py:130 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
+#: TB2_Analyzer.py:105 TB2_Textcounter.py:238 tb2/settings_dialog.py:128 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
 msgid "Abbrechen"
 msgstr "Anuluj"
 
@@ -63,9 +63,9 @@ msgstr "Anulowano"
 #: TB2_Textfinder.py:679
 #, python-brace-format
 msgid ""
-"Abgebrochen ({mode}): {processed}/{total} Dateien geprüft, {found} "
+"Abgebrochen: {processed}/{total} Dateien geprüft, {found} "
 "Treffer – {seconds} s."
-msgstr "Anulowano ({mode}): sprawdzono {processed}/{total} plików, trafienia: {found} – {seconds} s."
+msgstr "Anulowano: sprawdzono {processed}/{total} plików, trafienia: {found} – {seconds} s."
 
 #: tools/Signum_Regressiontester.py:527
 msgid "Abgebrochen – kein Ergebnis gespeichert."
@@ -188,7 +188,7 @@ msgstr "Wybierz folder."
 msgid "Bitte einen Suchtext eingeben."
 msgstr "Wpisz szukany tekst."
 
-#: TB2_Analyzer.py:323 TB2_Textcounter.py:231 TB2_Textfinder.py:535 tb2/settings_dialog.py:117 tools/TB2_Negativtester.py:510
+#: TB2_Analyzer.py:323 TB2_Textcounter.py:231 TB2_Textfinder.py:535 tb2/settings_dialog.py:115 tools/TB2_Negativtester.py:510
 msgid "Bitte einen gültigen Ordner auswählen."
 msgstr "Wybierz prawidłowy folder."
 
@@ -488,8 +488,8 @@ msgstr "Gotowe"
 
 #: TB2_Textfinder.py:684
 #, python-brace-format
-msgid "Fertig ({mode}): {found} Treffer in {total} Datei(en) – {seconds} s."
-msgstr "Gotowe ({mode}): trafienia: {found}, pliki: {total} – {seconds} s."
+msgid "Fertig: {found} Treffer in {total} Datei(en) – {seconds} s."
+msgstr "Gotowe: trafienia: {found}, pliki: {total} – {seconds} s."
 
 #: tools/TB2_Negativtester.py:702
 #, python-brace-format
@@ -559,7 +559,7 @@ msgstr "Szukany tekst:"
 msgid "Gezählt"
 msgstr "Zliczono"
 
-#: tb2/settings_dialog.py:92
+#: tb2/settings_dialog.py:91
 msgid "Groß-/Kleinschreibung beachten"
 msgstr "Uwzględnij wielkość liter"
 
@@ -595,7 +595,7 @@ msgstr "Ignorowane"
 msgid "Ignorierte Dateien"
 msgstr "Ignorowane pliki"
 
-#: tb2/settings_dialog.py:95
+#: tb2/settings_dialog.py:94
 msgid "Ignorierte Prüffälle berücksichtigen"
 msgstr "Uwzględnij ignorowane przypadki"
 
@@ -808,7 +808,7 @@ msgstr "Nie zakończono jeszcze wyszukiwania."
 msgid "Noch ohne Prüfsummen – bitte neu erfassen."
 msgstr "Brak sum kontrolnych – utwórz katalog ponownie."
 
-#: tb2/settings_dialog.py:91
+#: tb2/settings_dialog.py:90
 msgid "Nur ganze Wörter"
 msgstr "Tylko całe słowa"
 
@@ -858,7 +858,7 @@ msgstr "Wybierz folder z plikami TB2/TBL"
 msgid "Ordner prüfen"
 msgstr "Sprawdź folder"
 
-#: TB2_Textcounter.py:121 TB2_Textfinder.py:379 tb2/resource_catalog_dialog.py:35 tb2/settings_dialog.py:65 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
+#: TB2_Textcounter.py:121 TB2_Textfinder.py:379 tb2/resource_catalog_dialog.py:35 tb2/settings_dialog.py:65
 msgid "Ordner wählen …"
 msgstr "Wybierz folder …"
 
@@ -997,7 +997,7 @@ msgstr "Zasoby"
 msgid "Ressourcen erfassen"
 msgstr "Zbierz zasoby"
 
-#: tb2/settings_dialog.py:96
+#: tb2/settings_dialog.py:95
 msgid "Ressourcen überprüfen"
 msgstr "Sprawdź zasoby"
 
@@ -1029,18 +1029,13 @@ msgstr "Stan zasobów"
 msgid "Schließen"
 msgstr "Zamknij"
 
-#: TB2_Textfinder.py:680 TB2_Textfinder.py:685
-msgid "Schnell"
-msgstr "Szybki"
-
 #: TB2_Textcounter.py:128 TB2_Textfinder.py:393 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:304
 msgid "Schnell (JPEG überspringen)"
 msgstr "Szybki (pomiń JPEG)"
 
 #: TB2_Textfinder.py:41
 msgid ""
-"Schnell überspringt JPEG-Daten und kann Treffer übersehen; Vollständig "
-"entspricht der bisherigen Suche. Datei in der Trefferliste markieren und "
+"Erkannte JPEG-Daten werden übersprungen. Datei in der Trefferliste markieren und "
 "auf 'Datei öffnen' klicken – oder den Treffer doppelt anklicken. Die "
 "TB2-Datei wird mit dem in Windows verknüpften Programm geöffnet. Suche in"
 " Klartext sowie in untersuchten TB2-Glyphenmustern mehrerer Generationen "
@@ -1051,7 +1046,7 @@ msgid ""
 "noch kein Beweis, dass der Text fehlt. Die experimentelle Ganzwortsuche "
 "prüft Wortgrenzen in bekannten Datenmustern; bei unbekannten Formaten "
 "kann sie Treffer übersehen. Bindestriche gelten als Wortgrenzen."
-msgstr "Tryb szybki pomija dane JPEG i może przeoczyć trafienia; tryb pełny odpowiada pierwotnemu wyszukiwaniu. Zaznacz plik na liście wyników i kliknij „Otwórz plik” lub kliknij dwukrotnie trafienie. Plik TB2 zostanie otwarty w aplikacji skojarzonej w systemie Windows. Wyszukiwanie obejmuje zwykły tekst i zbadane wzorce glifów TB2 z kilku generacji (odstępy rekordów 80, 98, 106 i 587 bajtów, różne znaczniki). Obsługiwane są umlauty i inne znaki jednobajtowe. Domyślnie wielkość liter jest ignorowana, również w przypadku umlautów. Formaty plików są nadal badane; brak trafienia nie dowodzi więc braku tekstu. Eksperymentalne wyszukiwanie całych słów sprawdza granice słów w znanych wzorcach i może przeoczyć trafienia w nieznanych formatach. Łączniki są traktowane jako granice słów."
+msgstr "Rozpoznane dane JPEG są pomijane. Zaznacz plik na liście wyników i kliknij „Otwórz plik” lub kliknij dwukrotnie trafienie. Plik TB2 zostanie otwarty w aplikacji skojarzonej w systemie Windows. Wyszukiwanie obejmuje zwykły tekst i zbadane wzorce glifów TB2 z kilku generacji (odstępy rekordów 80, 98, 106 i 587 bajtów, różne znaczniki). Obsługiwane są umlauty i inne znaki jednobajtowe. Domyślnie wielkość liter jest ignorowana, również w przypadku umlautów. Formaty plików są nadal badane; brak trafienia nie dowodzi więc braku tekstu. Eksperymentalne wyszukiwanie całych słów sprawdza granice słów w znanych wzorcach i może przeoczyć trafienia w nieznanych formatach. Łączniki są traktowane jako granice słów."
 
 #: tools/TB2_Negativtester.py:44
 msgid ""
@@ -1132,7 +1127,7 @@ msgstr "Signum – tester regresji"
 msgid "Signum-Ressourcen"
 msgstr "Zasoby Signum"
 
-#: TB2_Analyzer.py:100
+#: TB2_Analyzer.py:100 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
 msgid "Signum-TBL-Ordner …"
 msgstr "Folder TBL Signum …"
 
@@ -1146,11 +1141,11 @@ msgstr "Czy na pewno anulować wyszukiwanie i zamknąć program?"
 msgid "Sonstige Warnung"
 msgstr "Inne ostrzeżenie"
 
-#: tb2/settings_dialog.py:131 tools/Signum_Regressiontester.py:551
+#: tb2/settings_dialog.py:129 tools/Signum_Regressiontester.py:551
 msgid "Speichern"
 msgstr "Zapisz"
 
-#: TB2_Textfinder.py:806 tb2/settings_dialog.py:122
+#: TB2_Textfinder.py:806 tb2/settings_dialog.py:120
 msgid "Speichern fehlgeschlagen"
 msgstr "Zapisywanie nie powiodło się"
 
@@ -1283,7 +1278,7 @@ msgstr "Nieznany format czcionki"
 msgid "Unbekanntes Schriftformat (Textcounter)"
 msgstr "Nieznany format czcionki (Textcounter)"
 
-#: tb2/settings_dialog.py:90
+#: tb2/settings_dialog.py:89
 msgid "Unterordner einbeziehen"
 msgstr "Uwzględnij podfoldery"
 
@@ -1320,10 +1315,6 @@ msgstr "Prawdopodobnie brak tekstu"
 #, python-brace-format
 msgid "Versionsverlauf bis {version}"
 msgstr "Historia wersji do {version}"
-
-#: TB2_Textfinder.py:680 TB2_Textfinder.py:685
-msgid "Vollständig"
-msgstr "Pełny"
 
 #: TB2_Textcounter.py:130 TB2_Textfinder.py:396 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:306
 msgid "Vollständig (alle Bytes)"
@@ -1427,11 +1418,10 @@ msgstr "Zlicz"
 #: TB2_Textcounter.py:23
 msgid ""
 "Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. "
-"Leerzeichen werden nicht gezählt. Schnell überspringt erkannte JPEG-"
-"Bereiche und kann Zeichen übersehen. Vollständig analysiert alle Bytes. "
+"Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. "
 "Die Erkennung ist noch nicht vollständig. Quelldateien werden "
 "ausschließlich binär gelesen."
-msgstr "Zlicza rozpoznane znaki według czcionek w plikach TB2 i TBL. Spacje nie są liczone. Tryb szybki pomija rozpoznane obszary JPEG i może przeoczyć znaki. Tryb pełny analizuje wszystkie bajty. Rozpoznawanie nie jest jeszcze kompletne. Pliki źródłowe są odczytywane wyłącznie binarnie."
+msgstr "Zlicza rozpoznane znaki według czcionek w plikach TB2 i TBL. Spacje nie są liczone. Rozpoznane obszary JPEG są pomijane. Rozpoznawanie nie jest jeszcze kompletne. Pliki źródłowe są odczytywane wyłącznie binarnie."
 
 #: TB2_Textcounter.py:248
 msgid "Zählung abbrechen und Programm beenden?"
@@ -1577,14 +1567,14 @@ msgid "Öffnen fehlgeschlagen"
 msgstr "Otwarcie nie powiodło się"
 
 #: TB2_Textfinder.py:486
-msgid "übersprungene Verzeichnisse"
-msgstr "pominięte foldery"
+msgid "übersprungene Dateien/Verzeichnisse"
+msgstr "pominięte pliki/katalogi"
 
 #: tools/TB2_Negativtester.py:444
 msgid "übersprungene Verzeichnisse/Listen"
 msgstr "pominięte foldery/listy"
 
-#: TB2_Textfinder.py:453 tb2/settings_dialog.py:34 tb2/settings_dialog.py:116 tb2/settings_dialog.py:122 TB2_Textcounter.py:164 TB2_Analyzer.py:135 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
+#: TB2_Textfinder.py:453 tb2/settings_dialog.py:34 tb2/settings_dialog.py:114 tb2/settings_dialog.py:120 TB2_Textcounter.py:164 TB2_Analyzer.py:135 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
 msgid "Einstellungen"
 msgstr "Ustawienia"
 
@@ -1601,29 +1591,33 @@ msgid "Verzeichnisse"
 msgstr "Katalogi"
 
 #: tb2/settings_dialog.py:84
-msgid "Suchordner"
-msgstr "Folder wyszukiwania"
+msgid "Signum-TBL-Ordner"
+msgstr "Folder TBL Signum"
 
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Folder eksportu"
 
-#: tb2/settings_dialog.py:86
-msgid "JSON-Ordner"
-msgstr "Folder JSON"
-
-#: tb2/settings_dialog.py:87
-msgid "Ressourcenordner"
-msgstr "Folder zasobów"
-
-#: tb2/settings_dialog.py:89
+#: tb2/settings_dialog.py:88
 msgid "Suche und Verarbeitung"
 msgstr "Wyszukiwanie i przetwarzanie"
 
-#: tb2/settings_dialog.py:94
+#: tb2/settings_dialog.py:93
 msgid "Analyzer"
 msgstr "Analyzer"
 
-#: tb2/settings_dialog.py:97
-msgid "Signum-Stammordner"
-msgstr "Folder główny Signum"
+#: tb2/settings_dialog.py:86
+msgid "Signum-Ordner"
+msgstr "Folder Signum"
+
+#: tb2/resource_catalog_dialog.py:32 tb2/resource_catalog_dialog.py:35
+msgid "Signum-Ordner …"
+msgstr "Folder Signum …"
+
+#: tb2/settings_dialog.py:105
+msgid "Ungespeicherte Änderungen"
+msgstr "Niezapisane zmiany"
+
+#: tb2/settings_dialog.py:106
+msgid "Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"
+msgstr "Czy na pewno nie chcesz zapisać zmian?"

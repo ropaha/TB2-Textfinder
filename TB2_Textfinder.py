@@ -22,11 +22,10 @@ from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
-from tb2.settings import load_folder, remember_folder, load_option, bind_option, load_export_folder, remember_export_folder
-from tb2.muster import PROFILES, find_all, has_early_80_pattern, has_variable_80_pattern, has_wide_587_pattern, has_early_82_pattern, has_variable_98_pattern, has_variable_106_pattern
-from tb2.muster import (_early_80_record, _variable_marker_record, _wide_587_record, _early_82_record, _variable_98_record, _variable_106_record)
+from tb2.settings import load_last_folder, remember_last_folder, load_option, load_export_folder, remember_export_folder
 from tb2.resource_paths import mask_resource_paths
 from tb2.whole_words import contains_whole_word
+from tb2.search_engine import contains_term, scan_file
 from pathlib import Path
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -38,7 +37,7 @@ APP_TITLE = "Signum Textfinder"
 
 def info_text():
     return tr(
-        "Schnell überspringt JPEG-Daten und kann Treffer übersehen; Vollständig entspricht der bisherigen Suche. "
+        "Erkannte JPEG-Daten werden übersprungen. "
         "Datei in der Trefferliste markieren und auf 'Datei öffnen' klicken – "
         "oder den Treffer doppelt anklicken. Die TB2-Datei wird mit dem in Windows "
         "verknüpften Programm geöffnet. Suche in Klartext sowie in untersuchten TB2-Glyphenmustern mehrerer Generationen "
@@ -51,286 +50,6 @@ def info_text():
     )
 
 
-_find_all = find_all
-
-
-def _plain_needles(term: str, case_sensitive: bool) -> list[bytes]:
-    variants = [term]
-    if not case_sensitive:
-        variants.extend([term.lower(), term.upper(), term.title()])
-    needles: list[bytes] = []
-    seen: set[bytes] = set()
-    for variant in variants:
-        for encoding in ("utf-8", "utf-16le"):
-            try:
-                raw = variant.encode(encoding)
-            except UnicodeEncodeError:
-                continue
-            if raw and raw not in seen:
-                seen.add(raw)
-                needles.append(raw)
-        try:
-            raw = variant.encode("latin-1")
-        except UnicodeEncodeError:
-            continue
-        if raw and raw not in seen:
-            seen.add(raw)
-            needles.append(raw)
-    return needles
-
-
-def _glyph_char_codes(char: str, case_sensitive: bool) -> set[int]:
-    """Return possible one-byte character codes used by older TB2 text records.
-
-    SignumNext examples show OEM code-page values (for example ä = 0x84),
-    so ASCII-only matching is insufficient. We test common German/Windows
-    single-byte encodings while retaining the original character positions.
-    """
-    variants = {char}
-    if not case_sensitive:
-        lower = char.lower()
-        upper = char.upper()
-        if len(lower) == 1:
-            variants.add(lower)
-        if len(upper) == 1:
-            variants.add(upper)
-
-    codes: set[int] = set()
-    for variant in variants:
-        for encoding in ("cp850", "cp437", "cp1252", "latin-1"):
-            try:
-                raw = variant.encode(encoding)
-            except UnicodeEncodeError:
-                continue
-            if len(raw) == 1:
-                codes.add(raw[0])
-    if char == " ":
-        codes.add(0xFA)  # Leerzeichen in älteren Signum-Glyphenfolgen
-    return codes
-
-
-def _matches_glyph_profile(data: bytes, term: str, marker: bytes,
-                           stride: int, case_sensitive: bool, marker_offset: int = 1) -> bool:
-    """Check one character per record with the selected record spacing."""
-    if not term:
-        return False
-
-    char_codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not codes for codes in char_codes):
-        return False
-
-    # Locate possible first records, then verify each character's encoded byte.
-    for first_code in char_codes[0]:
-        if marker_offset == 1:
-            candidates = _find_all(data, bytes([first_code]) + marker)
-        else:
-            candidates = (pos - marker_offset for pos in _find_all(data, marker)
-                          if pos >= marker_offset and data[pos - marker_offset] == first_code)
-        for start in candidates:
-            matched = True
-            for index, allowed_codes in enumerate(char_codes):
-                pos = start + index * stride
-                if pos + marker_offset + len(marker) > len(data):
-                    matched = False
-                    break
-                if data[pos] not in allowed_codes:
-                    matched = False
-                    break
-                if data[pos + marker_offset:pos + marker_offset + len(marker)] != marker:
-                    matched = False
-                    break
-            if matched:
-                return True
-    return False
-
-
-
-def _matches_early_80(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    for marker_pos in _find_all(data, b"\x80"):
-        start = marker_pos - 1
-        if start < 0 or data[start] not in codes[0]:
-            continue
-        if start + (len(codes) - 1) * 80 + 8 > len(data):
-            continue
-        if all(data[start + i * 80] in allowed
-               and _early_80_record(data, start + i * 80)
-               for i, allowed in enumerate(codes)):
-            return True
-    return False
-
-
-def _matches_variable_80(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    # Marker als Anker, statt alle Bytepositionen zu durchsuchen.
-    for marker_pos in _find_all(data, b"\x81"):
-        start = marker_pos - 1
-        if start < 0 or data[start] not in codes[0]:
-            continue
-        if all(pos + 8 <= len(data)
-               and data[pos] in allowed
-               and _variable_marker_record(data, pos)
-               for pos, allowed in ((start + i * 80, c) for i, c in enumerate(codes))):
-            return True
-    return False
-
-
-def _matches_wide_587(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    for marker in (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"):
-        for marker_pos in _find_all(data, marker):
-            start = marker_pos - 1
-            if start < 0 or data[start] not in codes[0]:
-                continue
-            last = start + (len(codes) - 1) * 587
-            if last + 8 > len(data):
-                continue
-            if all(data[start + i * 587] in allowed
-                   and _wide_587_record(data, start + i * 587)
-                   for i, allowed in enumerate(codes)):
-                return True
-    return False
-
-
-def _matches_early_82(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    for marker_pos in _find_all(data, b"\x82"):
-        start = marker_pos - 1
-        if start < 0 or data[start] not in codes[0]:
-            continue
-        if start + (len(codes) - 1) * 80 + 8 > len(data):
-            continue
-        if all(data[start + i * 80] in allowed
-               and _early_82_record(data, start + i * 80)
-               for i, allowed in enumerate(codes)):
-            return True
-    return False
-
-
-def _matches_variable_98(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    for marker in (b"\x80", b"\x81"):
-        for marker_pos in _find_all(data, marker):
-            start = marker_pos - 1
-            if start < 0 or data[start] not in codes[0]:
-                continue
-            if start + (len(codes) - 1) * 98 + 8 > len(data):
-                continue
-            if all(data[start + i * 98] in allowed
-                   and _variable_98_record(data, start + i * 98)
-                   for i, allowed in enumerate(codes)):
-                return True
-    return False
-
-
-def _matches_variable_106(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    for marker in (b"\x81", b"\x82"):
-        for marker_pos in _find_all(data, marker):
-            start = marker_pos - 1
-            if start < 0 or data[start] not in codes[0]:
-                continue
-            if start + (len(codes) - 1) * 106 + 10 > len(data):
-                continue
-            if all(data[start + i * 106] in allowed
-                   and _variable_106_record(data, start + i * 106)
-                   for i, allowed in enumerate(codes)):
-                return True
-    return False
-
-
-def _matches_legacy_mixed_records(data: bytes, term: str, case_sensitive: bool) -> bool:
-    """1990s Signum glyphs retained in SignumNext files.
-
-    Observed in 9300061.TB2 (80-byte records) and its edited 2026 copy
-    (106-byte records). The first glyph has 82 + variable five bytes +
-    81 00 00; following glyphs have 82 + variable five bytes +
-    80 XX YY, with the same XX YY pair throughout a word.
-    Requiring the control-byte structure and consistent pair avoids
-    matching arbitrary bytes merely because they are 80/106 apart.
-    """
-    if len(term) < 2:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not allowed for allowed in codes):
-        return False
-
-    for stride in (80, 106):
-        for first in codes[0]:
-            for start in _find_all(data, bytes((first, 0x82))):
-                end = start + (len(term) - 1) * stride + 10
-                if end > len(data) or data[start + 7:start + 10] != b"\x81\x00\x00":
-                    continue
-                pair = data[start + stride + 8:start + stride + 10]
-                if not pair or len(pair) != 2:
-                    continue
-                if all(
-                    data[pos] in allowed
-                    and data[pos + 1] == 0x82
-                    and data[pos + 7] == 0x80
-                    and data[pos + 8:pos + 10] == pair
-                    for pos, allowed in (
-                        (start + i * stride, allowed)
-                        for i, allowed in enumerate(codes[1:], start=1)
-                    )
-                ):
-                    return True
-    return False
-
-
-def contains_term(data: bytes, term: str, case_sensitive: bool = False) -> bool:
-    if any(data.find(needle) >= 0 for needle in _plain_needles(term, case_sensitive)):
-        return True
-    for _profile_name, marker, strides in PROFILES:
-        for stride in strides:
-            # Auch bei 80-Byte-Datensaetzen kommt ein variabler 6-Byte-Vorspann
-            # vor (z. B. 9000143.TB2). Die Marker beginnen dann bei +7.
-            offsets = (1, 7) if stride == 0x50 and marker == b"\x81\x00\x00" else ((7,) if stride == 0x62 else (1,))
-            for marker_offset in offsets:
-                if _matches_glyph_profile(data, term, marker, stride, case_sensitive, marker_offset):
-                    return True
-    return (_matches_variable_80(data, term, case_sensitive)
-            or _matches_wide_587(data, term, case_sensitive)
-            or _matches_early_80(data, term, case_sensitive)
-            or _matches_early_82(data, term, case_sensitive)
-            or _matches_variable_98(data, term, case_sensitive)
-            or _matches_variable_106(data, term, case_sensitive)
-            or _matches_legacy_mixed_records(data, term, case_sensitive))
-
-
-def scan_file(path: Path, term: str, case_sensitive: bool, whole_word: bool = False) -> tuple[bool, str | None]:
-    try:
-        data = path.read_bytes()
-    except OSError as exc:
-        return False, str(exc)
-    data = mask_resource_paths(data)
-    candidate = contains_term(data, term, case_sensitive)
-    return (contains_whole_word(data, term, case_sensitive) if whole_word and candidate
-            else candidate if not whole_word else False), None
 
 
 class App(tk.Tk):
@@ -371,12 +90,12 @@ class App(tk.Tk):
         self.term_entry.grid(row=0, column=1, sticky="ew", padx=(10, 10))
 
         self._localized(ttk.Label, frame, text=lambda: tr("Ordner:")).grid(row=1, column=0, sticky="w", pady=(12, 0))
-        self.folder_var = tk.StringVar(value=load_folder())
+        self.folder_var = tk.StringVar(value=load_last_folder())
         self.folder_entry = ttk.Entry(frame, textvariable=self.folder_var)
         self.folder_entry.grid(
             row=1, column=1, sticky="ew", padx=(10, 10), pady=(12, 0)
         )
-        self.folder_button = self._localized(ttk.Button, frame, text=lambda: tr("Ordner wählen …"), command=self.choose_folder)
+        self.folder_button = self._localized(ttk.Button, frame, text=lambda: tr("Signum-TBL-Ordner …"), command=self.choose_folder)
         self.folder_button.grid(
             row=1, column=2, pady=(12, 0)
         )
@@ -384,18 +103,6 @@ class App(tk.Tk):
         self.recursive_var = tk.BooleanVar(value=load_option("recursive", True))
         self.case_var = tk.BooleanVar(value=load_option("case_sensitive", False))
         self.whole_word_var = tk.BooleanVar(value=load_option("whole_word", True))
-        self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
-        bind_option(self.search_mode_var, "search_mode")
-
-        mode_options = ttk.Frame(frame)
-        mode_options.grid(row=3, column=1, columnspan=2, sticky="w", pady=(4, 2))
-        self._localized(ttk.Label, mode_options, text=lambda: tr("Suchmodus:")).pack(side="left", padx=(0, 10))
-        self.fast_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Schnell (JPEG überspringen)"),
-                        variable=self.search_mode_var, value="fast")
-        self.fast_radio.pack(side="left", padx=(0, 14))
-        self.full_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Vollständig (alle Bytes)"), variable=self.search_mode_var,
-                        value="full")
-        self.full_radio.pack(side="left")
 
         actions = ttk.Frame(frame)
         actions.grid(row=4, column=0, columnspan=3, sticky="w", pady=(12, 10))
@@ -464,8 +171,8 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "folder" in changes:
-            self.folder_var.set(changes["folder"])
+        if "last_folder" in changes:
+            self.folder_var.set(changes["last_folder"])
         self.recursive_var.set(load_option("recursive", True))
         self.case_var.set(load_option("case_sensitive", False))
         self.whole_word_var.set(load_option("whole_word", True))
@@ -483,13 +190,13 @@ class App(tk.Tk):
         dialogs.show_info(self, APP_TITLE, info_text())
 
     def show_access_issues(self):
-        dialogs.show_access_issues(self, APP_TITLE, self.access_issues, tr("übersprungene Verzeichnisse"))
+        dialogs.show_access_issues(self, APP_TITLE, self.access_issues, tr("übersprungene Dateien/Verzeichnisse"))
 
     def choose_folder(self):
         folder = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder_var.get() or None)
         if folder:
             self.folder_var.set(folder)
-            remember_folder(folder)
+            remember_last_folder(folder)
 
     def _update_search_button(self, *_args):
         """Suche nur mit eingetragenem Ordner starten; Abbruchmodus bewahren."""
@@ -526,7 +233,7 @@ class App(tk.Tk):
         self.start_scan()
 
     def _set_inputs_locked(self, locked):
-        set_widget_state((self.term_entry, self.folder_entry, self.folder_button, self.settings_button, self.fast_radio, self.full_radio), "disabled" if locked else "normal")
+        set_widget_state((self.term_entry, self.folder_entry, self.folder_button, self.settings_button), "disabled" if locked else "normal")
 
     def start_scan(self):
         folder_text = self.folder_var.get().strip()
@@ -539,7 +246,7 @@ class App(tk.Tk):
             return
         if self.scanning:
             return
-        remember_folder(folder_text)
+        remember_last_folder(folder_text)
         self.cancel_scan_event.clear()
         self.scanning = True
         self._set_inputs_locked(True)
@@ -561,12 +268,12 @@ class App(tk.Tk):
         threading.Thread(
             target=self._discover_and_scan,
             args=(Path(folder_text), self.recursive_var.get(), term,
-                  self.case_var.get(), self.search_mode_var.get(), self.whole_word_var.get()),
+                  self.case_var.get(), self.whole_word_var.get()),
             daemon=True,
         ).start()
 
     def _discover_and_scan(self, root: Path, recursive: bool, term: str,
-                           case_sensitive: bool, mode: str, whole_word: bool):
+                           case_sensitive: bool, whole_word: bool):
         skipped = []
 
         def on_walk_error(exc):
@@ -579,14 +286,14 @@ class App(tk.Tk):
                 progress=lambda dirs, total: self.events.put(("discovery", dirs, total)))
             self.events.put(("discovery_done", len(files), directories_checked, skipped))
             if self.cancel_scan_event.is_set() or not files:
-                self.events.put(("finished", [], len(files), 0, mode, 0.0, 0,
+                self.events.put(("finished", [], len(files), 0, 0.0, 0,
                                  self.cancel_scan_event.is_set()))
                 return
-            self._scan_worker(files, term, case_sensitive, mode, whole_word)
+            self._scan_worker(files, term, case_sensitive, whole_word)
         except Exception as exc:
             self.events.put(("worker_error", str(exc)))
 
-    def _scan_worker(self, files: list[Path], term: str, case_sensitive: bool, mode: str, whole_word: bool):
+    def _scan_worker(self, files: list[Path], term: str, case_sensitive: bool, whole_word: bool):
         found: list[str] = []
         errors = 0
         started = perf_counter()
@@ -594,40 +301,35 @@ class App(tk.Tk):
         for index, path in enumerate(files, start=1):
             if self.cancel_scan_event.is_set():
                 break
-            if mode == "fast":
-                try:
-                    from tb2.jpeg_fast import contains_term_fast
-                    data = mask_resource_paths(path.read_bytes())
-                    # Zweistufige Ganzwortsuche: Nur Kandidaten mit einem
-                    # Teilworttreffer benötigen die teure Wortgrenzenprüfung.
-                    # JPEG-Bereiche werden in beiden Stufen identisch behandelt.
-                    candidate = contains_term_fast(data, term, case_sensitive)
-                    if whole_word and candidate:
-                        from tb2.jpeg_fast import jpeg_ranges
-                        spans = jpeg_ranges(data)
-                        previous = 0
-                        hit = False
-                        for begin, end in spans:
-                            if begin > previous and contains_whole_word(data[previous:begin], term, case_sensitive):
-                                hit = True
-                                break
-                            previous = max(previous, end)
-                        if not hit and previous < len(data):
-                            hit = contains_whole_word(data[previous:], term, case_sensitive)
-                    else:
-                        hit = candidate
-                    error = None
-                except (OSError, ValueError, MemoryError) as exc:
-                    hit, error = False, str(exc)
-            else:
-                hit, error = scan_file(path, term, case_sensitive, whole_word)
-            if hit:
-                found.append(str(path.resolve()))
-            if error:
+            try:
+                from tb2.jpeg_fast import contains_term_fast
+                data = mask_resource_paths(path.read_bytes())
+                # Zweistufige Ganzwortsuche: Nur Kandidaten mit einem
+                # Teilworttreffer benötigen die teure Wortgrenzenprüfung.
+                # JPEG-Bereiche werden in beiden Stufen identisch behandelt.
+                candidate = contains_term_fast(data, term, case_sensitive)
+                if whole_word and candidate:
+                    from tb2.jpeg_fast import jpeg_ranges
+                    spans = jpeg_ranges(data)
+                    previous = 0
+                    hit = False
+                    for begin, end in spans:
+                        if begin > previous and contains_whole_word(data[previous:begin], term, case_sensitive):
+                            hit = True
+                            break
+                        previous = max(previous, end)
+                    if not hit and previous < len(data):
+                        hit = contains_whole_word(data[previous:], term, case_sensitive)
+                else:
+                    hit = candidate
+                if hit:
+                    found.append(str(path.resolve()))
+            except Exception as exc:
                 errors += 1
+                self.events.put(("file_error", f"{path}: {type(exc).__name__}: {exc}"))
             processed = index
             self.events.put(("progress", index, len(files), path.name))
-        self.events.put(("finished", found, len(files), errors, mode, perf_counter() - started,
+        self.events.put(("finished", found, len(files), errors, perf_counter() - started,
                          processed, self.cancel_scan_event.is_set()))
 
     def _poll_events(self):
@@ -649,6 +351,8 @@ class App(tk.Tk):
                         self.status_text.set(lambda: 
                             tr("Dateisuche abgeschlossen: {directories} Ordner, {total} TB2-/TBL-Datei(en). Suche läuft …").format(
                                 directories=format_number(directories), total=format_number(total)))
+                elif event[0] == "file_error":
+                    self.access_issues.append(event[1])
                 elif event[0] == "progress":
                     _, current, total, filename = event
                     self.progress.configure(value=current)
@@ -658,7 +362,7 @@ class App(tk.Tk):
                     if self.exit_after_scan:
                         self.destroy()
                         return
-                    _, found, total, errors, mode, seconds, processed, cancelled = event
+                    _, found, total, errors, seconds, processed, cancelled = event
                     self.progress.stop()
                     self.result_paths = found
                     for index, path in enumerate(found):
@@ -673,19 +377,17 @@ class App(tk.Tk):
                     self.save_button.configure(state=state)
                     # Die Datei-Öffnen-Schaltfläche wird erst nach Auswahl eines Treffers aktiviert.
                     self.open_button.configure(state="disabled")
-                    def render_summary(found=found, total=total, errors=errors, mode=mode,
+                    def render_summary(found=found, total=total, errors=errors,
                                        seconds=seconds, processed=processed, cancelled=cancelled):
                         if cancelled:
-                            msg = tr("Abgebrochen ({mode}): {processed}/{total} Dateien geprüft, {found} Treffer – {seconds} s.").format(
-                                mode=tr("Schnell") if mode == "fast" else tr("Vollständig"),
+                            msg = tr("Abgebrochen: {processed}/{total} Dateien geprüft, {found} Treffer – {seconds} s.").format(
                                 processed=format_number(processed), total=format_number(total),
                                 found=format_number(len(found)), seconds=format_number(seconds, 2))
                         else:
-                            msg = tr("Fertig ({mode}): {found} Treffer in {total} Datei(en) – {seconds} s.").format(
-                                mode=tr("Schnell") if mode == "fast" else tr("Vollständig"),
+                            msg = tr("Fertig: {found} Treffer in {total} Datei(en) – {seconds} s.").format(
                                 found=format_number(len(found)), total=format_number(total), seconds=format_number(seconds, 2))
                         if errors:
-                            msg += tr(" {errors} Datei(en) konnten nicht gelesen werden.").format(errors=format_number(errors))
+                            msg += tr(" {errors} Datei(en) konnten nicht verarbeitet werden.").format(errors=format_number(errors))
                         return msg
                     self.summary_text.set(render_summary)
                     self.status_text.set(lambda cancelled=cancelled: tr("Suche abgebrochen.") if cancelled else tr("Suche abgeschlossen."))

@@ -4,7 +4,7 @@
 
 Ein kleines Windows-Programm zum Durchsuchen von `.TB2`-Dateien nach Texten, die in unterschiedlichen Signum-/SignumNext-Dateigenerationen gespeichert sein können.
 
-**Aktuelle Version:** 2.2.0. · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
+**Aktuelle Version:** 2.3.0 (letztes Release: 2.3.0). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
 
 ![TB2-Textfinder Projektbanner](images/banner.svg)
 
@@ -22,7 +22,7 @@ Die bisher untersuchten Dateien lassen sich in meinem Bestand inzwischen praktis
 
 - Durchsucht einen gewählten Ordner nach `.TB2`- und `.TBL`-Dateien, auf Wunsch einschließlich Unterordnern.
 - Sucht Klartext und mehrere bislang empirisch beobachtete Glyphen-/Datensatzmuster.
-- Zwei Suchmodi: **Schnell** (Standard; überspringt erkannte JPEG-Bereiche) und **Vollständig** (prüft alle Bytes). Die schnelle Suche kann Treffer übersehen.
+- Erkannte JPEG-Bereiche werden übersprungen, damit Bildmetadaten keine Texttreffer erzeugen.
 - Filtert erkennbare eingebettete Ressourcen- und Netzwerkdateipfade, um Fehlalarme zu reduzieren.
 - Zeigt nach der Suche die benötigte Laufzeit an.
 - **Info**-Fenster mit Hinweisen und vollständiger MIT-Lizenz.
@@ -85,7 +85,7 @@ Für den direkten Start des Python-Skripts werden keine zusätzlichen Pakete ben
 2. Python 3.10 oder neuer installieren.
 3. `packaging/Build_EXE.bat` (alle drei Anwenderprogramme) im entpackten Projektordner doppelt anklicken.
 4. Beim ersten Lauf wird eine Internetverbindung benötigt, um die Build-Abhängigkeiten zu installieren.
-5. Die fertigen Dateien liegen unter `dist\\TB2_Textfinder.exe` und `dist\\TB2_Textcounter.exe`.
+5. Die fertigen Dateien liegen unter `dist\\TB2_Textfinder.exe`, `dist\\TB2_Textcounter.exe` und `dist\\TB2_Analyzer.exe`.
 
 Die Build-Skripte verwenden eine lokale virtuelle Umgebung unter `.venv`, installieren PyInstaller und erstellen eigenständige EXE-Dateien ohne zusätzliches Konsolenfenster.
 

@@ -30,7 +30,7 @@ from tb2.result_rows import configure_result_rows, row_tags
 from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_catalog import load_catalog
 from tb2.resource_validation import ResourceIndex
-from tb2.settings import load_folder, remember_folder, load_json_folder, remember_json_folder, load_option, bind_option
+from tb2.settings import load_last_folder, remember_last_folder, load_export_folder, remember_export_folder, load_option, bind_option
 
 def parser_hashes():
     base = Path(__file__).resolve().parents[1]
@@ -203,8 +203,8 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "folder" in changes:
-            self.rootdir.set(changes["folder"])
+        if "last_folder" in changes:
+            self.rootdir.set(changes["last_folder"])
         language_changed = "language" in changes
         filter_index = self.filter.current()
         if language_changed:
@@ -227,7 +227,7 @@ class App(tk.Tk):
         self.title(window_title(tr("Signum Regressionstester"), APP_VERSION))
         center_window(self, 950, 600)
         self.minsize(720, 480)
-        self.rootdir = tk.StringVar(value=load_folder())
+        self.rootdir = tk.StringVar(value=load_last_folder())
         self.mode = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.mode, "search_mode")
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Quellordner wählen."))
@@ -247,7 +247,7 @@ class App(tk.Tk):
         self._localized(ttk.Label, folder, text=lambda: tr("Ordner:")).pack(side="left")
         self.entry = ttk.Entry(folder, textvariable=self.rootdir)
         self.entry.pack(side="left", fill="x", expand=True, padx=10)
-        self.choose = self._localized(ttk.Button, folder, text=lambda: tr("Ordner wählen …"), command=self.pick)
+        self.choose = self._localized(ttk.Button, folder, text=lambda: tr("Signum-TBL-Ordner …"), command=self.pick)
         self.choose.pack(side="right")
         self.controls = [self.choose, self.entry]
         modes = ttk.Frame(frame)
@@ -436,7 +436,7 @@ class App(tk.Tk):
         p = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.rootdir.get() or None)
         if p:
             self.rootdir.set(p)
-            remember_folder(p)
+            remember_last_folder(p)
     def close(self):
         if self.running:
             self.stop.set()
@@ -450,10 +450,10 @@ class App(tk.Tk):
             return
         root = Path(self.rootdir.get()).resolve()
         mode = self.mode.get()
-        remember_folder(root)
+        remember_last_folder(root)
         old = None
         if comparison:
-            p = filedialog.askopenfilename(filetypes=[("JSON","*.json")], initialdir=load_json_folder() or None)
+            p = filedialog.askopenfilename(filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None)
             if not p: return
             try:
                 with open(p,encoding="utf-8") as f: old = json.load(f)
@@ -472,7 +472,7 @@ class App(tk.Tk):
                         default="no", parent=self,
                     ):
                         return
-                remember_json_folder(Path(p).resolve().parent)
+                remember_export_folder(Path(p).resolve().parent)
             except Exception as e:
                 messagebox.showerror(tr("Referenz"),str(e))
                 return
@@ -541,11 +541,11 @@ class App(tk.Tk):
             pass
         self.after(100,self.poll)
     def export(self, compact=False):
-        p = filedialog.asksaveasfilename(defaultextension=".json",filetypes=[("JSON","*.json")], initialdir=load_json_folder() or None)
+        p = filedialog.asksaveasfilename(defaultextension=".json",filetypes=[("JSON","*.json")], initialdir=load_export_folder() or None)
         if p:
             try:
                 save_new(p,self.source,compact_report(self.result) if compact else self.result)
-                remember_json_folder(Path(p).resolve().parent)
+                remember_export_folder(Path(p).resolve().parent)
                 self.status_localized.set(lambda p=p: tr("Gespeichert: {path}").format(path=p))
             except Exception as e:
                 messagebox.showerror(tr("Speichern"),str(e))

@@ -21,8 +21,8 @@ msgstr ""
 
 #: TB2_Textfinder.py:688
 #, python-brace-format
-msgid " {errors} Datei(en) konnten nicht gelesen werden."
-msgstr " {errors} bestand(en) konden niet worden gelezen."
+msgid " {errors} Datei(en) konnten nicht verarbeitet werden."
+msgstr " {errors} bestand(en) konden niet worden verwerkt."
 
 #: tools/TB2_Negativtester.py:703
 #, python-brace-format
@@ -34,7 +34,7 @@ msgstr " | Duur: {seconds} s"
 msgid " | Geprüfte Dokumente: {count}"
 msgstr " | Gecontroleerde documenten: {count}"
 
-#: TB2_Analyzer.py:105 TB2_Textcounter.py:238 tb2/settings_dialog.py:130 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
+#: TB2_Analyzer.py:105 TB2_Textcounter.py:238 tb2/settings_dialog.py:128 tools/Signum_Regressiontester.py:268 tools/TB2_Negativtester.py:840 tools/TB2_Negativtester.py:1191
 msgid "Abbrechen"
 msgstr "Annuleren"
 
@@ -63,9 +63,9 @@ msgstr "Geannuleerd"
 #: TB2_Textfinder.py:679
 #, python-brace-format
 msgid ""
-"Abgebrochen ({mode}): {processed}/{total} Dateien geprüft, {found} "
+"Abgebrochen: {processed}/{total} Dateien geprüft, {found} "
 "Treffer – {seconds} s."
-msgstr "Geannuleerd ({mode}): {processed}/{total} bestanden gecontroleerd, {found} treffers – {seconds} s."
+msgstr "Geannuleerd: {processed}/{total} bestanden gecontroleerd, {found} treffers – {seconds} s."
 
 #: tools/Signum_Regressiontester.py:527
 msgid "Abgebrochen – kein Ergebnis gespeichert."
@@ -188,7 +188,7 @@ msgstr "Selecteer een map."
 msgid "Bitte einen Suchtext eingeben."
 msgstr "Voer een zoektekst in."
 
-#: TB2_Analyzer.py:323 TB2_Textcounter.py:231 TB2_Textfinder.py:535 tb2/settings_dialog.py:117 tools/TB2_Negativtester.py:510
+#: TB2_Analyzer.py:323 TB2_Textcounter.py:231 TB2_Textfinder.py:535 tb2/settings_dialog.py:115 tools/TB2_Negativtester.py:510
 msgid "Bitte einen gültigen Ordner auswählen."
 msgstr "Selecteer een geldige map."
 
@@ -488,8 +488,8 @@ msgstr "Voltooid"
 
 #: TB2_Textfinder.py:684
 #, python-brace-format
-msgid "Fertig ({mode}): {found} Treffer in {total} Datei(en) – {seconds} s."
-msgstr "Voltooid ({mode}): {found} treffers in {total} bestand(en) – {seconds} s."
+msgid "Fertig: {found} Treffer in {total} Datei(en) – {seconds} s."
+msgstr "Voltooid: {found} treffers in {total} bestand(en) – {seconds} s."
 
 #: tools/TB2_Negativtester.py:702
 #, python-brace-format
@@ -559,7 +559,7 @@ msgstr "Zoektekst:"
 msgid "Gezählt"
 msgstr "Geteld"
 
-#: tb2/settings_dialog.py:92
+#: tb2/settings_dialog.py:91
 msgid "Groß-/Kleinschreibung beachten"
 msgstr "Hoofdlettergevoelig"
 
@@ -595,7 +595,7 @@ msgstr "Genegeerd"
 msgid "Ignorierte Dateien"
 msgstr "Genegeerde bestanden"
 
-#: tb2/settings_dialog.py:95
+#: tb2/settings_dialog.py:94
 msgid "Ignorierte Prüffälle berücksichtigen"
 msgstr "Genegeerde controlepunten meenemen"
 
@@ -808,7 +808,7 @@ msgstr "Nog geen zoekactie voltooid."
 msgid "Noch ohne Prüfsummen – bitte neu erfassen."
 msgstr "Controlesommen ontbreken – inventariseer opnieuw."
 
-#: tb2/settings_dialog.py:91
+#: tb2/settings_dialog.py:90
 msgid "Nur ganze Wörter"
 msgstr "Alleen hele woorden"
 
@@ -858,7 +858,7 @@ msgstr "Map met TB2/TBL-bestanden selecteren"
 msgid "Ordner prüfen"
 msgstr "Map controleren"
 
-#: TB2_Textcounter.py:121 TB2_Textfinder.py:379 tb2/resource_catalog_dialog.py:35 tb2/settings_dialog.py:65 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
+#: TB2_Textcounter.py:121 TB2_Textfinder.py:379 tb2/resource_catalog_dialog.py:35 tb2/settings_dialog.py:65
 msgid "Ordner wählen …"
 msgstr "Map kiezen …"
 
@@ -997,7 +997,7 @@ msgstr "Bronnen"
 msgid "Ressourcen erfassen"
 msgstr "Bronnen inventariseren"
 
-#: tb2/settings_dialog.py:96
+#: tb2/settings_dialog.py:95
 msgid "Ressourcen überprüfen"
 msgstr "Bronnen controleren"
 
@@ -1029,18 +1029,13 @@ msgstr "Bronstatus"
 msgid "Schließen"
 msgstr "Sluiten"
 
-#: TB2_Textfinder.py:680 TB2_Textfinder.py:685
-msgid "Schnell"
-msgstr "Snel"
-
 #: TB2_Textcounter.py:128 TB2_Textfinder.py:393 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:304
 msgid "Schnell (JPEG überspringen)"
 msgstr "Snel (JPEG overslaan)"
 
 #: TB2_Textfinder.py:41
 msgid ""
-"Schnell überspringt JPEG-Daten und kann Treffer übersehen; Vollständig "
-"entspricht der bisherigen Suche. Datei in der Trefferliste markieren und "
+"Erkannte JPEG-Daten werden übersprungen. Datei in der Trefferliste markieren und "
 "auf 'Datei öffnen' klicken – oder den Treffer doppelt anklicken. Die "
 "TB2-Datei wird mit dem in Windows verknüpften Programm geöffnet. Suche in"
 " Klartext sowie in untersuchten TB2-Glyphenmustern mehrerer Generationen "
@@ -1051,7 +1046,7 @@ msgid ""
 "noch kein Beweis, dass der Text fehlt. Die experimentelle Ganzwortsuche "
 "prüft Wortgrenzen in bekannten Datenmustern; bei unbekannten Formaten "
 "kann sie Treffer übersehen. Bindestriche gelten als Wortgrenzen."
-msgstr "Snel slaat JPEG-gegevens over en kan treffers missen; Volledig komt overeen met de oorspronkelijke zoekactie. Selecteer een bestand in de resultatenlijst en klik op 'Bestand openen' of dubbelklik op de treffer. Het TB2-bestand wordt geopend met het gekoppelde Windows-programma. Zoekt in platte tekst en onderzochte TB2-glyfpatronen uit meerdere generaties (recordafstanden van 80, 98, 106 en 587 bytes, met verschillende markeringen). Umlauts en andere enkelbyte-tekens worden ondersteund. Hoofdletters en kleine letters worden standaard niet onderscheiden, ook bij umlauts. De formaten worden nog onderzocht; geen treffer bewijst dus niet dat de tekst ontbreekt. De experimentele zoekfunctie voor hele woorden controleert woordgrenzen in bekende patronen en kan treffers missen in onbekende formaten. Koppeltekens gelden als woordgrenzen."
+msgstr "Herkende JPEG-gegevens worden overgeslagen. Selecteer een bestand in de resultatenlijst en klik op 'Bestand openen' of dubbelklik op de treffer. Het TB2-bestand wordt geopend met het gekoppelde Windows-programma. Zoekt in platte tekst en onderzochte TB2-glyfpatronen uit meerdere generaties (recordafstanden van 80, 98, 106 en 587 bytes, met verschillende markeringen). Umlauts en andere enkelbyte-tekens worden ondersteund. Hoofdletters en kleine letters worden standaard niet onderscheiden, ook bij umlauts. De formaten worden nog onderzocht; geen treffer bewijst dus niet dat de tekst ontbreekt. De experimentele zoekfunctie voor hele woorden controleert woordgrenzen in bekende patronen en kan treffers missen in onbekende formaten. Koppeltekens gelden als woordgrenzen."
 
 #: tools/TB2_Negativtester.py:44
 msgid ""
@@ -1132,7 +1127,7 @@ msgstr "Signum-regressietester"
 msgid "Signum-Ressourcen"
 msgstr "Signum-bronnen"
 
-#: TB2_Analyzer.py:100
+#: TB2_Analyzer.py:100 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
 msgid "Signum-TBL-Ordner …"
 msgstr "Signum-TBL-map …"
 
@@ -1146,11 +1141,11 @@ msgstr "Weet u zeker dat u het zoeken wilt annuleren en afsluiten?"
 msgid "Sonstige Warnung"
 msgstr "Overige waarschuwing"
 
-#: tb2/settings_dialog.py:131 tools/Signum_Regressiontester.py:551
+#: tb2/settings_dialog.py:129 tools/Signum_Regressiontester.py:551
 msgid "Speichern"
 msgstr "Opslaan"
 
-#: TB2_Textfinder.py:806 tb2/settings_dialog.py:122
+#: TB2_Textfinder.py:806 tb2/settings_dialog.py:120
 msgid "Speichern fehlgeschlagen"
 msgstr "Opslaan mislukt"
 
@@ -1283,7 +1278,7 @@ msgstr "Onbekend lettertypeformaat"
 msgid "Unbekanntes Schriftformat (Textcounter)"
 msgstr "Onbekend lettertypeformaat (Textcounter)"
 
-#: tb2/settings_dialog.py:90
+#: tb2/settings_dialog.py:89
 msgid "Unterordner einbeziehen"
 msgstr "Submappen meenemen"
 
@@ -1320,10 +1315,6 @@ msgstr "Waarschijnlijk geen tekst"
 #, python-brace-format
 msgid "Versionsverlauf bis {version}"
 msgstr "Versiegeschiedenis tot {version}"
-
-#: TB2_Textfinder.py:680 TB2_Textfinder.py:685
-msgid "Vollständig"
-msgstr "Volledig"
 
 #: TB2_Textcounter.py:130 TB2_Textfinder.py:396 tools/Signum_Regressiontester.py:256 tools/TB2_Negativtester.py:306
 msgid "Vollständig (alle Bytes)"
@@ -1427,11 +1418,10 @@ msgstr "Tellen"
 #: TB2_Textcounter.py:23
 msgid ""
 "Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. "
-"Leerzeichen werden nicht gezählt. Schnell überspringt erkannte JPEG-"
-"Bereiche und kann Zeichen übersehen. Vollständig analysiert alle Bytes. "
+"Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. "
 "Die Erkennung ist noch nicht vollständig. Quelldateien werden "
 "ausschließlich binär gelesen."
-msgstr "Telt herkende tekens per lettertype in TB2- en TBL-bestanden. Spaties worden niet geteld. Snel slaat herkende JPEG-gebieden over en kan tekens missen. Volledig analyseert alle bytes. De herkenning is nog niet volledig. Bronbestanden worden uitsluitend binair gelezen."
+msgstr "Telt herkende tekens per lettertype in TB2- en TBL-bestanden. Spaties worden niet geteld. Herkende JPEG-gebieden worden overgeslagen. De herkenning is nog niet volledig. Bronbestanden worden uitsluitend binair gelezen."
 
 #: TB2_Textcounter.py:248
 msgid "Zählung abbrechen und Programm beenden?"
@@ -1577,14 +1567,14 @@ msgid "Öffnen fehlgeschlagen"
 msgstr "Openen mislukt"
 
 #: TB2_Textfinder.py:486
-msgid "übersprungene Verzeichnisse"
-msgstr "overgeslagen mappen"
+msgid "übersprungene Dateien/Verzeichnisse"
+msgstr "overgeslagen bestanden/mappen"
 
 #: tools/TB2_Negativtester.py:444
 msgid "übersprungene Verzeichnisse/Listen"
 msgstr "overgeslagen mappen/lijsten"
 
-#: TB2_Textfinder.py:453 tb2/settings_dialog.py:34 tb2/settings_dialog.py:116 tb2/settings_dialog.py:122 TB2_Textcounter.py:164 TB2_Analyzer.py:135 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
+#: TB2_Textfinder.py:453 tb2/settings_dialog.py:34 tb2/settings_dialog.py:114 tb2/settings_dialog.py:120 TB2_Textcounter.py:164 TB2_Analyzer.py:135 tools/Signum_Regressiontester.py:290 tools/TB2_Negativtester.py:396
 msgid "Einstellungen"
 msgstr "Instellingen"
 
@@ -1601,29 +1591,33 @@ msgid "Verzeichnisse"
 msgstr "Mappen"
 
 #: tb2/settings_dialog.py:84
-msgid "Suchordner"
-msgstr "Zoekmap"
+msgid "Signum-TBL-Ordner"
+msgstr "Signum-TBL-map"
 
 #: tb2/settings_dialog.py:85
 msgid "Exportordner"
 msgstr "Exportmap"
 
-#: tb2/settings_dialog.py:86
-msgid "JSON-Ordner"
-msgstr "JSON-map"
-
-#: tb2/settings_dialog.py:87
-msgid "Ressourcenordner"
-msgstr "Bronnenmap"
-
-#: tb2/settings_dialog.py:89
+#: tb2/settings_dialog.py:88
 msgid "Suche und Verarbeitung"
 msgstr "Zoeken en verwerken"
 
-#: tb2/settings_dialog.py:94
+#: tb2/settings_dialog.py:93
 msgid "Analyzer"
 msgstr "Analyzer"
 
-#: tb2/settings_dialog.py:97
-msgid "Signum-Stammordner"
-msgstr "Signum-hoofdmap"
+#: tb2/settings_dialog.py:86
+msgid "Signum-Ordner"
+msgstr "Signum-map"
+
+#: tb2/resource_catalog_dialog.py:32 tb2/resource_catalog_dialog.py:35
+msgid "Signum-Ordner …"
+msgstr "Signum-map …"
+
+#: tb2/settings_dialog.py:105
+msgid "Ungespeicherte Änderungen"
+msgstr "Niet-opgeslagen wijzigingen"
+
+#: tb2/settings_dialog.py:106
+msgid "Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"
+msgstr "Weet u zeker dat u de wijzigingen niet wilt opslaan?"

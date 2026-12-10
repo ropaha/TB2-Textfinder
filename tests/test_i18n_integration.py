@@ -63,11 +63,11 @@ def test_diagnostics_and_settings_across_languages(english_catalog, tmp_path, mo
     monkeypatch.setattr("tb2.muster.historical_resource_document", lambda data: None)
     monkeypatch.setattr(negative, "counter_lines", lambda *args: ([("FONT", [1] * 1234)], []))
     monkeypatch.setattr(settings, "settings_path", lambda: tmp_path / "settings.json")
-    settings.save_option("search_mode", "full")
+    settings.save_option("recursive", False)
     german = negative.inspect_counter_file(path)
     assert "1.234" in german[1]
     assert i18n.set_language("en") == "en"
     assert format_number(1234) == "1,234"
     assert negative.inspect_counter_file(path) == german
-    assert settings.load_option("search_mode", "fast") == "full"
+    assert settings.load_option("recursive", True) is False
     assert negative.category_label("Prüfen") == "Review"

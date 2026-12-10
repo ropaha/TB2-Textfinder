@@ -1,4 +1,4 @@
-"""Regressionstests für die experimentelle Ganzwortsuche."""
+"""Regressionstests für die Ganzwortsuche."""
 import unittest
 from tb2.whole_words import contains_whole_word
 
@@ -20,6 +20,39 @@ class WholeWordTests(unittest.TestCase):
         ]:
             with self.subTest(text=text):
                 self.assertEqual(contains_whole_word(text.encode("utf-8"), "Hagen"), expected)
+
+    def test_utf16_alignment(self):
+        for prefix in (b"", b"\xff"):
+            for text, expected in (
+                ("Hagen", True), ("(Hagen)", True),
+                ("Wittenhagen", False), ("Hagenberg", False),
+                ("Müller-Hagen", True), ("Hagen_Müller", False),
+            ):
+                with self.subTest(prefix=prefix, text=text):
+                    data = prefix + text.encode("utf-16le")
+                    self.assertEqual(contains_whole_word(data, "Hagen"), expected)
+
+    def test_special_word_boundaries(self):
+        for neighbor, expected in (
+            ("-", True), ("'", True), (" ", True), (".", True),
+            (",", True), ("_", False), ("2", False), ("ä", False),
+            ("Ö", False), ("ß", False),
+        ):
+            for text in (neighbor + "Hagen", "Hagen" + neighbor):
+                for encoding in ("utf-8", "utf-16le", "cp1252", "cp850"):
+                    with self.subTest(text=text, encoding=encoding):
+                        self.assertEqual(
+                            contains_whole_word(text.encode(encoding), "Hagen"), expected
+                        )
+                for encoding in ("cp1252", "cp850", "cp437"):
+                    with self.subTest(text=text, glyph_encoding=encoding):
+                        encoded = text.encode(encoding).decode("latin-1")
+                        self.assertEqual(contains_whole_word(glyphs(encoded), "Hagen"), expected)
+
+    def test_signum_space_boundaries(self):
+        for text in ("X\xfaHagen", "Hagen\xfaX", "X\xfaHagen\xfaX"):
+            with self.subTest(text=text):
+                self.assertTrue(contains_whole_word(glyphs(text), "Hagen"))
 
     def test_glyph(self):
         for text, expected in [

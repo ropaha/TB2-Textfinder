@@ -30,8 +30,8 @@ from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2 import ignore as tb2_ignore
-from tb2.settings import load_folder, remember_folder, load_option, bind_option, load_export_folder, remember_export_folder
-from tb2.muster import PROFILES, find_all, has_early_80_pattern, has_variable_80_pattern, has_wide_587_pattern, has_early_82_pattern, has_variable_98_pattern, has_variable_106_pattern
+from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
+from tb2.muster import PROFILES, find_all, has_glyph_80_marker_80_pattern, has_glyph_80_marker_81_pattern, has_glyph_587_variable_pattern, has_glyph_80_marker_82_pattern, has_glyph_98_variable_pattern, has_glyph_106_variable_pattern
 from tb2.counter import counter_lines, SPACE_CODE
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -90,12 +90,12 @@ def has_known_glyph_pattern(data: bytes, minimum: int = MIN_CHARACTERS) -> bool:
                             break
                     if matched:
                         return True
-    return (has_variable_80_pattern(data, minimum)
-            or has_wide_587_pattern(data, minimum)
-            or has_early_80_pattern(data, minimum)
-            or has_early_82_pattern(data, minimum)
-            or has_variable_98_pattern(data, minimum)
-            or has_variable_106_pattern(data, minimum))
+    return (has_glyph_80_marker_81_pattern(data, minimum)
+            or has_glyph_587_variable_pattern(data, minimum)
+            or has_glyph_80_marker_80_pattern(data, minimum)
+            or has_glyph_80_marker_82_pattern(data, minimum)
+            or has_glyph_98_variable_pattern(data, minimum)
+            or has_glyph_106_variable_pattern(data, minimum))
 
 
 COUNTER_REVIEW = {"Prüfen", "Unbekanntes Schriftformat", "Unbekannte Struktur"}
@@ -215,8 +215,8 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "folder" in changes:
-            self.folder_var.set(changes["folder"])
+        if "last_folder" in changes:
+            self.folder_var.set(changes["last_folder"])
         language_changed = "language" in changes
         mode_index = self.mode_box.current()
         filter_index = self.filter_box.current()
@@ -283,10 +283,10 @@ class App(tk.Tk):
         frame = ttk.Frame(self, padding=14)
         frame.pack(fill="both", expand=True)
         self._localized(ttk.Label, frame, text=lambda: tr("Zu prüfender Ordner:")).grid(row=0, column=0, sticky="w")
-        self.folder_var = tk.StringVar(value=load_folder())
+        self.folder_var = tk.StringVar(value=load_last_folder())
         self.folder_entry = ttk.Entry(frame, textvariable=self.folder_var)
         self.folder_entry.grid(row=0, column=1, sticky="ew", padx=10)
-        self.folder_button = self._localized(ttk.Button, frame, text=lambda: tr("Ordner wählen …"), command=self.choose_folder)
+        self.folder_button = self._localized(ttk.Button, frame, text=lambda: tr("Signum-TBL-Ordner …"), command=self.choose_folder)
         self.folder_button.grid(row=0, column=2)
         self.mode_var = tk.StringVar(value=filter_label(MODE_KEYS[0]))
         self._localized(ttk.Label, frame, text=lambda: tr("Prüfmodus:")).grid(row=1, column=0, sticky="w")
@@ -447,7 +447,7 @@ class App(tk.Tk):
         folder = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder_var.get() or None)
         if folder:
             self.folder_var.set(folder)
-            remember_folder(folder)
+            remember_last_folder(folder)
 
     def _update_scan_button(self, *_args):
         """Ordner prüfen anbieten oder laufende Prüfung abbrechbar halten."""
@@ -511,7 +511,7 @@ class App(tk.Tk):
             return
         if self.scanning:
             return
-        remember_folder(folder_text)
+        remember_last_folder(folder_text)
         self.scan_root = Path(folder_text).resolve()
         self.cancel_scan_event.clear()
         self.scan_started_at = perf_counter()

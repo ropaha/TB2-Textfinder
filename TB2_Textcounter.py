@@ -15,19 +15,19 @@ from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
-from tb2.settings import load_folder, remember_folder, load_option, bind_option
+from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 APP_TITLE = 'Signum Textcounter'
 def info_text():
-    return tr('Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Schnell überspringt erkannte JPEG-Bereiche und kann Zeichen übersehen. Vollständig analysiert alle Bytes. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.')
+    return tr('Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.')
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk, messagebox
 from tb2.muster import historical_resource_document
 from tb2.counter import counter_lines, add_font_count
 
-def scan(root, recursive, stop, events, mode="fast"):
+def scan(root, recursive, stop, events):
     counts = Counter()
     files = lines_total = uncertain = errors = 0
     def walk_error(exc):
@@ -46,7 +46,7 @@ def scan(root, recursive, stop, events, mode="fast"):
                 with path.open("rb") as source:
                     data = source.read()
                 resources = historical_resource_document(data)
-                lines, warnings = ([], []) if resources is not None else counter_lines(data, mode)
+                lines, warnings = ([], []) if resources is not None else counter_lines(data, "fast")
                 lines_total += len(lines)
                 if warnings or (not lines and resources is None):
                     uncertain += 1
@@ -75,8 +75,8 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
-        if "folder" in changes:
-            self.folder.set(changes["folder"])
+        if "last_folder" in changes:
+            self.folder.set(changes["last_folder"])
         language_changed = "language" in changes
         if language_changed:
             set_language(changes["language"])
@@ -85,7 +85,6 @@ class App(tk.Tk):
                 if isinstance(child, tk.Toplevel):
                     child.destroy()
         self.recursive.set(load_option("recursive", True))
-        self.search_mode_var.set(load_option("search_mode", "fast"))
         if language_changed:
             self.update_sort_headings()
             self.render_results()
@@ -98,7 +97,7 @@ class App(tk.Tk):
         self.title(window_title(APP_TITLE, APP_VERSION))
         center_window(self, 900, 560)
         self.minsize(720, 480)
-        self.folder = tk.StringVar(value=load_folder())
+        self.folder = tk.StringVar(value=load_last_folder())
         self.recursive = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive, "recursive")
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Bereit. Ordner auswählen und Zählung starten."))
@@ -118,17 +117,8 @@ class App(tk.Tk):
         self._localized(ttk.Label, frame, text=lambda: tr("Ordner:")).grid(row=0, column=0, sticky="w")
         self.entry = ttk.Entry(frame, textvariable=self.folder)
         self.entry.grid(row=0, column=1, sticky="ew", padx=10)
-        self.choose_button = self._localized(ttk.Button, frame, text=lambda: tr("Ordner wählen …"), command=self.choose)
+        self.choose_button = self._localized(ttk.Button, frame, text=lambda: tr("Signum-TBL-Ordner …"), command=self.choose)
         self.choose_button.grid(row=0, column=2)
-        self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
-        bind_option(self.search_mode_var, "search_mode")
-        mode_options = ttk.Frame(frame)
-        mode_options.grid(row=2, column=1, columnspan=2, sticky="w", pady=(4,2))
-        self._localized(ttk.Label, mode_options, text=lambda: tr("Suchmodus:")).pack(side="left", padx=(0,10))
-        self.fast_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Schnell (JPEG überspringen)"), variable=self.search_mode_var, value="fast")
-        self.fast_radio.pack(side="left", padx=(0,14))
-        self.full_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Vollständig (alle Bytes)"), variable=self.search_mode_var, value="full")
-        self.full_radio.pack(side="left")
         actions = ttk.Frame(frame)
         actions.grid(row=3, column=0, columnspan=3, sticky="w", pady=(12,10))
         self.button = self._localized(ttk.Button, actions, text=lambda: tr("Zählen"), command=self.start, state="disabled")
@@ -174,7 +164,7 @@ class App(tk.Tk):
         selected = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
         if selected:
             self.folder.set(selected)
-            remember_folder(selected)
+            remember_last_folder(selected)
 
     def update_button(self, *_):
         if not self.running:
@@ -230,17 +220,17 @@ class App(tk.Tk):
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
             messagebox.showwarning(tr("Ordner fehlt"), tr("Bitte einen gültigen Ordner auswählen."), parent=self)
             return
-        remember_folder(self.folder.get().strip())
+        remember_last_folder(self.folder.get().strip())
         self.clear()
         self.started_at = perf_counter()
         self.running = True
         self.stop.clear()
         self.button.configure(text=tr("Abbrechen"))
-        set_widget_state((self.entry, self.choose_button, self.settings_button, self.fast_radio, self.full_radio), "disabled")
+        set_widget_state((self.entry, self.choose_button, self.settings_button), "disabled")
         self.status_localized.set(lambda: tr("Dateien werden ermittelt …"))
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
-        threading.Thread(target=scan, args=(Path(self.folder.get()), self.recursive.get(), self.stop, self.events, self.search_mode_var.get()), daemon=True).start()
+        threading.Thread(target=scan, args=(Path(self.folder.get()), self.recursive.get(), self.stop, self.events), daemon=True).start()
 
     def request_exit(self):
         if not self.running:
@@ -295,7 +285,7 @@ class App(tk.Tk):
                         self.issues_button.pack(side="left")
                     else:
                         self.issues_button.pack_forget()
-                    set_widget_state((self.entry, self.choose_button, self.settings_button, self.fast_radio, self.full_radio), "normal")
+                    set_widget_state((self.entry, self.choose_button, self.settings_button), "normal")
                     self.update_button()
         except queue.Empty:
             pass
