@@ -1,4 +1,4 @@
-"""Experimentelle JPEG-Skip-Suche fuer TB2-Textfinder (dev).
+"""JPEG-Skip-Suche fuer TB2-Textfinder.
 
 Originaldateien werden ausschliesslich gelesen. Die Suchroutine nutzt
 dieselbe JPEG-Erkennung wie Benchmark V3.

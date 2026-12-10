@@ -234,7 +234,7 @@ def _matches_variable_106(data: bytes, term: str, case_sensitive: bool) -> bool:
 def _matches_legacy_mixed_records(data: bytes, term: str, case_sensitive: bool) -> bool:
     """1990s Signum glyphs retained in SignumNext files.
 
-    Observed in 9300061.TB2 (80-byte records) and its edited 2026 copy
+    Observed in a 1993 document (80-byte records) and its edited 2026 copy
     (106-byte records). The first glyph has 82 + variable five bytes +
     81 00 00; following glyphs have 82 + variable five bytes +
     80 XX YY, with the same XX YY pair throughout a word.
@@ -276,7 +276,7 @@ def contains_term(data: bytes, term: str, case_sensitive: bool = False) -> bool:
     for _profile_name, marker, strides in PROFILES:
         for stride in strides:
             # Auch bei 80-Byte-Datensaetzen kommt ein variabler 6-Byte-Vorspann
-            # vor (z. B. 9000143.TB2). Die Marker beginnen dann bei +7.
+            # vor. Die Marker beginnen dann bei +7.
             offsets = (1, 7) if stride == 0x50 and marker == b"\x81\x00\x00" else ((7,) if stride == 0x62 else (1,))
             for marker_offset in offsets:
                 if _matches_glyph_profile(data, term, marker, stride, case_sensitive, marker_offset):

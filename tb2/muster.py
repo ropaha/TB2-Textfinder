@@ -4,10 +4,10 @@ PROFILES = (
     # Neue und mittlere Generation: Zeichen + Marker, Abstand 106 Bytes.
     ("SignumNext-Profil A", b"\x81\x00\x00", (0x6A,)),
     ("SignumNext-Profil B", b"\x81\x67\x66\x66\x66\x66\x81", (0x6A,)),
-    # Ältere Generation (z. B. Datei 9500036.TB2, Jahrgang 1995):
+    # Ältere Generation (Mitte der 1990er-Jahre):
     # gleicher Zeichenmarker, aber nur 80 Bytes Abstand.
     ("Signum-Altformat", b"\x81\x00\x00", (0x50,)),
-    # Sehr frühe Generation (z. B. 8900001.TB2):
+    # Sehr frühe Generation (Ende der 1980er-Jahre):
     # eigener Marker direkt hinter jedem Zeichen; ebenfalls 80 Bytes Abstand.
     ("Signum-Frühformat", b"\x81\x7C\xE9\xE4\x58\x09", (0x50,)),
     # 1990–1993: 98-Byte-Datensaetze, variabler 6-Byte-Vorspann
@@ -29,7 +29,7 @@ def find_all(data: bytes, needle: bytes):
 def _variable_marker_record(data: bytes, pos: int) -> bool:
     """Ältere 80-Byte-Glyphen: variable 5-Byte-Felder nach 0x81.
 
-    Beobachtet bei 9005016.TB2. Das Folgesteuerbyte an +7 ist
+    Das Folgesteuerbyte an +7 ist
     0x80 oder 0x81. Diese Struktur vermeidet blindes Stride-Matching.
     """
     return (pos >= 0 and pos + 8 <= len(data)
@@ -41,7 +41,7 @@ def _variable_marker_record(data: bytes, pos: int) -> bool:
 def _early_80_record(data: bytes, pos: int) -> bool:
     """Frühes 80-Byte-Profil mit 0x80 direkt nach dem Zeichen.
 
-    Beobachtet in 9518311I.TB2 (Kl.Gladebrügge). Die 5 variablen
+    Die 5 variablen
     Steuerbytes werden nicht als feste Signatur interpretiert.
     """
     return (0 <= pos and pos + 8 <= len(data)
@@ -113,7 +113,7 @@ def has_wide_587_pattern(data: bytes, minimum: int = 3) -> bool:
 def _early_82_record(data: bytes, pos: int) -> bool:
     """80-Byte-Zeichendatensatz mit 0x82 nach dem Zeichen.
 
-    Referenz: 9600246.TB2 (HANDELSHAUS). Der Vorspann an +2..+6
+    Der Vorspann an +2..+6
     kann variieren; +7 ist bei diesem Datensatz 0x80 oder 0x81.
     """
     return (0 <= pos and pos + 8 <= len(data)
@@ -141,7 +141,7 @@ def has_early_82_pattern(data: bytes, minimum: int = 3) -> bool:
 def _variable_98_record(data: bytes, pos: int) -> bool:
     """98-Byte-Zeichen: variables Steuerfeld und 0x80/0x81 an Position +7.
 
-    Referenz 2006 18 178d.TB2 (1923 INGEBORG 2006).
+    Beobachtet in einem Dokument aus dem Jahr 2006.
     Erfordert 0x80/0x81 an +1 und 0x80/0x81 an +7; kein blindes Stride-Matching.
     """
     return (0 <= pos and pos + 8 <= len(data)
@@ -168,8 +168,8 @@ def has_variable_98_pattern(data: bytes, minimum: int = 3) -> bool:
 def _variable_106_record(data: bytes, pos: int) -> bool:
     """106-Byte-Glyphen mit variablen Steuerdaten.
 
-    Referenzen: 2018-00-149.TB2 (Fuchs) und 2020-01-012.TB2
-    (Oma, Felicitas). Das Steuerbyte an +1 darf 0x81 oder 0x82
+    Beobachtet in Dokumenten aus den Jahren 2018 und 2020.
+    Das Steuerbyte an +1 darf 0x81 oder 0x82
     sein; die 5 folgenden Bytes sind variabel. Die beobachtete
     Abschlussstruktur +7..+9 bleibt verpflichtend.
     """
@@ -358,7 +358,7 @@ def _counter_font_entries(data: bytes, file_header=None):
                         font = leaf.decode("ascii")
             entries.append((start, font, pos, 106, False))
 
-    # EVA2NEU V1.1 (Referenz: 2008 00 035.TB2): 98-Byte-Glyphen
+    # EVA2NEU V1.1 (Dokument von 2008): 98-Byte-Glyphen
     # mit Steuerbyte 0x7D und festem Abschlussmarker. Der Schriftname
     # besitzt ein Laengenbyte und darf Leerzeichen/Punkte enthalten.
     # Nur mit zwei aufeinanderfolgenden strukturell gueltigen Glyphen.
@@ -539,7 +539,7 @@ def _counter_font_entries(data: bytes, file_header=None):
                 entries.append((start, modern_font, modern_pos, 106, False))
                 continue
         # Altformat mit 98-Byte-Glyphen und 343-Byte-Vorspann,
-        # bestaetigt an 9000009.TB2 (1990).
+        # bestaetigt an einem Dokument von 1990.
         if (modern_pos + 108 <= len(data)
                 and all(data[q + 1] in (0x7D, 0x7F, 0x80, 0x81, 0x82)
                         and data[q + 7:q + 10] == b"\x81\x00\x00"

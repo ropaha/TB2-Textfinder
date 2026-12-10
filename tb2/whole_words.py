@@ -1,4 +1,4 @@
-"""Experimentelle Ganzwortsuche in Klartext und bekannten TB2-Glyphenprofilen."""
+"""Ganzwortsuche in Klartext und bekannten TB2-Glyphenprofilen."""
 from __future__ import annotations
 import re
 
