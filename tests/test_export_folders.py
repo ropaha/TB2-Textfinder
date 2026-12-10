@@ -7,7 +7,7 @@ from tb2 import settings
 
 
 class ExportFolderTests(unittest.TestCase):
-    def test_export_folders_are_independent(self):
+    def test_export_and_last_folder_are_independent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             config = root / "config" / "settings.json"
@@ -15,21 +15,19 @@ class ExportFolderTests(unittest.TestCase):
             other.mkdir()
             with patch.object(settings, "settings_path", return_value=config):
                 settings.remember_export_folder(root)
-                settings.remember_json_folder(other)
+                settings.remember_last_folder(other)
                 self.assertEqual(settings.load_export_folder(), str(root))
-                self.assertEqual(settings.load_json_folder(), str(other))
+                self.assertEqual(settings.load_last_folder(), str(other))
                 settings.remember_export_folder(other)
-                settings.remember_json_folder(root)
+                settings.remember_last_folder(root)
                 self.assertEqual(settings.load_export_folder(), str(other))
-                self.assertEqual(settings.load_json_folder(), str(root))
-                settings.remember_folder(root)
-                self.assertEqual(settings.load_folder(), "")
+                self.assertEqual(settings.load_last_folder(), str(other))
                 settings.remember_export_folder(root / "missing")
                 self.assertEqual(settings.load_export_folder(), str(other))
 
-    def test_empty_json_folder(self):
+    def test_empty_export_folder(self):
         with patch.object(settings, "load_settings", return_value={}):
-            self.assertEqual(settings.load_json_folder(), "")
+            self.assertEqual(settings.load_export_folder(), "")
 
     def test_write_failure_logged(self):
         with tempfile.TemporaryDirectory() as tmp:

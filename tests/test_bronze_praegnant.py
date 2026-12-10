@@ -1,5 +1,5 @@
 import unittest
-from tb2.muster import extract_counter_lines, _confirmed_counter_glyph
+from tb2.muster import extract_counter_lines, _glyph_counter_profile
 
 
 class BronzePraegnantTests(unittest.TestCase):
@@ -21,4 +21,4 @@ class BronzePraegnantTests(unittest.TestCase):
 
     def test_marker_rejected_for_letter(self):
         glyph = b"A\x81" + bytes(5) + b"\x81\xdb\xb6"
-        self.assertFalse(_confirmed_counter_glyph(glyph, 0, "bronze106"))
+        self.assertFalse(_glyph_counter_profile(glyph, 0, "106_period_suffix_dbb6"))

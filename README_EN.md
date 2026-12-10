@@ -2,7 +2,7 @@
 
 A small Windows utility for searching text in `.TB2` files from different Signum / SignumNext file-format generations.
 
-**Current development version:** 2.1.1-dev (latest release: 2.1.0)
+**Current development version:** 2.3.1-dev (latest release: 2.3.0)
 
 ![TB2-Textfinder project banner](images/banner.svg)
 
@@ -27,6 +27,12 @@ A small Windows utility for searching text in `.TB2` files from different Signum
 - Negative tester: review suspicious files, filter results and export TXT/diagnostic ZIP reports; start with `tools/Start_Negativtester.bat`.
 - Regression tester: create and compare JSON references, including glyph sequence hashes; start with `tools/Start_Regressiontester.bat`.
 - Shared settings and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Textfinder`. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
+
+## Languages and translations
+
+The user interface is available in German, English, Danish, French, Italian, Dutch and Polish. The language can be changed in the shared settings dialog without restarting the application.
+
+**Note:** Translations from German were generated with the help of artificial intelligence (AI) and may contain linguistic or technical errors. Corrections are welcome and can be submitted via [GitHub Issues](https://github.com/ropaha/TB2-Textfinder/issues).
 
 ## Interface preview
 

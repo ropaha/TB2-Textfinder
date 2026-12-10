@@ -6,6 +6,24 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unveröffentlicht] – Entwicklungsbranch dev
 
+## [2.3.0] – Release (2026-12-10)
+
+- Textfinder: verbesserte Ganzwortsuche an Glyphengrenzen und bei UTF-16LE; gemischte Groß-/Kleinschreibung in Klartext wird in den unterstützten Suchkodierungen berücksichtigt.
+- Anwenderprogramme verwenden ausschließlich die JPEG-überspringende Suche; interne Entwicklungswerkzeuge behalten ihre Suchmodi.
+- Textfinder: unerwartete Fehler einzelner Dateien werden gemeldet, ohne den gesamten Suchlauf abzubrechen.
+- Einheitliche Ordnerbeschriftungen und Sicherheitsabfrage beim Verwerfen geänderter Einstellungen.
+- GUI-unabhängiger Suchkern, gemeinsame Glyphenprofile und strukturelle Funktions- und Profilnamen; historischer Kontext bleibt dokumentiert.
+- Praxistest: 14.548 Dateien, 624.135 Zeichen, 60.666 Zeilen; keine Abweichungen in den 14.542 Referenzdateien oder deren Ressourcenprüfung. Analyzer ohne neue Auffälligkeiten. Referenzsuchen mit 17 Ganzwort- und 47 Teilworttreffern erfolgreich; gemischte Klartextsuche im Gesamtbestand rund 15 % langsamer (nicht kontrollierter Laufzeitvergleich). Keine Garantie für andere Bestände.
+
+## [2.2.0] – Release (2026-12-03)
+
+- Alle fünf Programme unterstützen Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch und Polnisch. Dynamischer Sprachwechsel ohne Neustart; vorhandene Eingaben und Ergebnisse bleiben erhalten.
+- Gemeinsamer Einstellungsdialog und programmübergreifend gespeicherte Einstellungen; redundante Bedienelemente aus den Hauptfenstern entfernt.
+- Signum Analyzer: optionale lokale Ressourcenprüfung mit gruppierter Ergebnisanzeige und Unterscheidung fehlender und nicht prüfbarer Ressourcen.
+- Gemeinsame Ressourcenpfad-, Zeichen-, JPEG- und GUI-Hilfsfunktionen; sprachabhängige Zahlen- und Datumsdarstellung bei unveränderten internen Datenformaten.
+- Automatisierte gettext-Katalogprüfung und Kompilierung für CI und Windows-Builds; Hinweis auf mögliche Fehler in KI-gestützten Übersetzungen in beiden README-Dateien.
+- Praxistest DE/EN: 14.542 Dateien, 623.985 Zeichen, 60.650 Zeilen, keine Text- oder Ressourcenabweichungen. GUI-Tests aller fünf Programme, gemeinsame Einstellungen, CI und drei Anwender-EXEs erfolgreich geprüft. Keine Garantie für andere Bestände.
+
 ## [2.1.0] – Release (2026-12-02)
 
 - Neues Anwenderprogramm Signum Analyzer: lokale Bestandsanalyse, Dateiversionsstatistik, offene Prüffälle und dauerhaft gespeicherte manuelle Prüfentscheidungen mit Filter.

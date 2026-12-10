@@ -1,27 +1,12 @@
-"""Experimentelle Ganzwortsuche in Klartext und bekannten TB2-Glyphenprofilen."""
+"""Ganzwortsuche in Klartext und bekannten TB2-Glyphenprofilen."""
 from __future__ import annotations
 import re
 
-PROFILES = (
-    (106, "a"), (106, "b"), (80, "a"), (80, "a7"),
-    (98, "a7"), (80, "early"), (80, "v80"), (80, "e80"),
-    (80, "e82"), (98, "v98"), (106, "v106"), (587, "wide"),
-)
+from tb2.muster import WHOLE_WORD_PROFILES
+from tb2.search_engine import _glyph_char_codes
 
-def _record(data: bytes, p: int, kind: str) -> bool:
-    if p < 0 or p + 10 > len(data):
-        return False
-    if kind == "a": return data[p+1:p+4] == b"\x81\x00\x00"
-    if kind == "b": return data[p+1:p+8] == b"\x81\x67\x66\x66\x66\x66\x81"
-    if kind == "a7": return data[p+7:p+10] == b"\x81\x00\x00"
-    if kind == "early": return data[p+1:p+7] == b"\x81\x7c\xe9\xe4\x58\x09"
-    if kind == "v80": return data[p+1] == 0x81 and data[p+7] in (0x80, 0x81)
-    if kind == "e80": return data[p+1] == 0x80 and data[p+7] in (0x80, 0x81)
-    if kind == "e82": return data[p+1] == 0x82 and data[p+7] in (0x80, 0x81)
-    if kind == "v98": return data[p+1] in (0x80, 0x81) and data[p+7] in (0x80, 0x81)
-    if kind == "v106": return data[p+1] in (0x81, 0x82) and data[p+7:p+10] == b"\x81\x00\x00"
-    if kind == "wide": return data[p+1] in (0x7e, 0x7f, 0x80, 0x81, 0x84) and data[p+7] in (0x80, 0x81)
-    return False
+def _record(data, pos, matches):
+    return 0 <= pos < len(data) and matches(data, pos)
 
 def _word_byte(value: int) -> bool:
     # Bei OEM- und ANSI-Codepages sind Buchstaben ab 0x80 unterschiedlich
@@ -33,23 +18,29 @@ def _word_byte(value: int) -> bool:
             return True
     return False
 
+def _word_neighbor(data, pos, stride):
+    # Overlapping profiles can validate the same glyph with different
+    # minimum lengths. Check every compatible stride at the boundary.
+    return (0 <= pos < len(data) and _word_byte(data[pos])
+            and any(_record(data, pos, validator)
+                    for width, validator in WHOLE_WORD_PROFILES if width == stride))
+
+
 def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
-    from TB2_Textfinder import _glyph_char_codes
     codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
     if not codes or any(not c for c in codes): return False
-    for stride, kind in PROFILES:
+    for stride, kind in WHOLE_WORD_PROFILES:
         for first in codes[0]:
             needle = bytes((first,))
             start = data.find(needle)
             while start >= 0:
                 end = start + (len(term)-1)*stride
-                if (end + 10 <= len(data) and
+                if (end < len(data) and
                     all(data[start+i*stride] in allowed and
                         _record(data, start+i*stride, kind)
                         for i, allowed in enumerate(codes))):
                     left, right = start-stride, end+stride
-                    if not (left >= 0 and _record(data, left, kind) and _word_byte(data[left])) and not (
-                        right+10 <= len(data) and _record(data, right, kind) and _word_byte(data[right])):
+                    if not _word_neighbor(data, left, stride) and not _word_neighbor(data, right, stride):
                         return True
                 start = data.find(needle, start+1)
     return False
@@ -57,13 +48,31 @@ def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
 def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     pattern = re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)",
                          0 if case_sensitive else re.IGNORECASE)
-    # UTF-16 nur bei nachweisbarem UTF-16-Muster; andernfalls können
-    # die NUL-Bytes künstliche Wortgrenzen vortäuschen.
-    encodings = ("utf-8", "cp850", "cp1252", "latin-1")
-    if b"\x00" in data: encodings += ("utf-16le",)
-    for encoding in encodings:
-        if pattern.search(data.decode(encoding, errors="replace")):
-            return True
+    # A different decoding must not turn a word character into a separator
+    # at the same byte occurrence. Keep independent occurrences separate.
+    term_pattern = re.compile(re.escape(term), pattern.flags)
+    accepted = set()
+    blocked = set()
+    for encoding in ("utf-8", "cp850", "cp1252", "latin-1"):
+        decoded = data.decode(encoding, errors="surrogateescape")
+        for match in term_pattern.finditer(decoded):
+            start, end = match.span()
+            if encoding == "utf-8":
+                span = (len(decoded[:start].encode(encoding, errors="surrogateescape")),
+                        len(decoded[:end].encode(encoding, errors="surrogateescape")))
+            else:
+                span = (start, end)
+            if pattern.match(decoded, start):
+                accepted.add(span)
+            else:
+                blocked.add(span)
+    if accepted - blocked:
+        return True
+    # Binary containers can start UTF-16LE text at either byte alignment.
+    if b"\x00" in data:
+        for offset in (0, 1):
+            if pattern.search(data[offset:].decode("utf-16le", errors="replace")):
+                return True
     return False
 
 def contains_whole_word(data: bytes, term: str, case_sensitive: bool = False) -> bool:

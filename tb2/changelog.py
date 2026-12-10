@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import sys
+from tb2.i18n import _
 
 SECTION = re.compile(r"^## \[([^\]]+)\]", re.MULTILINE)
 
@@ -12,7 +13,7 @@ def changelog_for_version(version: str) -> str:
     try:
         content = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     except OSError:
-        return "Der lokale Versionsverlauf ist nicht verfügbar."
+        return _("Der lokale Versionsverlauf ist nicht verfügbar.")
     sections = list(SECTION.finditer(content))
     selected = []
     is_dev = version.endswith("-dev")
@@ -31,7 +32,7 @@ def changelog_for_version(version: str) -> str:
         end = sections[i + 1].start() if i + 1 < len(sections) else len(content)
         selected.append(content[match.start():end].strip())
     if not selected:
-        return "Für diese Version sind keine Einträge vorhanden."
+        return _("Für diese Version sind keine Einträge vorhanden.")
     result = "\n\n".join(selected)
     result = re.sub(r"\*\*(.*?)\*\*", r"\1", result)
     result = re.sub(r"(?m)^###? ", "", result)

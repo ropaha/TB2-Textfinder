@@ -23,6 +23,19 @@ TARGETS = {
 RESOURCES = ("images/logo.ico", "CHANGELOG.md")
 
 
+def translation_sources():
+    return sorted((ROOT / "locales").glob("*/LC_MESSAGES/messages.po"))
+
+
+def compile_translations():
+    for source in translation_sources():
+        language = source.parent.parent.name
+        print(f"Compiling translation: {language}", flush=True)
+        run([sys.executable, str(ROOT / "tools/translations.py"), "compile", language])
+        if not source.with_suffix(".mo").is_file():
+            raise RuntimeError(f"Missing compiled translation: {source}")
+
+
 def command(key, output, work):
     name, hidden = TARGETS[key]
     for filename in (*RESOURCES, name + ".py"):
@@ -32,6 +45,10 @@ def command(key, output, work):
            "--onefile", "--windowed", "--icon", str(ROOT / "images/logo.ico")]
     for filename in RESOURCES:
         cmd.extend(["--add-data", str(ROOT / filename) + ";" + str(Path(filename).parent)])
+    for source in translation_sources():
+        catalog = source.with_suffix(".mo")
+        destination = catalog.parent.relative_to(ROOT)
+        cmd.extend(["--add-data", str(catalog) + ";" + str(destination)])
     cmd.extend(["--add-data", str(work.parent / "build_identity.json") + ";."])
     cmd.extend(["--version-file", str(work / "version_info.txt")])
     for module in hidden:
@@ -109,6 +126,7 @@ def main():
         return
     if importlib.util.find_spec("PyInstaller") is None:
         parser.error("Install packaging/requirements-build.txt first")
+    compile_translations()
     copyright_line = next((line for line in (ROOT / "LICENSE").read_text(encoding="utf-8").splitlines() if line.startswith("Copyright ")), None)
     if copyright_line is None:
         raise RuntimeError("Missing copyright notice in LICENSE")
