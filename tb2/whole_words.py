@@ -18,6 +18,14 @@ def _word_byte(value: int) -> bool:
             return True
     return False
 
+def _word_neighbor(data, pos, stride):
+    # Overlapping profiles can validate the same glyph with different
+    # minimum lengths. Check every compatible stride at the boundary.
+    return (0 <= pos < len(data) and _word_byte(data[pos])
+            and any(_record(data, pos, validator)
+                    for width, validator in WHOLE_WORD_PROFILES if width == stride))
+
+
 def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
     if not codes or any(not c for c in codes): return False
@@ -32,8 +40,7 @@ def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
                         _record(data, start+i*stride, kind)
                         for i, allowed in enumerate(codes))):
                     left, right = start-stride, end+stride
-                    if not (left >= 0 and _record(data, left, kind) and _word_byte(data[left])) and not (
-                        _record(data, right, kind) and _word_byte(data[right])):
+                    if not _word_neighbor(data, left, stride) and not _word_neighbor(data, right, stride):
                         return True
                 start = data.find(needle, start+1)
     return False
