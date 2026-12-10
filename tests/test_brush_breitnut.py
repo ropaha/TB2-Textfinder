@@ -26,4 +26,4 @@ class HistoricalGlyphTests(unittest.TestCase):
         self.check_line(b"EK", b"e", 98, 0x81)
 
     def test_invalid_marker(self):
-        self.assertFalse(_glyph_counter_profile(b"A\x82" + bytes(8), 0, "brush587"))
+        self.assertFalse(_glyph_counter_profile(b"A\x82" + bytes(8), 0, "587_fixed_suffix"))
