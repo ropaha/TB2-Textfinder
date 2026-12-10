@@ -219,7 +219,7 @@ def _whole_word_fixed_profiles():
     return profiles[:4] + profiles[5:] + profiles[4:5]
 
 
-# Preserve the historical whole-word profile order and its separate EOF guard.
+# Preserve the historical whole-word profile order; validators own their bounds.
 WHOLE_WORD_PROFILES = tuple(
     (stride, _fixed_record(marker, offset))
     for stride, marker, offset in _whole_word_fixed_profiles()

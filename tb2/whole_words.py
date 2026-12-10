@@ -6,7 +6,7 @@ from tb2.muster import WHOLE_WORD_PROFILES
 from tb2.search_engine import _glyph_char_codes
 
 def _record(data, pos, matches):
-    return 0 <= pos and pos + 10 <= len(data) and matches(data, pos)
+    return 0 <= pos < len(data) and matches(data, pos)
 
 def _word_byte(value: int) -> bool:
     # Bei OEM- und ANSI-Codepages sind Buchstaben ab 0x80 unterschiedlich
@@ -27,13 +27,13 @@ def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
             start = data.find(needle)
             while start >= 0:
                 end = start + (len(term)-1)*stride
-                if (end + 10 <= len(data) and
+                if (end < len(data) and
                     all(data[start+i*stride] in allowed and
                         _record(data, start+i*stride, kind)
                         for i, allowed in enumerate(codes))):
                     left, right = start-stride, end+stride
                     if not (left >= 0 and _record(data, left, kind) and _word_byte(data[left])) and not (
-                        right+10 <= len(data) and _record(data, right, kind) and _word_byte(data[right])):
+                        _record(data, right, kind) and _word_byte(data[right])):
                         return True
                 start = data.find(needle, start+1)
     return False
