@@ -113,122 +113,33 @@ def _matches_glyph_profile(data: bytes, term: str, marker: bytes,
 
 
 
-def _matches_early_80(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
+def _matches_variable_profile(data, codes, stride, markers, minimum_bytes, validate):
+    """Match encoded characters at a fixed stride using a record validator."""
+    if not codes or any(not allowed for allowed in codes):
         return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    for marker_pos in _find_all(data, b"\x80"):
-        start = marker_pos - 1
-        if start < 0 or data[start] not in codes[0]:
-            continue
-        if start + (len(codes) - 1) * 80 + 8 > len(data):
-            continue
-        if all(data[start + i * 80] in allowed
-               and _early_80_record(data, start + i * 80)
-               for i, allowed in enumerate(codes)):
-            return True
-    return False
-
-
-def _matches_variable_80(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    # Marker als Anker, statt alle Bytepositionen zu durchsuchen.
-    for marker_pos in _find_all(data, b"\x81"):
-        start = marker_pos - 1
-        if start < 0 or data[start] not in codes[0]:
-            continue
-        if all(pos + 8 <= len(data)
-               and data[pos] in allowed
-               and _variable_marker_record(data, pos)
-               for pos, allowed in ((start + i * 80, c) for i, c in enumerate(codes))):
-            return True
-    return False
-
-
-def _matches_wide_587(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    for marker in (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"):
+    # Anchor on control bytes instead of scanning every byte position.
+    for marker in markers:
         for marker_pos in _find_all(data, marker):
             start = marker_pos - 1
             if start < 0 or data[start] not in codes[0]:
                 continue
-            last = start + (len(codes) - 1) * 587
-            if last + 8 > len(data):
+            if start + (len(codes) - 1) * stride + minimum_bytes > len(data):
                 continue
-            if all(data[start + i * 587] in allowed
-                   and _wide_587_record(data, start + i * 587)
+            if all(data[start + i * stride] in allowed
+                   and validate(data, start + i * stride)
                    for i, allowed in enumerate(codes)):
                 return True
     return False
 
 
-def _matches_early_82(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    for marker_pos in _find_all(data, b"\x82"):
-        start = marker_pos - 1
-        if start < 0 or data[start] not in codes[0]:
-            continue
-        if start + (len(codes) - 1) * 80 + 8 > len(data):
-            continue
-        if all(data[start + i * 80] in allowed
-               and _early_82_record(data, start + i * 80)
-               for i, allowed in enumerate(codes)):
-            return True
-    return False
-
-
-def _matches_variable_98(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    for marker in (b"\x80", b"\x81"):
-        for marker_pos in _find_all(data, marker):
-            start = marker_pos - 1
-            if start < 0 or data[start] not in codes[0]:
-                continue
-            if start + (len(codes) - 1) * 98 + 8 > len(data):
-                continue
-            if all(data[start + i * 98] in allowed
-                   and _variable_98_record(data, start + i * 98)
-                   for i, allowed in enumerate(codes)):
-                return True
-    return False
-
-
-def _matches_variable_106(data: bytes, term: str, case_sensitive: bool) -> bool:
-    if not term:
-        return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
-    if any(not c for c in codes):
-        return False
-    for marker in (b"\x81", b"\x82"):
-        for marker_pos in _find_all(data, marker):
-            start = marker_pos - 1
-            if start < 0 or data[start] not in codes[0]:
-                continue
-            if start + (len(codes) - 1) * 106 + 10 > len(data):
-                continue
-            if all(data[start + i * 106] in allowed
-                   and _variable_106_record(data, start + i * 106)
-                   for i, allowed in enumerate(codes)):
-                return True
-    return False
+_VARIABLE_SEARCH_PROFILES = (
+    (80, (b"\x81",), 8, _variable_marker_record),
+    (587, (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"), 8, _wide_587_record),
+    (80, (b"\x80",), 8, _early_80_record),
+    (80, (b"\x82",), 8, _early_82_record),
+    (98, (b"\x80", b"\x81"), 8, _variable_98_record),
+    (106, (b"\x81", b"\x82"), 10, _variable_106_record),
+)
 
 
 def _matches_legacy_mixed_records(data: bytes, term: str, case_sensitive: bool) -> bool:
@@ -276,13 +187,12 @@ def contains_term(data: bytes, term: str, case_sensitive: bool = False) -> bool:
     for stride, marker, marker_offset in fixed_glyph_profiles():
         if _matches_glyph_profile(data, term, marker, stride, case_sensitive, marker_offset):
             return True
-    return (_matches_variable_80(data, term, case_sensitive)
-            or _matches_wide_587(data, term, case_sensitive)
-            or _matches_early_80(data, term, case_sensitive)
-            or _matches_early_82(data, term, case_sensitive)
-            or _matches_variable_98(data, term, case_sensitive)
-            or _matches_variable_106(data, term, case_sensitive)
-            or _matches_legacy_mixed_records(data, term, case_sensitive))
+    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
+    for stride, markers, minimum_bytes, validate in _VARIABLE_SEARCH_PROFILES:
+        if _matches_variable_profile(data, codes, stride, markers, minimum_bytes, validate):
+            return True
+    return _matches_legacy_mixed_records(data, term, case_sensitive)
+
 
 
 def scan_file(path: Path, term: str, case_sensitive: bool, whole_word: bool = False) -> tuple[bool, str | None]:
