@@ -3,7 +3,7 @@
 Originaldateien werden ausschliesslich gelesen. Die Suchroutine nutzt
 dieselbe JPEG-Erkennung wie Benchmark V3.
 """
-from TB2_Textfinder import contains_term
+from tb2.search_engine import contains_term
 
 def jpeg_ranges(data: bytes) -> list[tuple[int, int]]:
     """Find structurally valid baseline/progressive JPEG streams.
