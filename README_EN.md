@@ -90,7 +90,7 @@ Compare the resulting 64-character hexadecimal value with the SHA-256 checksum s
 ### Build an executable locally from source
 
 1. Install Python 3.10 or newer.
-2. Double-click `packaging/Build_EXE.bat`.
+2. Open the `packaging` subfolder in the project directory and double-click `Build_EXE.bat`. This builds all three end-user applications.
 3. On the first run, an internet connection is needed to install PyInstaller.
 4. The three executables are created in `dist`: `TB2_Textfinder.exe`, `TB2_Textcounter.exe` and `TB2_Analyzer.exe`.
 
