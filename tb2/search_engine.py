@@ -12,12 +12,12 @@ import re
 from tb2.muster import (
     fixed_glyph_profiles,
     find_all,
-    _early_80_record,
-    _variable_marker_record,
-    _wide_587_record,
-    _early_82_record,
-    _variable_98_record,
-    _variable_106_record,
+    _glyph_80_marker_80,
+    _glyph_80_marker_81,
+    _glyph_587_variable,
+    _glyph_80_marker_82,
+    _glyph_98_variable,
+    _glyph_106_variable,
 )
 from tb2.resource_paths import mask_resource_paths
 
@@ -160,12 +160,12 @@ def _matches_variable_profile(data, codes, stride, markers, minimum_bytes, valid
 
 
 _VARIABLE_SEARCH_PROFILES = (
-    (80, (b"\x81",), 8, _variable_marker_record),
-    (587, (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"), 8, _wide_587_record),
-    (80, (b"\x80",), 8, _early_80_record),
-    (80, (b"\x82",), 8, _early_82_record),
-    (98, (b"\x80", b"\x81"), 8, _variable_98_record),
-    (106, (b"\x81", b"\x82"), 10, _variable_106_record),
+    (80, (b"\x81",), 8, _glyph_80_marker_81),
+    (587, (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"), 8, _glyph_587_variable),
+    (80, (b"\x80",), 8, _glyph_80_marker_80),
+    (80, (b"\x82",), 8, _glyph_80_marker_82),
+    (98, (b"\x80", b"\x81"), 8, _glyph_98_variable),
+    (106, (b"\x81", b"\x82"), 10, _glyph_106_variable),
 )
 
 

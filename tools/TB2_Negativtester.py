@@ -31,7 +31,7 @@ from tb2.settings_dialog import show_settings
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2 import ignore as tb2_ignore
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option, load_export_folder, remember_export_folder
-from tb2.muster import PROFILES, find_all, has_early_80_pattern, has_variable_80_pattern, has_wide_587_pattern, has_early_82_pattern, has_variable_98_pattern, has_variable_106_pattern
+from tb2.muster import PROFILES, find_all, has_glyph_80_marker_80_pattern, has_glyph_80_marker_81_pattern, has_glyph_587_variable_pattern, has_glyph_80_marker_82_pattern, has_glyph_98_variable_pattern, has_glyph_106_variable_pattern
 from tb2.counter import counter_lines, SPACE_CODE
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -90,12 +90,12 @@ def has_known_glyph_pattern(data: bytes, minimum: int = MIN_CHARACTERS) -> bool:
                             break
                     if matched:
                         return True
-    return (has_variable_80_pattern(data, minimum)
-            or has_wide_587_pattern(data, minimum)
-            or has_early_80_pattern(data, minimum)
-            or has_early_82_pattern(data, minimum)
-            or has_variable_98_pattern(data, minimum)
-            or has_variable_106_pattern(data, minimum))
+    return (has_glyph_80_marker_81_pattern(data, minimum)
+            or has_glyph_587_variable_pattern(data, minimum)
+            or has_glyph_80_marker_80_pattern(data, minimum)
+            or has_glyph_80_marker_82_pattern(data, minimum)
+            or has_glyph_98_variable_pattern(data, minimum)
+            or has_glyph_106_variable_pattern(data, minimum))
 
 
 COUNTER_REVIEW = {"Prüfen", "Unbekanntes Schriftformat", "Unbekannte Struktur"}
