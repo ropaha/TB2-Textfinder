@@ -5,7 +5,9 @@ Dateizugriff für den Textfinder. Es importiert keine GUI-Komponenten.
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
+import re
 
 from tb2.muster import (
     fixed_glyph_profiles,
@@ -45,6 +47,31 @@ def _plain_needles(term: str, case_sensitive: bool) -> list[bytes]:
             seen.add(raw)
             needles.append(raw)
     return needles
+
+
+@lru_cache(maxsize=128)
+def _plain_case_patterns(term: str) -> tuple[re.Pattern, ...]:
+    # Keep encodings separate: alternatives are per character, not per byte.
+    patterns = []
+    for encoding in ("utf-8", "utf-16le", "latin-1"):
+        parts = []
+        for char in term:
+            variants = {char, char.lower(), char.upper(), char.title()}
+            encoded = set()
+            for variant in variants:
+                if len(variant) != 1:
+                    continue
+                try:
+                    encoded.add(variant.encode(encoding))
+                except UnicodeEncodeError:
+                    continue
+            if not encoded:
+                break
+            parts.append(b"(?:" + b"|".join(re.escape(raw) for raw in sorted(encoded)) + b")")
+        else:
+            if parts:
+                patterns.append(re.compile(b"".join(parts)))
+    return tuple(patterns)
 
 
 def _glyph_char_codes(char: str, case_sensitive: bool) -> set[int]:
@@ -183,6 +210,8 @@ def _matches_legacy_mixed_records(data: bytes, term: str, case_sensitive: bool) 
 
 def contains_term(data: bytes, term: str, case_sensitive: bool = False) -> bool:
     if any(data.find(needle) >= 0 for needle in _plain_needles(term, case_sensitive)):
+        return True
+    if not case_sensitive and any(pattern.search(data) for pattern in _plain_case_patterns(term)):
         return True
     for stride, marker, marker_offset in fixed_glyph_profiles():
         if _matches_glyph_profile(data, term, marker, stride, case_sensitive, marker_offset):
