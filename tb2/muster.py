@@ -26,7 +26,7 @@ def find_all(data: bytes, needle: bytes):
         start = pos + 1
 
 
-def _variable_marker_record(data: bytes, pos: int) -> bool:
+def _glyph_80_marker_81(data: bytes, pos: int) -> bool:
     """Ältere 80-Byte-Glyphen: variable 5-Byte-Felder nach 0x81.
 
     Das Folgesteuerbyte an +7 ist
@@ -38,7 +38,7 @@ def _variable_marker_record(data: bytes, pos: int) -> bool:
 
 
 
-def _early_80_record(data: bytes, pos: int) -> bool:
+def _glyph_80_marker_80(data: bytes, pos: int) -> bool:
     """Frühes 80-Byte-Profil mit 0x80 direkt nach dem Zeichen.
 
     Die 5 variablen
@@ -50,13 +50,13 @@ def _early_80_record(data: bytes, pos: int) -> bool:
 
 
 
-def has_early_80_pattern(data: bytes, minimum: int = 3) -> bool:
+def has_glyph_80_marker_80_pattern(data: bytes, minimum: int = 3) -> bool:
     minimum = max(3, minimum)
     for marker_pos in find_all(data, b"\x80"):
         start = marker_pos - 1
         if start < 0 or start + (minimum - 1) * 80 + 8 > len(data):
             continue
-        if all(_early_80_record(data, start + i * 80)
+        if all(_glyph_80_marker_80(data, start + i * 80)
                and (32 <= data[start + i * 80] <= 126
                     or data[start + i * 80] >= 0x80)
                for i in range(minimum)):
@@ -65,7 +65,7 @@ def has_early_80_pattern(data: bytes, minimum: int = 3) -> bool:
 
 
 
-def has_variable_80_pattern(data: bytes, minimum: int = 3) -> bool:
+def has_glyph_80_marker_81_pattern(data: bytes, minimum: int = 3) -> bool:
     """Mindestens drei plausible Datensätze mit variablem Marker."""
     if minimum < 3:
         minimum = 3
@@ -73,7 +73,7 @@ def has_variable_80_pattern(data: bytes, minimum: int = 3) -> bool:
         start = marker_pos - 1
         if start < 0:
             continue
-        if all(_variable_marker_record(data, start + i * 80)
+        if all(_glyph_80_marker_81(data, start + i * 80)
                and (32 <= data[start + i * 80] <= 126
                     or data[start + i * 80] >= 0x80)
                for i in range(minimum)
@@ -83,7 +83,7 @@ def has_variable_80_pattern(data: bytes, minimum: int = 3) -> bool:
     return False
 
 
-def _wide_587_record(data: bytes, pos: int) -> bool:
+def _glyph_587_variable(data: bytes, pos: int) -> bool:
     """587-Byte-Glyphen mit beobachteten Steuerbytes 7E/7F/80/81/84."""
     return (0 <= pos and pos + 8 <= len(data)
             and data[pos + 1] in (0x7E, 0x7F, 0x80, 0x81, 0x84)
@@ -91,7 +91,7 @@ def _wide_587_record(data: bytes, pos: int) -> bool:
 
 
 
-def has_wide_587_pattern(data: bytes, minimum: int = 3) -> bool:
+def has_glyph_587_variable_pattern(data: bytes, minimum: int = 3) -> bool:
     """Mindestens drei aufeinanderfolgende plausible 587-Byte-Zeichen."""
     minimum = max(3, minimum)
     for marker in (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"):
@@ -99,7 +99,7 @@ def has_wide_587_pattern(data: bytes, minimum: int = 3) -> bool:
             start = marker_pos - 1
             if start < 0 or start + (minimum - 1) * 587 + 8 > len(data):
                 continue
-            if all(_wide_587_record(data, start + i * 587)
+            if all(_glyph_587_variable(data, start + i * 587)
                    and (32 <= data[start + i * 587] <= 126
                         or data[start + i * 587] >= 0x80)
                    for i in range(minimum)):
@@ -110,7 +110,7 @@ def has_wide_587_pattern(data: bytes, minimum: int = 3) -> bool:
 
 
 
-def _early_82_record(data: bytes, pos: int) -> bool:
+def _glyph_80_marker_82(data: bytes, pos: int) -> bool:
     """80-Byte-Zeichendatensatz mit 0x82 nach dem Zeichen.
 
     Der Vorspann an +2..+6
@@ -122,13 +122,13 @@ def _early_82_record(data: bytes, pos: int) -> bool:
 
 
 
-def has_early_82_pattern(data: bytes, minimum: int = 3) -> bool:
+def has_glyph_80_marker_82_pattern(data: bytes, minimum: int = 3) -> bool:
     minimum = max(3, minimum)
     for marker_pos in find_all(data, b"\x82"):
         start = marker_pos - 1
         if start < 0 or start + (minimum - 1) * 80 + 8 > len(data):
             continue
-        if all(_early_82_record(data, start + i * 80)
+        if all(_glyph_80_marker_82(data, start + i * 80)
                and (32 <= data[start + i * 80] <= 126
                     or data[start + i * 80] >= 0x80)
                for i in range(minimum)):
@@ -138,7 +138,7 @@ def has_early_82_pattern(data: bytes, minimum: int = 3) -> bool:
 
 
 
-def _variable_98_record(data: bytes, pos: int) -> bool:
+def _glyph_98_variable(data: bytes, pos: int) -> bool:
     """98-Byte-Zeichen: variables Steuerfeld und 0x80/0x81 an Position +7.
 
     Beobachtet in einem Dokument aus dem Jahr 2006.
@@ -150,14 +150,14 @@ def _variable_98_record(data: bytes, pos: int) -> bool:
 
 
 
-def has_variable_98_pattern(data: bytes, minimum: int = 3) -> bool:
+def has_glyph_98_variable_pattern(data: bytes, minimum: int = 3) -> bool:
     minimum = max(3, minimum)
     for marker in (b"\x80", b"\x81"):
         for marker_pos in find_all(data, marker):
             start = marker_pos - 1
             if start < 0 or start + (minimum - 1) * 98 + 8 > len(data):
                 continue
-            if all(_variable_98_record(data, start + i * 98)
+            if all(_glyph_98_variable(data, start + i * 98)
                    and (32 <= data[start + i * 98] <= 126
                         or data[start + i * 98] >= 0x80)
                    for i in range(minimum)):
@@ -165,7 +165,7 @@ def has_variable_98_pattern(data: bytes, minimum: int = 3) -> bool:
     return False
 
 
-def _variable_106_record(data: bytes, pos: int) -> bool:
+def _glyph_106_variable(data: bytes, pos: int) -> bool:
     """106-Byte-Glyphen mit variablen Steuerdaten.
 
     Beobachtet in Dokumenten aus den Jahren 2018 und 2020.
@@ -179,14 +179,14 @@ def _variable_106_record(data: bytes, pos: int) -> bool:
 
 
 
-def has_variable_106_pattern(data: bytes, minimum: int = 3) -> bool:
+def has_glyph_106_variable_pattern(data: bytes, minimum: int = 3) -> bool:
     minimum = max(3, minimum)
     for marker in (b"\x81", b"\x82"):
         for marker_pos in find_all(data, marker):
             start = marker_pos - 1
             if start < 0 or start + (minimum - 1) * 106 + 10 > len(data):
                 continue
-            if all(_variable_106_record(data, start + i * 106)
+            if all(_glyph_106_variable(data, start + i * 106)
                    and (32 <= data[start + i * 106] <= 126
                         or data[start + i * 106] >= 0x80)
                    for i in range(minimum)):
@@ -224,12 +224,12 @@ WHOLE_WORD_PROFILES = tuple(
     (stride, _fixed_record(marker, offset))
     for stride, marker, offset in _whole_word_fixed_profiles()
 ) + (
-    (80, _variable_marker_record),
-    (80, _early_80_record),
-    (80, _early_82_record),
-    (98, _variable_98_record),
-    (106, _variable_106_record),
-    (587, _wide_587_record),
+    (80, _glyph_80_marker_81),
+    (80, _glyph_80_marker_80),
+    (80, _glyph_80_marker_82),
+    (98, _glyph_98_variable),
+    (106, _glyph_106_variable),
+    (587, _glyph_587_variable),
 )
 
 
@@ -241,21 +241,23 @@ _COUNTER_FONT = re.compile(rb"Signum Standard\\([A-Za-z0-9_. -]{1,64})")
 _LEGACY_TEXT = re.compile(rb"[A-Za-z0-9_ .\\/-]+")
 
 
-def _eva2p12_glyph(data, q):
-    g = data[q:q+10]
+# Originally identified in font EVA2P12.
+def _glyph_80_marker_83_84(data, pos):
+    g = data[pos:pos+10]
     return (len(g) == 10 and (32 <= g[0] <= 126 or g[0] >= 128)
             and g[1] in (0x83, 0x84)
             and (g[7:] == b'\x81\x00\x00'
                  or (g[0] == 46 and g[7:] == b'\x81\x49\x92')))
 
 
-def _grotesk1_number_glyph(data, q):
-    return (q + 10 <= len(data) and 48 <= data[q] <= 57
-            and data[q + 1] == 0x7C
-            and data[q + 7:q + 10] == b"\x81\x00\x00")
+# Originally identified in font GROTESK1.
+def _glyph_98_numeric_7c(data, pos):
+    return (pos + 10 <= len(data) and 48 <= data[pos] <= 57
+            and data[pos + 1] == 0x7C
+            and data[pos + 7:pos + 10] == b"\x81\x00\x00")
 
 
-def _single_glyph(raw, data, pos):
+def _glyph_single_font_specific(raw, data, pos):
     if pos + 10 > len(data) or data[pos + 7:pos + 10] != b"\x81\x00\x00":
         return False
     char, marker = data[pos:pos + 2]
@@ -272,10 +274,10 @@ def _single_glyph(raw, data, pos):
     return False
 
 
-def _confirmed_counter_glyph(data, q, profile):
-    if q < 0 or q + 10 > len(data):
+def _glyph_counter_profile(data, pos, profile):
+    if pos < 0 or pos + 10 > len(data):
         return False
-    g = data[q:q + 10]
+    g = data[pos:pos + 10]
     if not (32 <= g[0] <= 126 or g[0] >= 128):
         return False
     if profile == "eva2neu854":
@@ -329,8 +331,8 @@ def _confirmed_counter_glyph(data, q, profile):
     return g[1] in (0x84, 0x85) and g[7:] == b"\x81\x00\x00"
 
 
-def _eva2neu_variable(data, start, boundary, file_header=None):
-    """ABCD0853: length-prefixed contour blocks followed by 72-byte glyphs."""
+def _glyph_variable_contour_72(data, start, boundary, file_header=None):
+    """ABCD0853: length-prefixed contour blocks followed by 72-byte glyphs (EVA2NEU)."""
     if (file_header if file_header is not None else data[:4]) != b"\x53\x08\xcd\xab" or start + 359 > boundary:
         return None
     count = data[start + 285]
@@ -419,7 +421,7 @@ def _counter_font_entries(data: bytes, file_header=None):
             continue
         value = raw.decode("latin-1")
         if raw == b"EVA2NEU" and (file_header if file_header is not None else data[:4]) == b"\x53\x08\xcd\xab":
-            if _eva2neu_variable(data, start, len(data), file_header) is not None:
+            if _glyph_variable_contour_72(data, start, len(data), file_header) is not None:
                 entries = [e for e in entries if e[0] != start]
                 entries.append((start, value, start + 355, 0, "eva2neu_variable"))
                 continue
@@ -431,7 +433,7 @@ def _counter_font_entries(data: bytes, file_header=None):
                 and re.fullmatch(r"[A-Za-z][A-Za-z0-9_ .-]{1,63}", re.split(r"[\\/]", value)[-1])):
             count = data[start + 285]
             if (count >= 2 and pos + (count - 1) * 106 + 10 <= len(data)
-                    and all(_confirmed_counter_glyph(data, pos + k * 106, "marker7f106")
+                    and all(_glyph_counter_profile(data, pos + k * 106, "marker7f106")
                             for k in range(count))):
                 entries = [e for e in entries if e[0] != start]
                 entries.append((start, re.split(r"[\\/]", value)[-1], pos, 106, "marker7f106"))
@@ -464,7 +466,7 @@ def _counter_font_entries(data: bytes, file_header=None):
         elif raw == b"ZUSATZSCHRIFTEN\\CLASSICA BOLD":
             profile, offset, stride, count_offset = "classica106", 343, 106, 285
         elif raw == b"GROTESK1" and start + 285 < len(data) and data[start + 285] >= 2 and all(
-                _confirmed_counter_glyph(data, start + 343 + k * 106, "grotesk1_106")
+                _glyph_counter_profile(data, start + 343 + k * 106, "grotesk1_106")
                 for k in range(data[start + 285])):
             profile, offset, stride, count_offset = "grotesk1_106", 343, 106, 285
         elif raw == b"BRONZE\\STRASSACKER\\RUSTIKAL" and (file_header if file_header is not None else data[:4]) == b"\x14\x11\xcd\xab":
@@ -476,13 +478,13 @@ def _counter_font_entries(data: bytes, file_header=None):
         elif raw == b"LAPIDAR1":
             profile, offset, stride, count_offset = "lapidar106", 343, 106, 285
         elif raw == b"EVA4" and start + 285 < len(data) and data[start + 285] >= 2 and all(
-                _confirmed_counter_glyph(data, start + 343 + k * 106, "eva4_106")
+                _glyph_counter_profile(data, start + 343 + k * 106, "eva4_106")
                 for k in range(data[start + 285])):
             profile, offset, stride, count_offset = "eva4_106", 343, 106, 285
         elif raw == b"BREITNUT":
             profile, offset, stride, count_offset = "breitnut98", 343, 98, 285
         elif raw == b"TTF\\BRUSH" and start + 285 < len(data) and data[start + 285] >= 2 and all(
-                _confirmed_counter_glyph(data, start + 343 + k * 587, "brush587")
+                _glyph_counter_profile(data, start + 343 + k * 587, "brush587")
                 for k in range(data[start + 285])):
             profile, offset, stride, count_offset = "brush587", 343, 587, 285
         elif raw.startswith(b"TTF\\") and re.fullmatch(rb"[A-Za-z0-9_. -]{3,64}", raw[4:]):
@@ -490,7 +492,7 @@ def _counter_font_entries(data: bytes, file_header=None):
         elif raw == b"EVA2NEU V1.1":
             profile, offset, stride, count_offset = "eva106", 343, 106, 285
         elif raw == b"EVA2NEU" and start + 285 < len(data) and data[start + 285] >= 2 and all(
-                _confirmed_counter_glyph(data, start + 343 + k * 98, "eva2neu854")
+                _glyph_counter_profile(data, start + 343 + k * 98, "eva2neu854")
                 for k in range(data[start + 285])):
             profile, offset, stride, count_offset = "eva2neu854", 343, 98, 285
         elif raw in (b"EVA12", b"EVA4", b"GROTESK3", b"EVA2NEU", b"KAPTALIS", b"ANGIE-REGULAR"):
@@ -509,21 +511,21 @@ def _counter_font_entries(data: bytes, file_header=None):
             pos = start + offset
             if ((count == 1 if profile in ("rustikal_single", "pape_single") else 2 <= count <= 255)
                     and pos + (count - 1) * stride + 10 <= len(data)
-                    and all(_confirmed_counter_glyph(data, pos + k * stride, profile)
+                    and all(_glyph_counter_profile(data, pos + k * stride, profile)
                             for k in range(count))):
                 entries = [e for e in entries if e[0] != start]
                 entries.append((start, value.rsplit("\\", 1)[-1], pos, stride, profile))
                 continue
         pos = start + 343
         if (pos + 10 <= len(data) and data[start + 285] == 1
-                and _single_glyph(raw, data, pos)
+                and _glyph_single_font_specific(raw, data, pos)
                 and not any(e[0] == start for e in entries)):
             entries.append((start, value.rsplit("\\", 1)[-1], pos, 98, "grotesk1_single"))
             continue
         if raw == b"GROTESK1":
             pos = start + 343
             if (pos + 206 <= len(data) and data[start + 285] == 3
-                    and all(_grotesk1_number_glyph(data, pos + k * 98) for k in range(3))):
+                    and all(_glyph_98_numeric_7c(data, pos + k * 98) for k in range(3))):
                 entries = [e for e in entries if e[0] != start]
                 entries.append((start, "GROTESK1", pos, 98, "grotesk1_number"))
                 continue
@@ -531,7 +533,7 @@ def _counter_font_entries(data: bytes, file_header=None):
             pos = start + 343
             count = data[start + 285]
             if (count and pos + (count - 1) * 80 + 10 <= len(data)
-                    and all(_eva2p12_glyph(data, pos + k * 80) for k in range(count))):
+                    and all(_glyph_80_marker_83_84(data, pos + k * 80) for k in range(count))):
                 entries = [e for e in entries if e[0] != start]
                 entries.append((start, "EVA2P12", pos, 80, "eva2p12"))
                 continue
@@ -546,7 +548,7 @@ def _counter_font_entries(data: bytes, file_header=None):
                 count = data[start + 285]
                 if (2 <= count <= 255
                         and pos + (count - 1) * 587 + 10 <= len(data)
-                        and all(_wide_587_record(data, pos + k * 587)
+                        and all(_glyph_587_variable(data, pos + k * 587)
                                 and (32 <= data[pos + k * 587] <= 126
                                      or data[pos + k * 587] >= 0x80)
                                 for k in range(count))):
@@ -637,7 +639,7 @@ def _counter_font_entries(data: bytes, file_header=None):
                     continue
                 def valid(q):
                     if confirmed_profile:
-                        return _confirmed_counter_glyph(data, q, l)
+                        return _glyph_counter_profile(data, q, l)
                     if not (32 <= data[q] <= 126 or data[q] >= 128):
                         return False
                     if l:
@@ -760,7 +762,7 @@ def extract_counter_lines(data: bytes, *, file_header=None):
     for i, (start, font, pos, stride, legacy) in enumerate(entries):
         boundary = entries[i + 1][0] if i + 1 < len(entries) else len(data)
         if legacy == "eva2neu_variable":
-            variable = _eva2neu_variable(data, start, boundary, file_header)
+            variable = _glyph_variable_contour_72(data, start, boundary, file_header)
             if variable is None:
                 warnings.append(f"{font}: historische Zeile unvollstaendig.")
             else:
@@ -771,15 +773,15 @@ def extract_counter_lines(data: bytes, *, file_header=None):
         limit = data[start + (47 if legacy == "ehrfried80" else 285)] if confirmed else data[start + 285] if stride == 587 or legacy in ('short106', 'eva2p12', 'grotesk1_number', 'grotesk1_single') else 10000
         while pos + 10 <= len(data) and pos < boundary and len(glyphs) < limit:
             if confirmed:
-                valid = _confirmed_counter_glyph(data, pos, legacy)
+                valid = _glyph_counter_profile(data, pos, legacy)
             elif legacy == 'grotesk1_single':
-                valid = _single_glyph(data[start:start + data[start - 1]], data, pos)
+                valid = _glyph_single_font_specific(data[start:start + data[start - 1]], data, pos)
             elif legacy == 'grotesk1_number':
-                valid = _grotesk1_number_glyph(data, pos)
+                valid = _glyph_98_numeric_7c(data, pos)
             elif legacy == 'eva2p12':
-                valid = _eva2p12_glyph(data, pos)
+                valid = _glyph_80_marker_83_84(data, pos)
             elif stride == 587:
-                valid = _wide_587_record(data, pos)
+                valid = _glyph_587_variable(data, pos)
             elif font == "EVA2NEU V1.1" and stride == 98:
                 valid = (data[pos + 1] in (0x7D, 0x80, 0x81)
                          and data[pos + 7:pos + 10] == b"\x81\x00\x00")
