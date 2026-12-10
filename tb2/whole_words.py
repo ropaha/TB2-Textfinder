@@ -55,11 +55,17 @@ def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     blocked = set()
     for encoding in ("utf-8", "cp850", "cp1252", "latin-1"):
         decoded = data.decode(encoding, errors="surrogateescape")
+        # Matches are ordered and non-overlapping: encode each prefix gap once.
+        byte_offset = 0
+        last_end = 0
         for match in term_pattern.finditer(decoded):
             start, end = match.span()
             if encoding == "utf-8":
-                span = (len(decoded[:start].encode(encoding, errors="surrogateescape")),
-                        len(decoded[:end].encode(encoding, errors="surrogateescape")))
+                byte_offset += len(decoded[last_end:start].encode(encoding, errors="surrogateescape"))
+                length = len(decoded[start:end].encode(encoding, errors="surrogateescape"))
+                span = (byte_offset, byte_offset + length)
+                byte_offset += length
+                last_end = end
             else:
                 span = (start, end)
             if pattern.match(decoded, start):
