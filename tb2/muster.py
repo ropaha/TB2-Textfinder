@@ -197,6 +197,42 @@ def has_variable_106_pattern(data: bytes, minimum: int = 3) -> bool:
 
 
 
+def fixed_glyph_profiles():
+    """Expand fixed profiles into (stride, marker, marker offset) variants."""
+    for _, marker, strides in PROFILES:
+        for stride in strides:
+            offsets = (1, 7) if stride == 80 and marker == b"\x81\x00\x00" else ((7,) if stride == 98 else (1,))
+            for offset in offsets:
+                yield stride, marker, offset
+
+
+def _fixed_record(marker, offset):
+    def matches(data, pos):
+        return (0 <= pos and pos + offset + len(marker) <= len(data)
+                and data[pos + offset:pos + offset + len(marker)] == marker)
+    return matches
+
+
+def _whole_word_fixed_profiles():
+    profiles = tuple(fixed_glyph_profiles())
+    # The 98-byte profile historically precedes the early 80-byte profile.
+    return profiles[:4] + profiles[5:] + profiles[4:5]
+
+
+# Preserve the historical whole-word profile order and its separate EOF guard.
+WHOLE_WORD_PROFILES = tuple(
+    (stride, _fixed_record(marker, offset))
+    for stride, marker, offset in _whole_word_fixed_profiles()
+) + (
+    (80, _variable_marker_record),
+    (80, _early_80_record),
+    (80, _early_82_record),
+    (98, _variable_98_record),
+    (106, _variable_106_record),
+    (587, _wide_587_record),
+)
+
+
 # Textcounter: strukturell bestaetigte Schrift-Eintraege.
 import re
 from tb2.resource_paths import classify_resource_name
