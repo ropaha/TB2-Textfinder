@@ -873,7 +873,7 @@ msgstr ""
 msgid "Ordner prüfen"
 msgstr ""
 
-#: tb2/settings_dialog.py:65 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
+#: tb2/settings_dialog.py:65
 msgid "Ordner wählen …"
 msgstr ""
 
@@ -1146,7 +1146,7 @@ msgstr ""
 msgid "Signum-Ordner"
 msgstr ""
 
-#: TB2_Textcounter.py:120 TB2_Textfinder.py:98 TB2_Analyzer.py:100
+#: TB2_Textcounter.py:120 TB2_Textfinder.py:98 TB2_Analyzer.py:100 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
 msgid "Signum-TBL-Ordner …"
 msgstr ""
 

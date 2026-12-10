@@ -247,7 +247,7 @@ class App(tk.Tk):
         self._localized(ttk.Label, folder, text=lambda: tr("Ordner:")).pack(side="left")
         self.entry = ttk.Entry(folder, textvariable=self.rootdir)
         self.entry.pack(side="left", fill="x", expand=True, padx=10)
-        self.choose = self._localized(ttk.Button, folder, text=lambda: tr("Ordner wählen …"), command=self.pick)
+        self.choose = self._localized(ttk.Button, folder, text=lambda: tr("Signum-TBL-Ordner …"), command=self.pick)
         self.choose.pack(side="right")
         self.controls = [self.choose, self.entry]
         modes = ttk.Frame(frame)

@@ -286,7 +286,7 @@ class App(tk.Tk):
         self.folder_var = tk.StringVar(value=load_last_folder())
         self.folder_entry = ttk.Entry(frame, textvariable=self.folder_var)
         self.folder_entry.grid(row=0, column=1, sticky="ew", padx=10)
-        self.folder_button = self._localized(ttk.Button, frame, text=lambda: tr("Ordner wählen …"), command=self.choose_folder)
+        self.folder_button = self._localized(ttk.Button, frame, text=lambda: tr("Signum-TBL-Ordner …"), command=self.choose_folder)
         self.folder_button.grid(row=0, column=2)
         self.mode_var = tk.StringVar(value=filter_label(MODE_KEYS[0]))
         self._localized(ttk.Label, frame, text=lambda: tr("Prüfmodus:")).grid(row=1, column=0, sticky="w")

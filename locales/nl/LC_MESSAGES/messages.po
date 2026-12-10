@@ -858,7 +858,7 @@ msgstr "Map met TB2/TBL-bestanden selecteren"
 msgid "Ordner prüfen"
 msgstr "Map controleren"
 
-#: TB2_Textcounter.py:121 TB2_Textfinder.py:379 tb2/resource_catalog_dialog.py:35 tb2/settings_dialog.py:65 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
+#: TB2_Textcounter.py:121 TB2_Textfinder.py:379 tb2/resource_catalog_dialog.py:35 tb2/settings_dialog.py:65
 msgid "Ordner wählen …"
 msgstr "Map kiezen …"
 
@@ -1127,7 +1127,7 @@ msgstr "Signum-regressietester"
 msgid "Signum-Ressourcen"
 msgstr "Signum-bronnen"
 
-#: TB2_Analyzer.py:100
+#: TB2_Analyzer.py:100 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
 msgid "Signum-TBL-Ordner …"
 msgstr "Signum-TBL-map …"
 

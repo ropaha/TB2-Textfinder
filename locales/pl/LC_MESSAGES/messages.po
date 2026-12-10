@@ -858,7 +858,7 @@ msgstr "Wybierz folder z plikami TB2/TBL"
 msgid "Ordner prüfen"
 msgstr "Sprawdź folder"
 
-#: TB2_Textcounter.py:121 TB2_Textfinder.py:379 tb2/resource_catalog_dialog.py:35 tb2/settings_dialog.py:65 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
+#: TB2_Textcounter.py:121 TB2_Textfinder.py:379 tb2/resource_catalog_dialog.py:35 tb2/settings_dialog.py:65
 msgid "Ordner wählen …"
 msgstr "Wybierz folder …"
 
@@ -1127,7 +1127,7 @@ msgstr "Signum – tester regresji"
 msgid "Signum-Ressourcen"
 msgstr "Zasoby Signum"
 
-#: TB2_Analyzer.py:100
+#: TB2_Analyzer.py:100 tools/Signum_Regressiontester.py:250 tools/TB2_Negativtester.py:289
 msgid "Signum-TBL-Ordner …"
 msgstr "Folder TBL Signum …"
 
