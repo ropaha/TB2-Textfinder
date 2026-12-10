@@ -121,14 +121,6 @@ class App(tk.Tk):
         self.choose_button = self._localized(ttk.Button, frame, text=lambda: tr("Ordner wählen …"), command=self.choose)
         self.choose_button.grid(row=0, column=2)
         self.search_mode_var = tk.StringVar(value=load_option("search_mode", "fast"))
-        bind_option(self.search_mode_var, "search_mode")
-        mode_options = ttk.Frame(frame)
-        mode_options.grid(row=2, column=1, columnspan=2, sticky="w", pady=(4,2))
-        self._localized(ttk.Label, mode_options, text=lambda: tr("Suchmodus:")).pack(side="left", padx=(0,10))
-        self.fast_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Schnell (JPEG überspringen)"), variable=self.search_mode_var, value="fast")
-        self.fast_radio.pack(side="left", padx=(0,14))
-        self.full_radio = self._localized(ttk.Radiobutton, mode_options, text=lambda: tr("Vollständig (alle Bytes)"), variable=self.search_mode_var, value="full")
-        self.full_radio.pack(side="left")
         actions = ttk.Frame(frame)
         actions.grid(row=3, column=0, columnspan=3, sticky="w", pady=(12,10))
         self.button = self._localized(ttk.Button, actions, text=lambda: tr("Zählen"), command=self.start, state="disabled")
@@ -236,7 +228,7 @@ class App(tk.Tk):
         self.running = True
         self.stop.clear()
         self.button.configure(text=tr("Abbrechen"))
-        set_widget_state((self.entry, self.choose_button, self.settings_button, self.fast_radio, self.full_radio), "disabled")
+        set_widget_state((self.entry, self.choose_button, self.settings_button), "disabled")
         self.status_localized.set(lambda: tr("Dateien werden ermittelt …"))
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
@@ -295,7 +287,7 @@ class App(tk.Tk):
                         self.issues_button.pack(side="left")
                     else:
                         self.issues_button.pack_forget()
-                    set_widget_state((self.entry, self.choose_button, self.settings_button, self.fast_radio, self.full_radio), "normal")
+                    set_widget_state((self.entry, self.choose_button, self.settings_button), "normal")
                     self.update_button()
         except queue.Empty:
             pass
