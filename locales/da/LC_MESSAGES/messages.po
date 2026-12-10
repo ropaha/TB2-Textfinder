@@ -1421,7 +1421,7 @@ msgid ""
 "Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. "
 "Die Erkennung ist noch nicht vollständig. Quelldateien werden "
 "ausschließlich binär gelesen."
-msgstr "Tæller genkendte tegn pr. skrifttype i TB2- og TBL-filer. Genkendte JPEG-områder springes over. Fuldstændig analyserer alle byte. Genkendelsen er endnu ikke fuldstændig. Kildefiler læses kun binært."
+msgstr "Tæller genkendte tegn pr. skrifttype i TB2- og TBL-filer. Mellemrum tælles ikke. Genkendte JPEG-områder springes over. Genkendelsen er endnu ikke fuldstændig. Kildefiler læses kun binært."
 
 #: TB2_Textcounter.py:248
 msgid "Zählung abbrechen und Programm beenden?"
