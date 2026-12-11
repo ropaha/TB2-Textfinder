@@ -26,6 +26,23 @@ def find_all(data: bytes, needle: bytes):
         start = pos + 1
 
 
+def _has_glyph_pattern(data, minimum, stride, tail, markers, validator):
+    """Check consecutive plausible glyphs using the profile's own validator."""
+    minimum = max(3, minimum)
+    required = (minimum - 1) * stride + tail
+    for marker in markers:
+        for marker_pos in find_all(data, marker):
+            start = marker_pos - 1
+            if start < 0 or start + required > len(data):
+                continue
+            if all(validator(data, start + i * stride)
+                   and (32 <= data[start + i * stride] <= 126
+                        or data[start + i * stride] >= 0x80)
+                   for i in range(minimum)):
+                return True
+    return False
+
+
 def glyph_80_marker_81(data: bytes, pos: int) -> bool:
     """Ältere 80-Byte-Glyphen: variable 5-Byte-Felder nach 0x81.
 
@@ -35,7 +52,6 @@ def glyph_80_marker_81(data: bytes, pos: int) -> bool:
     return (pos >= 0 and pos + 8 <= len(data)
             and data[pos + 1] == 0x81
             and data[pos + 7] in (0x80, 0x81))
-
 
 
 def glyph_80_marker_80(data: bytes, pos: int) -> bool:
@@ -49,38 +65,13 @@ def glyph_80_marker_80(data: bytes, pos: int) -> bool:
             and data[pos + 7] in (0x80, 0x81))
 
 
-
 def has_glyph_80_marker_80_pattern(data: bytes, minimum: int = 3) -> bool:
-    minimum = max(3, minimum)
-    for marker_pos in find_all(data, b"\x80"):
-        start = marker_pos - 1
-        if start < 0 or start + (minimum - 1) * 80 + 8 > len(data):
-            continue
-        if all(glyph_80_marker_80(data, start + i * 80)
-               and (32 <= data[start + i * 80] <= 126
-                    or data[start + i * 80] >= 0x80)
-               for i in range(minimum)):
-            return True
-    return False
-
+    return _has_glyph_pattern(data, minimum, 80, 8, (b"\x80",), glyph_80_marker_80)
 
 
 def has_glyph_80_marker_81_pattern(data: bytes, minimum: int = 3) -> bool:
     """Mindestens drei plausible Datensätze mit variablem Marker."""
-    if minimum < 3:
-        minimum = 3
-    for marker_pos in find_all(data, b"\x81"):
-        start = marker_pos - 1
-        if start < 0:
-            continue
-        if all(glyph_80_marker_81(data, start + i * 80)
-               and (32 <= data[start + i * 80] <= 126
-                    or data[start + i * 80] >= 0x80)
-               for i in range(minimum)
-               if start + i * 80 < len(data)):
-            if start + (minimum - 1) * 80 + 8 <= len(data):
-                return True
-    return False
+    return _has_glyph_pattern(data, minimum, 80, 8, (b"\x81",), glyph_80_marker_81)
 
 
 def glyph_587_variable(data: bytes, pos: int) -> bool:
@@ -90,24 +81,9 @@ def glyph_587_variable(data: bytes, pos: int) -> bool:
             and data[pos + 7] in (0x80, 0x81))
 
 
-
 def has_glyph_587_variable_pattern(data: bytes, minimum: int = 3) -> bool:
     """Mindestens drei aufeinanderfolgende plausible 587-Byte-Zeichen."""
-    minimum = max(3, minimum)
-    for marker in (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"):
-        for marker_pos in find_all(data, marker):
-            start = marker_pos - 1
-            if start < 0 or start + (minimum - 1) * 587 + 8 > len(data):
-                continue
-            if all(glyph_587_variable(data, start + i * 587)
-                   and (32 <= data[start + i * 587] <= 126
-                        or data[start + i * 587] >= 0x80)
-                   for i in range(minimum)):
-                return True
-    return False
-
-
-
+    return _has_glyph_pattern(data, minimum, 587, 8, (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"), glyph_587_variable)
 
 
 def glyph_80_marker_82(data: bytes, pos: int) -> bool:
@@ -121,21 +97,8 @@ def glyph_80_marker_82(data: bytes, pos: int) -> bool:
             and data[pos + 7] in (0x80, 0x81))
 
 
-
 def has_glyph_80_marker_82_pattern(data: bytes, minimum: int = 3) -> bool:
-    minimum = max(3, minimum)
-    for marker_pos in find_all(data, b"\x82"):
-        start = marker_pos - 1
-        if start < 0 or start + (minimum - 1) * 80 + 8 > len(data):
-            continue
-        if all(glyph_80_marker_82(data, start + i * 80)
-               and (32 <= data[start + i * 80] <= 126
-                    or data[start + i * 80] >= 0x80)
-               for i in range(minimum)):
-            return True
-    return False
-
-
+    return _has_glyph_pattern(data, minimum, 80, 8, (b"\x82",), glyph_80_marker_82)
 
 
 def glyph_98_variable(data: bytes, pos: int) -> bool:
@@ -149,20 +112,8 @@ def glyph_98_variable(data: bytes, pos: int) -> bool:
             and data[pos + 7] in (0x80, 0x81))
 
 
-
 def has_glyph_98_variable_pattern(data: bytes, minimum: int = 3) -> bool:
-    minimum = max(3, minimum)
-    for marker in (b"\x80", b"\x81"):
-        for marker_pos in find_all(data, marker):
-            start = marker_pos - 1
-            if start < 0 or start + (minimum - 1) * 98 + 8 > len(data):
-                continue
-            if all(glyph_98_variable(data, start + i * 98)
-                   and (32 <= data[start + i * 98] <= 126
-                        or data[start + i * 98] >= 0x80)
-                   for i in range(minimum)):
-                return True
-    return False
+    return _has_glyph_pattern(data, minimum, 98, 8, (b"\x80", b"\x81"), glyph_98_variable)
 
 
 def glyph_106_variable(data: bytes, pos: int) -> bool:
@@ -178,23 +129,8 @@ def glyph_106_variable(data: bytes, pos: int) -> bool:
             and data[pos + 7:pos + 10] == b"\x81\x00\x00")
 
 
-
 def has_glyph_106_variable_pattern(data: bytes, minimum: int = 3) -> bool:
-    minimum = max(3, minimum)
-    for marker in (b"\x81", b"\x82"):
-        for marker_pos in find_all(data, marker):
-            start = marker_pos - 1
-            if start < 0 or start + (minimum - 1) * 106 + 10 > len(data):
-                continue
-            if all(glyph_106_variable(data, start + i * 106)
-                   and (32 <= data[start + i * 106] <= 126
-                        or data[start + i * 106] >= 0x80)
-                   for i in range(minimum)):
-                return True
-    return False
-
-
-
+    return _has_glyph_pattern(data, minimum, 106, 10, (b"\x81", b"\x82"), glyph_106_variable)
 
 
 def fixed_glyph_profiles():
