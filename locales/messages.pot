@@ -196,7 +196,7 @@ msgstr ""
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:129
+#: tb2/resource_catalog_dialog.py:132
 msgid "Bitte die Erfassung abwarten."
 msgstr ""
 
@@ -208,7 +208,7 @@ msgstr ""
 msgid "Bitte einen Kandidaten auswählen."
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:106
+#: tb2/resource_catalog_dialog.py:109
 msgid "Bitte einen Ordner auswählen."
 msgstr ""
 
@@ -496,7 +496,7 @@ msgstr ""
 msgid "Ersatzschrift auswählen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:126
+#: tb2/resource_catalog_dialog.py:129
 msgid "Export"
 msgstr ""
 
@@ -703,7 +703,7 @@ msgstr ""
 msgid "Kandidatenpfad"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:134
+#: tb2/resource_catalog_dialog.py:137
 msgid "Katalog exportieren …"
 msgstr ""
 
@@ -1046,7 +1046,7 @@ msgstr ""
 msgid "Prüfstatus"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:84
+#: tb2/resource_catalog_dialog.py:87
 #, python-brace-format
 msgid "Prüfsummen: {done} / {total}"
 msgstr ""
@@ -1115,7 +1115,7 @@ msgstr ""
 msgid "Ressourcen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:132
+#: tb2/resource_catalog_dialog.py:135
 msgid "Ressourcen erfassen"
 msgstr ""
 
@@ -1123,13 +1123,13 @@ msgstr ""
 msgid "Ressourcen überprüfen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:111
+#: tb2/resource_catalog_dialog.py:114
 msgid "Ressourcendateien werden gesucht …"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:98
-#: tb2/resource_catalog_dialog.py:106
-#: tb2/resource_catalog_dialog.py:129
+#: tb2/resource_catalog_dialog.py:101
+#: tb2/resource_catalog_dialog.py:109
+#: tb2/resource_catalog_dialog.py:132
 msgid "Ressourcenkatalog"
 msgstr ""
 
@@ -1160,7 +1160,7 @@ msgstr ""
 #: tb2/dialogs.py:76
 #: tb2/dialogs.py:96
 #: tb2/dialogs.py:119
-#: tb2/resource_catalog_dialog.py:136
+#: tb2/resource_catalog_dialog.py:139
 #: tools/Signum_Regressiontester.py:370
 #: tools/Signum_Regressiontester.py:403
 #: tools/TB2_Negativtester.py:965
