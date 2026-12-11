@@ -26,6 +26,15 @@ def _word_neighbor(data, pos, stride):
                     for width, validator in WHOLE_WORD_PROFILES if width == stride))
 
 
+def _blocked_single_glyph(data, pos):
+    # A confirmed word neighbour takes precedence over an overlapping
+    # profile that validates the same glyph but has no neighbours.
+    return any(_record(data, pos, validator)
+               and (_word_neighbor(data, pos - stride, stride)
+                    or _word_neighbor(data, pos + stride, stride))
+               for stride, validator in WHOLE_WORD_PROFILES)
+
+
 def _word_char(char: str) -> bool:
     return char.isalnum() or char == "_"
 
@@ -46,6 +55,9 @@ def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
                         _record(data, start+i*stride, kind)
                         for i, allowed in enumerate(codes))):
                     left, right = start-stride, end+stride
+                    if len(term) == 1 and _word_char(term) and _blocked_single_glyph(data, start):
+                        start = data.find(needle, start+1)
+                        continue
                     if ((not check_left or not _word_neighbor(data, left, stride))
                             and (not check_right or not _word_neighbor(data, right, stride))):
                         return True
@@ -107,6 +119,15 @@ def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
                 for pos in range(start, start + len(raw), 2):
                     if data[pos + 1] == 0:
                         blocked.add((pos, pos + 1))
+    # A single-byte word character can also be a glyph surrounded by
+    # binary control fields. Do not let that interpretation bypass a
+    # confirmed glyph neighbour at the same byte position.
+    if len(term) == 1 and _word_char(term):
+        for start, end in accepted - blocked:
+            if end != start + 1:
+                continue
+            if _blocked_single_glyph(data, start):
+                blocked.add((start, end))
     return bool(accepted - blocked)
 
 def contains_whole_word(data: bytes, term: str, case_sensitive: bool = False) -> bool:
