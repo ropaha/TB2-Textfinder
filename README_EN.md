@@ -2,14 +2,25 @@
 
 A small Windows utility for searching text in `.TB2` files from different Signum / SignumNext file-format generations.
 
-**Current version:** 2.3.0 (latest release: 2.3.0)
+**Current version:** 2.3.1
 
 ![TB2-Textfinder project banner](images/banner.svg)
 
+## Development and AI Assistance
+
+This project was created through close collaboration between a human and artificial intelligence.
+
+- **Roga (ropaha)** – project initiator, domain requirements, reverse engineering, practical testing, quality assurance and release management.
+- **ChatGPT (OpenAI), called Cortana** – software architecture, implementation, refactoring, troubleshooting, automated tests and documentation.
+- **Claude (Anthropic)** – additional independent code reviews, quality analysis and suggestions for improvement.
+
+The use of artificial intelligence is a deliberate and transparent part of this project. Decisions about changes and releases, as well as final verification, remain the responsibility of the project maintainer.
+
 ## Features
 
-- Search a selected folder for `.TB2` files, optionally including subfolders.
-- Search plain text and several empirically observed glyph/record patterns.
+- Search a selected folder for `.TB2` and `.TBL` files, optionally including subfolders.
+- Search plain text and several empirically observed glyph/record patterns; optional whole-word search with optimized boundary checks.
+- Skip recognized JPEG regions and mask recognizable embedded resource and network paths to reduce false positives.
 - Case-insensitive search by default, including German umlauts.
 - Display full paths for matching files.
 - Copy or save matching paths as a text file.
@@ -50,10 +61,47 @@ Requirements: Windows and Python 3.10 or newer with Tkinter.
 
 No third-party packages are required to run the Python script directly. Keep the shared `tb2/` package in the project directory.
 
-## Build a standalone Windows executable
+## Download or build a standalone Windows executable
+
+### Download a ready-to-use executable from a GitHub release
+
+1. Open the desired version under [Releases](https://github.com/ropaha/TB2-Textfinder/releases).
+2. Under **Assets**, download `TB2_Textfinder.exe`, `TB2_Textcounter.exe` or `TB2_Analyzer.exe`.
+3. Run the downloaded executable on Windows. Python is not required.
+
+#### Verify executable integrity (SHA-256)
+
+GitHub provides a SHA-256 checksum under **Assets** for each published executable. You can use it to verify that the downloaded file matches the published file.
+
+**PowerShell:**
+
+```powershell
+Get-FileHash "C:\Path\TB2_Textfinder.exe" -Algorithm SHA256
+```
+
+**Alternatively, using Windows Command Prompt (CMD):**
+
+```cmd
+certutil -hashfile "C:\Path\TB2_Textfinder.exe" SHA256
+```
+
+Compare the resulting 64-character hexadecimal value with the SHA-256 checksum shown on GitHub (without the `sha256:` prefix). Letter case does not matter.
+
+**Automatic comparison using PowerShell:**
+
+```powershell
+(Get-FileHash "C:\Path\TB2_Textfinder.exe" -Algorithm SHA256).Hash -eq "EXPECTED-HASH"
+```
+
+- `True`: The checksums match.
+- `False`: The checksums do not match. Do not run the file.
+
+**Note:** A matching checksum confirms integrity against the published file but does not replace a digital signature.
+
+### Build an executable locally from source
 
 1. Install Python 3.10 or newer.
-2. Double-click `packaging/Build_EXE.bat`.
+2. Open the `packaging` subfolder in the project directory and double-click `Build_EXE.bat`. This builds all three end-user applications.
 3. On the first run, an internet connection is needed to install PyInstaller.
 4. The three executables are created in `dist`: `TB2_Textfinder.exe`, `TB2_Textcounter.exe` and `TB2_Analyzer.exe`.
 
@@ -78,7 +126,8 @@ These observations are **not a complete or official specification** of the TB2 f
 The parser tests use synthetic byte sequences and do not require customer data:
 
 ```powershell
-py -3 -m unittest discover -s tests -v
+py -3 -m pip install -r requirements-dev.txt
+py -3 -m pytest -q
 ```
 
 ## Privacy

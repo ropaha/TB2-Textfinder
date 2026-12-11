@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from time import perf_counter
 
-import TB2_Textfinder as finder
+import tb2.search_engine as finder
 
 def jpeg_ranges(data: bytes) -> list[tuple[int, int]]:
     """Find structurally valid baseline/progressive JPEG streams.
@@ -83,10 +83,10 @@ def jpeg_ranges(data: bytes) -> list[tuple[int, int]]:
 
 # Bewusst unterschiedliche Schreibweisen, Laengen und Formatgenerationen.
 DEFAULT_TERMS = (
-    "Gerken", "Werner Gerken", "HEYCK", "Sindt", "Poetzing",
+    "Muster", "Max Muster", "TEST", "Probe", "Beispiel",
     "Pötzing", "Riebschläger", "Araxi", "Steen", "TEEGEN",
-    "Fuchs", "Felicitas", "INGEBORG", "HANDELSHAUS",
-    "Oma", "Gladebrügge", "Müller", "Schmidt",
+    "Stein", "Testwort", "TESTTEXT", "MUSTERHAUS",
+    "Text", "Übungsstück", "Müller", "Schrift",
     "A", "Stein", "Steinmetz", "Hans Peter",
     "ä", "Ö", "ß", "Straße", "2026",
     "XYZ_NICHT_VORHANDEN_987654321",

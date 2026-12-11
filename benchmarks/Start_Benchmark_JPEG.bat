@@ -20,8 +20,8 @@ if not exist "%folder%\." (
   pause
   exit /b 1
 )
-set /p "term=Suchbegriff [Gerken]: "
-if not defined term set "term=Gerken"
+set /p "term=Suchbegriff [Muster]: "
+if not defined term set "term=Muster"
 set /p "repeats=Wiederholungen pro Datei [1]: "
 if not defined repeats set "repeats=1"
 echo.

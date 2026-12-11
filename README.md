@@ -4,7 +4,7 @@
 
 Ein kleines Windows-Programm zum Durchsuchen von `.TB2`-Dateien nach Texten, die in unterschiedlichen Signum-/SignumNext-Dateigenerationen gespeichert sein können.
 
-**Aktuelle Version:** 2.3.0 (letztes Release: 2.3.0). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
+**Aktuelle Version:** 2.3.1. · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
 
 ![TB2-Textfinder Projektbanner](images/banner.svg)
 
@@ -18,10 +18,20 @@ Das Programm ist deshalb in erster Linie ein Werkzeug für meinen eigenen Arbeit
 
 Die bisher untersuchten Dateien lassen sich in meinem Bestand inzwischen praktisch vollständig bearbeiten beziehungsweise nach manueller Prüfung gezielt ausnehmen. Andere Bestände können bislang unbekannte Dateimuster enthalten; eine vollständige Erkennung aller Signum-Varianten ist nicht garantiert.
 
+## Entwicklung und KI-Unterstützung
+
+Dieses Projekt entstand in enger Zusammenarbeit zwischen Mensch und künstlicher Intelligenz.
+
+- **Roga (ropaha)** – Projektinitiator, fachliche Anforderungen, Reverse Engineering, Praxistests, Qualitätssicherung und Release-Management.
+- **ChatGPT (OpenAI), genannt Cortana** – Softwarearchitektur, Implementierung, Refactoring, Fehleranalyse, automatisierte Tests und Dokumentation.
+- **Claude (Anthropic)** – ergänzende unabhängige Code-Reviews, Qualitätsanalyse und Verbesserungsvorschläge.
+
+Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestandteil dieses Projekts. Entscheidungen über Änderungen und Veröffentlichungen sowie die abschließende Prüfung liegen beim Projektverantwortlichen.
+
 ## Funktionen
 
 - Durchsucht einen gewählten Ordner nach `.TB2`- und `.TBL`-Dateien, auf Wunsch einschließlich Unterordnern.
-- Sucht Klartext und mehrere bislang empirisch beobachtete Glyphen-/Datensatzmuster.
+- Sucht Klartext und mehrere bislang empirisch beobachtete Glyphen-/Datensatzmuster; optional Ganzwortsuche mit optimierter Grenzprüfung.
 - Erkannte JPEG-Bereiche werden übersprungen, damit Bildmetadaten keine Texttreffer erzeugen.
 - Filtert erkennbare eingebettete Ressourcen- und Netzwerkdateipfade, um Fehlalarme zu reduzieren.
 - Zeigt nach der Suche die benötigte Laufzeit an.
@@ -79,11 +89,40 @@ Für den direkten Start des Python-Skripts werden keine zusätzlichen Pakete ben
 
 **Hinweis zu Microsoft Defender SmartScreen:** Windows kann beim Start einer heruntergeladenen EXE die Meldung **„Der Computer wurde durch Windows geschützt“** mit **„Unbekannter Herausgeber“** anzeigen. Die Programme sind derzeit nicht digital signiert. Außerdem können Browser Downloads als Dateien aus dem Internet kennzeichnen (Mark of the Web), wodurch Windows eine Reputationsprüfung auslöst. Eine solche Warnung bedeutet nicht automatisch, dass die Datei schädlich ist. Prüfe die Downloadquelle und führe nur Dateien aus, denen du vertraust.
 
+#### Integrität der EXE-Dateien überprüfen (SHA-256)
+
+GitHub stellt unter **Assets** für jede veröffentlichte EXE-Datei eine SHA-256-Prüfsumme bereit. Damit kannst du überprüfen, ob die heruntergeladene Datei mit der veröffentlichten Datei übereinstimmt.
+
+**PowerShell:**
+
+```powershell
+Get-FileHash "C:\Pfad\TB2_Textfinder.exe" -Algorithm SHA256
+```
+
+**Alternativ über die Windows-Eingabeaufforderung (CMD):**
+
+```cmd
+certutil -hashfile "C:\Pfad\TB2_Textfinder.exe" SHA256
+```
+
+Vergleiche den ausgegebenen 64-stelligen Hexadezimalwert mit der auf GitHub angegebenen SHA-256-Prüfsumme (ohne das Präfix `sha256:`). Groß- und Kleinschreibung spielen dabei keine Rolle.
+
+**Automatischer Vergleich mit PowerShell:**
+
+```powershell
+(Get-FileHash "C:\Pfad\TB2_Textfinder.exe" -Algorithm SHA256).Hash -eq "ERWARTETER-HASH"
+```
+
+- `True`: Die Prüfsummen stimmen überein.
+- `False`: Die Prüfsummen stimmen nicht überein. Führe die Datei nicht aus.
+
+**Hinweis:** Eine übereinstimmende Prüfsumme bestätigt die Integrität gegenüber der veröffentlichten Datei, ersetzt jedoch keine digitale Signatur.
+
 ### EXE lokal aus dem Quellcode erstellen
 
 1. Auf der [Repository-Startseite](https://github.com/ropaha/TB2-Textfinder) **Code → Download ZIP** wählen und das ZIP entpacken (alternativ das Repository klonen).
 2. Python 3.10 oder neuer installieren.
-3. `packaging/Build_EXE.bat` (alle drei Anwenderprogramme) im entpackten Projektordner doppelt anklicken.
+3. Im Projektordner den Unterordner `packaging` öffnen und die Datei `Build_EXE.bat` per Doppelklick starten. Dadurch werden alle drei Anwenderprogramme erstellt.
 4. Beim ersten Lauf wird eine Internetverbindung benötigt, um die Build-Abhängigkeiten zu installieren.
 5. Die fertigen Dateien liegen unter `dist\\TB2_Textfinder.exe`, `dist\\TB2_Textcounter.exe` und `dist\\TB2_Analyzer.exe`.
 
@@ -110,7 +149,8 @@ Dies ist **keine vollständige oder offizielle Spezifikation** des TB2-Dateiform
 Die Parser-Tests verwenden künstlich erzeugte Bytefolgen und benötigen keine Kundendateien:
 
 ```powershell
-py -3 -m unittest discover -s tests -v
+py -3 -m pip install -r requirements-dev.txt
+py -3 -m pytest -q
 ```
 
 ## Datenschutz

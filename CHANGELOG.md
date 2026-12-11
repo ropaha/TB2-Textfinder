@@ -4,7 +4,22 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
-## [2.3.0] – Release
+## [2.3.1] – Release (2026-12-11)
+
+- Textfinder: Ganzwortgrenzen bei Suchbegriffen mit Satzzeichen sowie bei einzelnen Zeichen in UTF-16LE und bekannten Glyphenstrukturen korrigiert.
+- Ganzwortsuche: Bytepositionen bei UTF-8 und UTF-16LE inkrementell berechnet, um wiederholte Kodierung langer Textpräfixe zu vermeiden.
+- Einheitlicher Suchpfad für Kandidatenprüfung, Ganzwortfilter und JPEG-Überspringen; JPEG-Bereiche werden je Suchaufruf nur einmal ermittelt.
+- Einheitliche Abbruchbedienung über die Startschaltflächen der Anwenderprogramme und des Regressionstesters; Hauptfenster starten in ihrer jeweiligen Mindestgröße.
+- Gemeinsame Glyphenprofile und Validatoren in `tb2/glyphs.py` ausgelagert; redundante Musterprüfungen zusammengeführt. Regressionstester erfasst die Prüfsumme des neuen Moduls.
+- Automatisierte Grenzfall- und Differenztests erweitert; Ruff prüft zusätzlich ungenutzte Importe und die Importposition. Veralteten JPEG-Benchmark V2 entfernt und dokumentbezogene Test- und Benchmarknamen neutralisiert.
+- README-Dateien: lokale EXE-Builds, pytest-Aufruf, SHA-256-Prüfung der Release-Dateien und Beiträge KI-gestützter Entwicklung dokumentiert.
+- Ganzwortsuche: Glyphenkandidaten über strukturelle Marker eingegrenzt; synthetische Benchmarks zeigen deutliche Verbesserungen bei vielen Teilworttreffern. Kein kontrollierter Geschwindigkeitsnachweis für den Gesamtbestand.
+- Einzelne Nicht-ASCII-Wortzeichen: gültige UTF-8-Fortsetzungsbytes nicht als eigenständige Klartextzeichen interpretieren; bestehende Kandidatenprüfung bleibt erhalten.
+- Unbenutzte Dateisuchfunktion entfernt, feste Glyphenprofile zentral definiert; Performance-Regressionstest prüft relative CPU-Zeit statt eines festen Wandzeitlimits.
+- Analyzer: Mindesthöhe erhöht und untere Schaltflächen beim Verkleinern des Fensters priorisiert.
+- Abschließender Praxistest gegen 2.3.0: 14.548 Dateien, 624.135 Zeichen, 60.666 Zeilen; keine Zähl- oder Ressourcenabweichungen. Die Ergebnisse gelten für den geprüften Bestand.
+
+## [2.3.0] – Release (2026-12-10)
 
 - Textfinder: verbesserte Ganzwortsuche an Glyphengrenzen und bei UTF-16LE; gemischte Groß-/Kleinschreibung in Klartext wird in den unterstützten Suchkodierungen berücksichtigt.
 - Anwenderprogramme verwenden ausschließlich die JPEG-überspringende Suche; interne Entwicklungswerkzeuge behalten ihre Suchmodi.

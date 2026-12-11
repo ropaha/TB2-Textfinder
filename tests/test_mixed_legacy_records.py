@@ -1,7 +1,7 @@
 """Regression tests for preserved 1992 glyphs in edited SignumNext files."""
 import unittest
 
-from TB2_Textfinder import contains_term
+from tb2.search_engine import contains_term
 
 
 def mixed_glyphs(text: str, stride: int, pair: bytes = b"\xcb\xcc") -> bytes:
@@ -19,23 +19,23 @@ def mixed_glyphs(text: str, stride: int, pair: bytes = b"\xcb\xcc") -> bytes:
 
 class MixedLegacyGlyphTests(unittest.TestCase):
     def test_1992_original_80_byte_records(self):
-        self.assertTrue(contains_term(mixed_glyphs("Gerken", 80), "Gerken"))
+        self.assertTrue(contains_term(mixed_glyphs("Muster", 80), "Muster"))
 
     def test_2026_resaved_106_byte_records(self):
-        self.assertTrue(contains_term(mixed_glyphs("Werner Gerken", 106), "Werner"))
-        self.assertTrue(contains_term(mixed_glyphs("Lore Gerken", 106, b"\xb0\xdc"), "Lore"))
+        self.assertTrue(contains_term(mixed_glyphs("Martin Muster", 106), "Martin"))
+        self.assertTrue(contains_term(mixed_glyphs("Anna Muster", 106, b"\xb0\xdc"), "Anna"))
 
     def test_case_insensitive(self):
-        self.assertTrue(contains_term(mixed_glyphs("Gerken", 106), "gerken"))
-        self.assertFalse(contains_term(mixed_glyphs("Gerken", 106), "gerken", True))
+        self.assertTrue(contains_term(mixed_glyphs("Muster", 106), "muster"))
+        self.assertFalse(contains_term(mixed_glyphs("Muster", 106), "muster", True))
 
     def test_reject_inconsistent_control_pair(self):
-        data = bytearray(mixed_glyphs("Werner", 106))
+        data = bytearray(mixed_glyphs("Martin", 106))
         data[3 + 3 * 106 + 9] ^= 1
-        self.assertFalse(contains_term(bytes(data), "Werner"))
+        self.assertFalse(contains_term(bytes(data), "Martin"))
 
     def test_reject_wrong_stride(self):
-        self.assertFalse(contains_term(mixed_glyphs("Werner", 90), "Werner"))
+        self.assertFalse(contains_term(mixed_glyphs("Martin", 90), "Martin"))
 
 
 if __name__ == "__main__":

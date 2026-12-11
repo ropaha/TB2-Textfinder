@@ -1,6 +1,5 @@
 """Read-only experimental Signum inventory counter."""
 from __future__ import annotations
-import os
 import queue
 import threading
 from time import perf_counter
@@ -18,14 +17,15 @@ from tb2.result_rows import configure_result_rows, row_tags, update_sort_heading
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
-APP_TITLE = 'Signum Textcounter'
-def info_text():
-    return tr('Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.')
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk, messagebox
 from tb2.muster import historical_resource_document
 from tb2.counter import counter_lines, add_font_count
+
+APP_TITLE = 'Signum Textcounter'
+def info_text():
+    return tr('Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.')
 
 def scan(root, recursive, stop, events):
     counts = Counter()
@@ -97,6 +97,7 @@ class App(tk.Tk):
         self.title(window_title(APP_TITLE, APP_VERSION))
         center_window(self, 900, 560)
         self.minsize(720, 480)
+        self.geometry("{}x{}".format(*self.minsize()))
         self.folder = tk.StringVar(value=load_last_folder())
         self.recursive = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive, "recursive")
@@ -215,6 +216,7 @@ class App(tk.Tk):
     def start(self):
         if self.running:
             self.stop.set()
+            self.button.configure(state="disabled", text=tr("Abbruch läuft …"))
             self.status_localized.set(lambda: tr("Abbruch angefordert …"))
             return
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
@@ -238,6 +240,7 @@ class App(tk.Tk):
         elif messagebox.askyesno(tr("Programm beenden"), tr("Zählung abbrechen und Programm beenden?"), parent=self):
             self.exit_after_scan = True
             self.stop.set()
+            self.button.configure(state="disabled", text=tr("Abbruch läuft …"))
 
     def poll(self):
         try:

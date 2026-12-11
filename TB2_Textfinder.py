@@ -24,8 +24,7 @@ from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags
 from tb2.settings import load_last_folder, remember_last_folder, load_option, load_export_folder, remember_export_folder
 from tb2.resource_paths import mask_resource_paths
-from tb2.whole_words import contains_whole_word
-from tb2.search_engine import contains_term, scan_file
+from tb2.jpeg_fast import search_data
 from pathlib import Path
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
@@ -60,6 +59,7 @@ class App(tk.Tk):
         self.title(window_title(APP_TITLE, APP_VERSION))
         center_window(self, 800, 520)
         self.minsize(720, 420)
+        self.geometry("{}x{}".format(*self.minsize()))
         self.events: queue.Queue = queue.Queue()
         self.scanning = False
         self.cancel_scan_event = threading.Event()
@@ -253,7 +253,7 @@ class App(tk.Tk):
         self.result_paths = []
         self.access_issues = []
         self.issues_button.pack_forget()
-        self.search_button.configure(state="normal", text=tr("Suche abbrechen"))
+        self.search_button.configure(state="normal", text=tr("Abbrechen"))
         self.clear_button.configure(state="disabled")
         self.copy_button.configure(state="disabled")
         self.open_button.configure(state="disabled")
@@ -302,26 +302,8 @@ class App(tk.Tk):
             if self.cancel_scan_event.is_set():
                 break
             try:
-                from tb2.jpeg_fast import contains_term_fast
                 data = mask_resource_paths(path.read_bytes())
-                # Zweistufige Ganzwortsuche: Nur Kandidaten mit einem
-                # Teilworttreffer benötigen die teure Wortgrenzenprüfung.
-                # JPEG-Bereiche werden in beiden Stufen identisch behandelt.
-                candidate = contains_term_fast(data, term, case_sensitive)
-                if whole_word and candidate:
-                    from tb2.jpeg_fast import jpeg_ranges
-                    spans = jpeg_ranges(data)
-                    previous = 0
-                    hit = False
-                    for begin, end in spans:
-                        if begin > previous and contains_whole_word(data[previous:begin], term, case_sensitive):
-                            hit = True
-                            break
-                        previous = max(previous, end)
-                    if not hit and previous < len(data):
-                        hit = contains_whole_word(data[previous:], term, case_sensitive)
-                else:
-                    hit = candidate
+                hit = search_data(data, term, case_sensitive, whole_word)
                 if hit:
                     found.append(str(path.resolve()))
             except Exception as exc:

@@ -1,6 +1,6 @@
 """Experimental benchmark: search original TB2 data vs JPEG-masked data.
 
-Run: py -3 benchmarks/benchmark_jpeg.py "C:\\Signum-Dateien" --term Gerken
+Run: py -3 benchmarks/benchmark_jpeg.py "C:\\Signum-Dateien" --term Muster
 No source files are modified. This is NOT a production optimization.
 """
 import argparse
@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from statistics import median
 from time import perf_counter
 
-from TB2_Textfinder import contains_term
+from tb2.search_engine import contains_term
 
 
 def jpeg_ranges(data: bytes) -> list[tuple[int, int]]:
@@ -98,7 +98,7 @@ def timed(fn, repeats: int) -> tuple[float, object]:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--term", default="Gerken")
+    parser.add_argument("--term", default="Muster")
     parser.add_argument("--repeats", type=int, default=1)
     args = parser.parse_args()
     if args.repeats < 1:
@@ -107,7 +107,6 @@ def main():
         parser.error(f"Folder not found: {args.folder}")
 
     from datetime import datetime
-    import sys
 
     output = Path(__file__).resolve().parent / "benchmark_ergebnis.txt"
     files = sorted(p for p in args.folder.rglob("*")
