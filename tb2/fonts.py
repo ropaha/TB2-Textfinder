@@ -1,5 +1,7 @@
 """Experimental, read-only inspection of observed Signum font headers."""
 
+import re
+
 FONT_EXTENSIONS = frozenset(("FNT", "FN2", "FN3"))
 PREFIX_SIZE = 0x359D + 255 * 257
 
@@ -7,7 +9,18 @@ PREFIX_SIZE = 0x359D + 255 * 257
 def inspect_font(data: bytes, size: int) -> dict:
     header = ("@SIGNUM" if data.startswith(b"@SIGNUM FONT ") else
               "NoCoFNT" if data.startswith(b"\x07NoCoFNT") else None)
-    result = dict(header=header, status="unknown", character_count=None,
+    name = None
+    year = None
+    if header is not None:
+        match = re.match(rb'"([^"\x00-\x1f]{1,48})"', data[13:64])
+        if match:
+            name = match.group(1).decode("cp850")
+        match = re.search(rb"\(c\) ([0-9]{4}), ZSS GmbH", data[:80])
+        if match:
+            year = int(match.group(1))
+    result = dict(header=header, header_hex=data[:8].hex(), internal_name=name,
+                  font_origin="customer_candidate" if header == "@SIGNUM" and name == "USER" else "unknown",
+                  copyright_year=year, status="unknown", character_count=None,
                   characters=None, variant_count=None, variants=None,
                   glyph_count=None, variant_status="unknown", variant_entries=None)
     if header is None or len(data) < 0x359D:

@@ -4,7 +4,8 @@ from tb2.fonts import inspect_font
 
 def fixture(chars=b"ABP", variants=b"\x02P1\x00\x02B1\x01", marker=3):
     data = bytearray(0x3627)
-    data[:13] = b"@SIGNUM FONT "
+    header = b'@SIGNUM FONT "USER" Copyright (c) 1990, ZSS GmbH'
+    data[:len(header)] = header
     data[0x79] = len(chars)
     data[0x7A:0x7A + len(chars)] = chars
     data[0x358C:0x3590] = (0x3627).to_bytes(4, "little")
@@ -34,3 +35,19 @@ class FontTests(unittest.TestCase):
     def test_multiple_variants(self):
         data = fixture(variants=b"\x02A1\x00\x02A2\x01")
         self.assertEqual(inspect_font(data, len(data))["variants"], {"A": 2})
+
+    def test_header_metadata(self):
+        data = fixture()
+        result = inspect_font(data, len(data))
+        self.assertEqual(result["internal_name"], "USER")
+        self.assertEqual(result["copyright_year"], 1990)
+        self.assertEqual(result["font_origin"], "customer_candidate")
+        licensed = bytearray(data)
+        header = b'\x07NoCoFNT\x00ONT "EVA4" Copy\x00\x00\x00\x00t (c) 1990, ZSS GmbH'
+        licensed[:80] = header.ljust(80, b"\x00")
+        result = inspect_font(bytes(licensed), len(licensed))
+        self.assertEqual(result["header"], "NoCoFNT")
+        self.assertEqual(result["internal_name"], "EVA4")
+        self.assertEqual(result["copyright_year"], 1990)
+        self.assertEqual(result["font_origin"], "unknown")
+        self.assertIsNone(inspect_font(b"abc", 3)["internal_name"])
