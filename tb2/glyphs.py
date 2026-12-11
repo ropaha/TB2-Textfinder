@@ -44,22 +44,14 @@ def _has_glyph_pattern(data, minimum, stride, tail, markers, validator):
 
 
 def glyph_80_marker_81(data: bytes, pos: int) -> bool:
-    """Ältere 80-Byte-Glyphen: variable 5-Byte-Felder nach 0x81.
-
-    Das Folgesteuerbyte an +7 ist
-    0x80 oder 0x81. Diese Struktur vermeidet blindes Stride-Matching.
-    """
+    """80-byte glyphs with marker 0x81 and control byte 0x80/0x81 at +7."""
     return (pos >= 0 and pos + 8 <= len(data)
             and data[pos + 1] == 0x81
             and data[pos + 7] in (0x80, 0x81))
 
 
 def glyph_80_marker_80(data: bytes, pos: int) -> bool:
-    """Frühes 80-Byte-Profil mit 0x80 direkt nach dem Zeichen.
-
-    Die 5 variablen
-    Steuerbytes werden nicht als feste Signatur interpretiert.
-    """
+    """Early 80-byte glyphs with marker 0x80 and variable control bytes."""
     return (0 <= pos and pos + 8 <= len(data)
             and data[pos + 1] == 0x80
             and data[pos + 7] in (0x80, 0x81))
@@ -70,28 +62,24 @@ def has_glyph_80_marker_80_pattern(data: bytes, minimum: int = 3) -> bool:
 
 
 def has_glyph_80_marker_81_pattern(data: bytes, minimum: int = 3) -> bool:
-    """Mindestens drei plausible Datensätze mit variablem Marker."""
+    """Detect at least three plausible records with marker 0x81."""
     return _has_glyph_pattern(data, minimum, 80, 8, (b"\x81",), glyph_80_marker_81)
 
 
 def glyph_587_variable(data: bytes, pos: int) -> bool:
-    """587-Byte-Glyphen mit beobachteten Steuerbytes 7E/7F/80/81/84."""
+    """587-byte glyphs with observed control bytes 7E/7F/80/81/84."""
     return (0 <= pos and pos + 8 <= len(data)
             and data[pos + 1] in (0x7E, 0x7F, 0x80, 0x81, 0x84)
             and data[pos + 7] in (0x80, 0x81))
 
 
 def has_glyph_587_variable_pattern(data: bytes, minimum: int = 3) -> bool:
-    """Mindestens drei aufeinanderfolgende plausible 587-Byte-Zeichen."""
+    """Detect at least three consecutive plausible 587-byte glyphs."""
     return _has_glyph_pattern(data, minimum, 587, 8, (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"), glyph_587_variable)
 
 
 def glyph_80_marker_82(data: bytes, pos: int) -> bool:
-    """80-Byte-Zeichendatensatz mit 0x82 nach dem Zeichen.
-
-    Der Vorspann an +2..+6
-    kann variieren; +7 ist bei diesem Datensatz 0x80 oder 0x81.
-    """
+    """80-byte glyphs with marker 0x82 and control byte 0x80/0x81 at +7."""
     return (0 <= pos and pos + 8 <= len(data)
             and data[pos + 1] == 0x82
             and data[pos + 7] in (0x80, 0x81))
@@ -102,11 +90,7 @@ def has_glyph_80_marker_82_pattern(data: bytes, minimum: int = 3) -> bool:
 
 
 def glyph_98_variable(data: bytes, pos: int) -> bool:
-    """98-Byte-Zeichen: variables Steuerfeld und 0x80/0x81 an Position +7.
-
-    Beobachtet in einem Dokument aus dem Jahr 2006.
-    Erfordert 0x80/0x81 an +1 und 0x80/0x81 an +7; kein blindes Stride-Matching.
-    """
+    """98-byte glyphs with control bytes 0x80/0x81 at +1 and +7 (observed in 2006)."""
     return (0 <= pos and pos + 8 <= len(data)
             and data[pos + 1] in (0x80, 0x81)
             and data[pos + 7] in (0x80, 0x81))
@@ -117,12 +101,8 @@ def has_glyph_98_variable_pattern(data: bytes, minimum: int = 3) -> bool:
 
 
 def glyph_106_variable(data: bytes, pos: int) -> bool:
-    """106-Byte-Glyphen mit variablen Steuerdaten.
-
-    Beobachtet in Dokumenten aus den Jahren 2018 und 2020.
-    Das Steuerbyte an +1 darf 0x81 oder 0x82
-    sein; die 5 folgenden Bytes sind variabel. Die beobachtete
-    Abschlussstruktur +7..+9 bleibt verpflichtend.
+    """106-byte glyphs observed in 2018/2020, with marker 0x81/0x82 at +1
+    and required trailer 81 00 00 at +7..+9.
     """
     return (0 <= pos and pos + 10 <= len(data)
             and data[pos + 1] in (0x81, 0x82)

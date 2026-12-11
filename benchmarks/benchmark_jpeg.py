@@ -1,6 +1,6 @@
 """Experimental benchmark: search original TB2 data vs JPEG-masked data.
 
-Run: py -3 benchmarks/benchmark_jpeg.py "C:\\Signum-Dateien" --term Gerken
+Run: py -3 benchmarks/benchmark_jpeg.py "C:\\Signum-Dateien" --term Muster
 No source files are modified. This is NOT a production optimization.
 """
 import argparse
@@ -98,7 +98,7 @@ def timed(fn, repeats: int) -> tuple[float, object]:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--term", default="Gerken")
+    parser.add_argument("--term", default="Muster")
     parser.add_argument("--repeats", type=int, default=1)
     args = parser.parse_args()
     if args.repeats < 1:

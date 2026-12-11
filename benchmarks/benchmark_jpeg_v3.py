@@ -83,10 +83,10 @@ def jpeg_ranges(data: bytes) -> list[tuple[int, int]]:
 
 # Bewusst unterschiedliche Schreibweisen, Laengen und Formatgenerationen.
 DEFAULT_TERMS = (
-    "Gerken", "Werner Gerken", "HEYCK", "Sindt", "Poetzing",
+    "Muster", "Max Muster", "TEST", "Probe", "Beispiel",
     "Pötzing", "Riebschläger", "Araxi", "Steen", "TEEGEN",
-    "Fuchs", "Felicitas", "INGEBORG", "HANDELSHAUS",
-    "Oma", "Gladebrügge", "Müller", "Schmidt",
+    "Stein", "Testwort", "TESTTEXT", "MUSTERHAUS",
+    "Text", "Übungsstück", "Müller", "Schrift",
     "A", "Stein", "Steinmetz", "Hans Peter",
     "ä", "Ö", "ß", "Straße", "2026",
     "XYZ_NICHT_VORHANDEN_987654321",

@@ -1,10 +1,7 @@
-"""GUI-freie Suchfunktionen für Signum-TB2-Dateien.
-
-Dieses Modul enthält die bytebasierte Text- und Glyphensuche sowie den
-Dateizugriff für den Textfinder. Es importiert keine GUI-Komponenten.
-"""
+"""GUI-independent byte and glyph search for Signum TB2 files."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 import re
@@ -21,9 +18,6 @@ from tb2.glyphs import (
     glyph_106_variable,
 )
 from tb2.resource_paths import mask_resource_paths
-
-_find_all = find_all
-
 
 def _plain_needles(term: str, case_sensitive: bool) -> list[bytes]:
     variants = [term]
@@ -88,9 +82,9 @@ def _matches_glyph_profile(data: bytes, term: str, marker: bytes,
     # Locate possible first records, then verify each character's encoded byte.
     for first_code in char_codes[0]:
         if marker_offset == 1:
-            candidates = _find_all(data, bytes([first_code]) + marker)
+            candidates = find_all(data, bytes([first_code]) + marker)
         else:
-            candidates = (pos - marker_offset for pos in _find_all(data, marker)
+            candidates = (pos - marker_offset for pos in find_all(data, marker)
                           if pos >= marker_offset and data[pos - marker_offset] == first_code)
         for start in candidates:
             matched = True
@@ -110,14 +104,16 @@ def _matches_glyph_profile(data: bytes, term: str, marker: bytes,
     return False
 
 
-
-def _matches_variable_profile(data, codes, stride, markers, minimum_bytes, validate):
+def _matches_variable_profile(
+    data: bytes, codes: list[set[int]], stride: int, markers: tuple[bytes, ...],
+    minimum_bytes: int, validate: Callable[[bytes, int], bool],
+) -> bool:
     """Match encoded characters at a fixed stride using a record validator."""
     if not codes or any(not allowed for allowed in codes):
         return False
     # Anchor on control bytes instead of scanning every byte position.
     for marker in markers:
-        for marker_pos in _find_all(data, marker):
+        for marker_pos in find_all(data, marker):
             start = marker_pos - 1
             if start < 0 or data[start] not in codes[0]:
                 continue
@@ -158,7 +154,7 @@ def _matches_legacy_mixed_records(data: bytes, term: str, case_sensitive: bool) 
 
     for stride in (80, 106):
         for first in codes[0]:
-            for start in _find_all(data, bytes((first, 0x82))):
+            for start in find_all(data, bytes((first, 0x82))):
                 end = start + (len(term) - 1) * stride + 10
                 if end > len(data) or data[start + 7:start + 10] != b"\x81\x00\x00":
                     continue
@@ -194,7 +190,6 @@ def contains_term(data: bytes, term: str, case_sensitive: bool = False) -> bool:
     return _matches_legacy_mixed_records(data, term, case_sensitive)
 
 
-
 def scan_file(path: Path, term: str, case_sensitive: bool, whole_word: bool = False) -> tuple[bool, str | None]:
     try:
         data = path.read_bytes()
@@ -205,5 +200,5 @@ def scan_file(path: Path, term: str, case_sensitive: bool, whole_word: bool = Fa
     if whole_word and candidate:
         from tb2.whole_words import contains_whole_word
         return contains_whole_word(data, term, case_sensitive), None
-    return (candidate if not whole_word else False), None
+    return candidate, None
 
