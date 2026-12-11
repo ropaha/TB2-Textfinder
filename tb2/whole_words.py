@@ -35,9 +35,15 @@ def _blocked_single_glyph(data, pos):
                for stride, validator in WHOLE_WORD_PROFILES)
 
 
+def _word_char(char: str) -> bool:
+    return char.isalnum() or char == "_"
+
+
 def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
     if not codes or any(not c for c in codes): return False
+    check_left = _word_char(term[0])
+    check_right = _word_char(term[-1])
     for stride, kind in WHOLE_WORD_PROFILES:
         for first in codes[0]:
             needle = bytes((first,))
@@ -49,16 +55,20 @@ def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
                         _record(data, start+i*stride, kind)
                         for i, allowed in enumerate(codes))):
                     left, right = start-stride, end+stride
-                    if len(term) == 1 and (term.isalnum() or term == "_") and _blocked_single_glyph(data, start):
+                    if len(term) == 1 and _word_char(term) and _blocked_single_glyph(data, start):
                         start = data.find(needle, start+1)
                         continue
-                    if not _word_neighbor(data, left, stride) and not _word_neighbor(data, right, stride):
+                    if ((not check_left or not _word_neighbor(data, left, stride))
+                            and (not check_right or not _word_neighbor(data, right, stride))):
                         return True
                 start = data.find(needle, start+1)
     return False
 
 def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
-    pattern = re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)",
+    # Only word-character edges require an adjacent word boundary.
+    left = r"(?<!\w)" if term and _word_char(term[0]) else ""
+    right = r"(?!\w)" if term and _word_char(term[-1]) else ""
+    pattern = re.compile(left + re.escape(term) + right,
                          0 if case_sensitive else re.IGNORECASE)
     # A different decoding must not turn a word character into a separator
     # at the same byte occurrence. Keep independent occurrences separate.
@@ -112,7 +122,7 @@ def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     # A single-byte word character can also be a glyph surrounded by
     # binary control fields. Do not let that interpretation bypass a
     # confirmed glyph neighbour at the same byte position.
-    if len(term) == 1 and (term.isalnum() or term == "_"):
+    if len(term) == 1 and _word_char(term):
         for start, end in accepted - blocked:
             if end != start + 1:
                 continue
