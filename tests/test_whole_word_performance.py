@@ -1,4 +1,5 @@
 """Regression tests for incremental UTF-8 byte offsets."""
+import statistics
 import time
 import unittest
 
@@ -20,7 +21,20 @@ class WholeWordScalingTests(unittest.TestCase):
         self.assertFalse(contains_whole_word(b"\xff " + "ÄÖÜ Hausmeister".encode("utf-8"), "Haus"))
 
     def test_many_matches_do_not_scale_quadratically(self):
-        data = b"Das Hausmeister ist gross. " * 100_000
-        started = time.perf_counter()
-        self.assertFalse(contains_whole_word(data, "Haus"))
-        self.assertLess(time.perf_counter() - started, 10.0)
+        def measure(repetitions):
+            data = b"Das Hausmeister ist gross. " * repetitions
+            started = time.process_time()
+            self.assertFalse(contains_whole_word(data, "Haus"))
+            return time.process_time() - started
+
+        # Warm caches before timing; alternate sizes to reduce order bias.
+        measure(1_000)
+        small, large = [], []
+        for _ in range(3):
+            small.append(measure(25_000))
+            large.append(measure(100_000))
+        small_median = statistics.median(small)
+        large_median = statistics.median(large)
+        self.assertGreater(small_median, 0)
+        self.assertLess(large_median, 8 * small_median,
+                        f"CPU time: {small_median:.3f}s -> {large_median:.3f}s")
