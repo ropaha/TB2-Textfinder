@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from statistics import median
 from time import perf_counter
 
-from TB2_Textfinder import contains_term
+from tb2.search_engine import contains_term
 
 
 def jpeg_ranges(data: bytes) -> list[tuple[int, int]]:
