@@ -77,6 +77,13 @@ class WholeWordTests(unittest.TestCase):
                         expected, (text, term, prefix)
                     )
 
+    def test_utf16_many_blocked_occurrences(self):
+        for prefix in (b"", b"\xff"):
+            data = prefix + ("😀a_b " * 25000).encode("utf-16le")
+            with self.subTest(prefix=prefix):
+                self.assertFalse(contains_whole_word(data, "_"))
+                self.assertTrue(contains_whole_word(data + " _ ".encode("utf-16le"), "_"))
+
     def test_independent_single_byte_occurrence(self):
         self.assertTrue(contains_whole_word("a_b".encode("utf-16le") + b"\xff\xff _ ", "_"))
 

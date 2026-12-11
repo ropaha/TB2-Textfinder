@@ -80,12 +80,17 @@ def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
             decoded = data[offset:].decode("utf-16le", errors="replace")
             if pattern.search(decoded):
                 return True
+            byte_offset = offset
+            last_end = 0
             for match in term_pattern.finditer(decoded):
+                # Encode each gap once, including supplementary characters.
+                byte_offset += len(decoded[last_end:match.start()].encode("utf-16le"))
+                start = byte_offset
+                raw = match.group().encode("utf-16le")
+                byte_offset += len(raw)
+                last_end = match.end()
                 if pattern.match(decoded, match.start()):
                     continue
-                # Map code points to byte positions, including surrogate pairs.
-                start = offset + len(decoded[:match.start()].encode("utf-16le"))
-                raw = match.group().encode("utf-16le")
                 if data[start:start + len(raw)] != raw:
                     continue
                 # Only suppress byte matches inside the same encoded occurrence.
