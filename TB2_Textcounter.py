@@ -215,6 +215,7 @@ class App(tk.Tk):
     def start(self):
         if self.running:
             self.stop.set()
+            self.button.configure(state="disabled", text=tr("Abbruch läuft …"))
             self.status_localized.set(lambda: tr("Abbruch angefordert …"))
             return
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
@@ -238,6 +239,7 @@ class App(tk.Tk):
         elif messagebox.askyesno(tr("Programm beenden"), tr("Zählung abbrechen und Programm beenden?"), parent=self):
             self.exit_after_scan = True
             self.stop.set()
+            self.button.configure(state="disabled", text=tr("Abbruch läuft …"))
 
     def poll(self):
         try:
