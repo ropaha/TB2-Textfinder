@@ -73,6 +73,29 @@ def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     return False
 
 
+def _utf8_continuation(data: bytes, pos: int) -> bool:
+    """Check whether pos belongs to a strictly valid multibyte UTF-8 character."""
+    if not 0x80 <= data[pos] <= 0xBF:
+        return False
+    start = pos
+    while start > 0 and pos - start < 3 and 0x80 <= data[start] <= 0xBF:
+        start -= 1
+    lead = data[start]
+    length = (2 if 0xC2 <= lead <= 0xDF else
+              3 if 0xE0 <= lead <= 0xEF else
+              4 if 0xF0 <= lead <= 0xF4 else 0)
+    if not length or not start < pos < start + length:
+        return False
+    raw = data[start:start + length]
+    if len(raw) != length:
+        return False
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
 def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     # Only word-character edges require an adjacent word boundary.
     left = r"(?<!\w)" if term and _word_char(term[0]) else ""
@@ -135,7 +158,7 @@ def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
         for start, end in accepted - blocked:
             if end != start + 1:
                 continue
-            if _blocked_single_glyph(data, start):
+            if (not term.isascii() and _utf8_continuation(data, start)) or _blocked_single_glyph(data, start):
                 blocked.add((start, end))
     return bool(accepted - blocked)
 
