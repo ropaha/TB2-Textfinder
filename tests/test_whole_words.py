@@ -63,5 +63,30 @@ class WholeWordTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(contains_whole_word(glyphs(text), "Hagen"), expected)
 
+    def test_utf16_single_character_boundaries(self):
+        for text, term, expected in (
+            ("a_b", "_", False), ("Haus", "a", False),
+            ("123", "2", False), ("a b", "a", True),
+            ("a _ b", "_", True), ("a_b _", "_", True),
+            ("😀a_b", "_", False), ("a_b😀", "_", False),
+        ):
+            for prefix in (b"", b"\xff"):
+                with self.subTest(text=text, term=term, prefix=prefix):
+                    self.assertEqual(
+                        contains_whole_word(prefix + text.encode("utf-16le"), term),
+                        expected, (text, term, prefix)
+                    )
+
+    def test_utf16_many_blocked_occurrences(self):
+        for prefix in (b"", b"\xff"):
+            data = prefix + ("😀a_b " * 25000).encode("utf-16le")
+            with self.subTest(prefix=prefix):
+                self.assertFalse(contains_whole_word(data, "_"))
+                self.assertTrue(contains_whole_word(data + " _ ".encode("utf-16le"), "_"))
+
+    def test_independent_single_byte_occurrence(self):
+        self.assertTrue(contains_whole_word("a_b".encode("utf-16le") + b"\xff\xff _ ", "_"))
+
+
 if __name__ == "__main__":
     unittest.main()
