@@ -1,9 +1,12 @@
 """Regression tests for the unified JPEG-skipping search path."""
+import random
 import unittest
 from unittest.mock import patch
 
-from tb2.jpeg_fast import contains_term_fast, jpeg_ranges, search_data
+from tb2.jpeg_fast import jpeg_ranges, search_data
 from tb2.whole_words import contains_whole_word
+from tb2.search_engine import contains_term
+from tb2.resource_paths import mask_resource_paths
 
 
 def jpeg(payload):
@@ -11,7 +14,19 @@ def jpeg(payload):
 
 
 def previous_search(data, term, case_sensitive, whole_word):
-    candidate = contains_term_fast(data, term, case_sensitive)
+    spans = jpeg_ranges(data)
+    if not spans:
+        candidate = contains_term(data, term, case_sensitive)
+    else:
+        previous = 0
+        candidate = False
+        for start, end in spans:
+            if start > previous and contains_term(data[previous:start], term, case_sensitive):
+                candidate = True
+                break
+            previous = max(previous, end)
+        else:
+            candidate = previous < len(data) and contains_term(data[previous:], term, case_sensitive)
     if not whole_word or not candidate:
         return candidate
     previous = 0
@@ -59,3 +74,47 @@ class JpegSearchTests(unittest.TestCase):
                         with self.subTest(data=data, term=term, case=case, whole=whole):
                             self.assertEqual(search_data(data, term, case, whole),
                                              previous_search(data, term, case, whole))
+
+    def test_seeded_fuzz_parity(self):
+        rng = random.Random(23102)
+        terms = ("Haus", "Müller", "A", "42", "a-b", "ß", "猫", "", "other")
+        encodings = ("utf-8", "utf-16le", "cp850", "cp1252", "latin-1")
+        hits = 0
+        for index in range(5000):
+            term = rng.choice(terms)
+            word = rng.choice((term, term.upper(), term.lower(), term.swapcase(), "other"))
+            encoded = word.encode(rng.choice(encodings), errors="replace")
+            noise = rng.randbytes(rng.randrange(0, 40))
+            text = rng.choice((b" ", b"x", b"_", b"", noise)) + encoded + rng.choice((b" ", b"x", b"", noise))
+            category = index % 8
+            if category == 0:
+                data = text
+            elif category == 1:
+                data = noise + jpeg(text) + noise
+            elif category == 2:
+                data = text + jpeg(noise) + text
+            elif category == 3:
+                cut = rng.randrange(len(text) + 1)
+                data = text[:cut] + jpeg(noise) + text[cut:]
+            elif category == 4:
+                data = jpeg(text)[:-2] + noise
+            elif category == 5:
+                stride = rng.choice((80, 98, 106, 587))
+                glyphs = bytearray(stride * len(word))
+                for i, char in enumerate(word.encode("cp850", errors="replace")):
+                    pos = i * stride
+                    glyphs[pos:pos + 10] = bytes([char]) + b"\x81\x00\x00\x00\x00\x00\x81\x00\x00"
+                data = noise + bytes(glyphs) + jpeg(text)
+            elif category == 6:
+                data = jpeg(noise) + jpeg(text) + noise + text
+            else:
+                data = b"C:\\folder\\subfolder\\Haus.jpg " + noise + text
+            data = mask_resource_paths(data)
+            for case in (False, True):
+                for whole in (False, True):
+                    expected = previous_search(data, term, case, whole)
+                    actual = search_data(data, term, case, whole)
+                    self.assertEqual(actual, expected, (index, term, case, whole))
+                    hits += actual
+        self.assertGreater(hits, 0)
+        self.assertLess(hits, 20000)
