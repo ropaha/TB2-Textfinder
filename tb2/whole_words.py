@@ -97,6 +97,18 @@ def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
                 for pos in range(start, start + len(raw), 2):
                     if data[pos + 1] == 0:
                         blocked.add((pos, pos + 1))
+    # A single-byte word character can also be a glyph surrounded by
+    # binary control fields. Do not let that interpretation bypass a
+    # confirmed glyph neighbour at the same byte position.
+    if len(term) == 1 and (term.isalnum() or term == "_"):
+        for start, end in accepted - blocked:
+            if end != start + 1:
+                continue
+            if any(_record(data, start, validator)
+                   and (_word_neighbor(data, start - stride, stride)
+                        or _word_neighbor(data, start + stride, stride))
+                   for stride, validator in WHOLE_WORD_PROFILES):
+                blocked.add((start, end))
     return bool(accepted - blocked)
 
 def contains_whole_word(data: bytes, term: str, case_sensitive: bool = False) -> bool:

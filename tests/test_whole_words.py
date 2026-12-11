@@ -84,6 +84,17 @@ class WholeWordTests(unittest.TestCase):
                 self.assertFalse(contains_whole_word(data, "_"))
                 self.assertTrue(contains_whole_word(data + " _ ".encode("utf-16le"), "_"))
 
+    def test_single_character_glyph_boundaries(self):
+        for stride in (80, 106):
+            for text, term, expected in (
+                ("a_b", "_", False), ("Haus", "a", False),
+                ("123", "2", False), ("a _ b", "_", True),
+                ("a_b _", "_", True),
+            ):
+                with self.subTest(stride=stride, text=text, term=term):
+                    self.assertEqual(contains_whole_word(glyphs(text, stride), term), expected)
+            self.assertTrue(contains_whole_word(glyphs("a_b", stride) + b"\xff\xff _ ", "_"))
+
     def test_independent_single_byte_occurrence(self):
         self.assertTrue(contains_whole_word("a_b".encode("utf-16le") + b"\xff\xff _ ", "_"))
 
