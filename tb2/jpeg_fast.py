@@ -101,6 +101,12 @@ def search_data(data: bytes, term: str, case_sensitive: bool = False,
     """
     if spans is None:
         spans = jpeg_ranges(data)
+    # The substring filter does not cover every OEM plaintext character
+    # or Unicode regex case equivalent. For non-ASCII single word
+    # characters, let the whole-word matcher decide directly.
+    if whole_word and len(term) == 1 and not term.isascii() and term.isalnum():
+        return any(contains_whole_word(part, term, case_sensitive)
+                   for part in _plain_segments(data, spans) if part)
     if not contains_term_fast(data, term, case_sensitive, spans=spans):
         return False
     if not whole_word:
