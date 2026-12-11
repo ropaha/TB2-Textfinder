@@ -1611,7 +1611,7 @@ msgstr ""
 msgid "Zählen"
 msgstr ""
 
-#: TB2_Textcounter.py:23
+#: TB2_Textcounter.py:28
 msgid ""
 "Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. "
 "Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. "
