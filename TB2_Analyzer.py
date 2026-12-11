@@ -102,10 +102,9 @@ class App(tk.Tk):
         row = ttk.Frame(frame)
         row.pack(fill="x", pady=6)
         self.start = self._localized(ttk.Button, row, text=lambda: tr("Analyse starten"), command=self.run_scan)
-        self.cancel = self._localized(ttk.Button, row, text=lambda: tr("Abbrechen"), command=self.stop.set, state="disabled")
         self.review_button = self._localized(ttk.Button, row, text=lambda: tr("Zu prüfende Dateien"), command=self.show_details, state="disabled")
         self.resource_button = self._localized(ttk.Button, row, text=lambda: tr("Ressourcen"), command=self.show_resource_results, state="disabled")
-        for button in (self.start, self.cancel, self.review_button, self.resource_button):
+        for button in (self.start, self.review_button, self.resource_button):
             button.pack(side="left", padx=(0, 8))
         self.bar = ttk.Progressbar(frame, mode="determinate")
         self.bar.pack(fill="x", pady=6)
@@ -319,6 +318,10 @@ class App(tk.Tk):
         show_resources(self, self.report, self.resource_details)
 
     def run_scan(self):
+        if self.worker is not None:
+            self.stop.set()
+            self.start.configure(state="disabled", text=tr("Abbruch läuft …"))
+            return
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
             messagebox.showerror(tr("Ordner"), tr("Bitte einen gültigen Ordner auswählen."), parent=self)
             return
@@ -352,8 +355,8 @@ class App(tk.Tk):
         self.stop.clear()
         self.started_at = perf_counter()
         self.tree.delete(*self.tree.get_children())
-        set_widget_state((self.start, self.choose, self.entry, self.review_button, self.settings_button), "disabled")
-        self.cancel.configure(state="normal")
+        set_widget_state((self.choose, self.entry, self.review_button, self.settings_button), "disabled")
+        self.start.configure(text=tr("Abbrechen"))
         self.status_localized.set(lambda: tr("Dateien werden gesucht …"))
         self.bar.configure(value=0, maximum=1)
         def work():
@@ -386,7 +389,7 @@ class App(tk.Tk):
                         self.destroy()
                         return
                     set_widget_state((self.start, self.choose, self.entry, self.settings_button), "normal")
-                    self.cancel.configure(state="disabled")
+                    self.start.configure(text=tr("Analyse starten"))
                     if kind == "error":
                         self.status_localized.set(lambda: tr("Analyse fehlgeschlagen."))
                         messagebox.showerror(tr("Analyse"), value, parent=self)
@@ -417,6 +420,7 @@ class App(tk.Tk):
                 return
             self.closing = True
             self.stop.set()
+            self.start.configure(state="disabled", text=tr("Abbruch läuft …"))
             self.status_localized.set(lambda: tr("Analyse wird beendet …"))
         else:
             self.destroy()

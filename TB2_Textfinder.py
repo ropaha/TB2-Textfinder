@@ -252,7 +252,7 @@ class App(tk.Tk):
         self.result_paths = []
         self.access_issues = []
         self.issues_button.pack_forget()
-        self.search_button.configure(state="normal", text=tr("Suche abbrechen"))
+        self.search_button.configure(state="normal", text=tr("Abbrechen"))
         self.clear_button.configure(state="disabled")
         self.copy_button.configure(state="disabled")
         self.open_button.configure(state="disabled")

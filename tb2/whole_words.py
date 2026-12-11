@@ -82,14 +82,32 @@ def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
                 accepted.add(span)
             else:
                 blocked.add(span)
-    if accepted - blocked:
-        return True
-    # Binary containers can start UTF-16LE text at either byte alignment.
+    # A single-byte match can be the low byte of a UTF-16LE character.
+    # Suppress that interpretation only when a contiguous UTF-16LE match
+    # has a word-character neighbour in the same alignment.
     if b"\x00" in data:
         for offset in (0, 1):
-            if pattern.search(data[offset:].decode("utf-16le", errors="replace")):
+            decoded = data[offset:].decode("utf-16le", errors="replace")
+            if pattern.search(decoded):
                 return True
-    return False
+            byte_offset = offset
+            last_end = 0
+            for match in term_pattern.finditer(decoded):
+                # Encode each gap once, including supplementary characters.
+                byte_offset += len(decoded[last_end:match.start()].encode("utf-16le"))
+                start = byte_offset
+                raw = match.group().encode("utf-16le")
+                byte_offset += len(raw)
+                last_end = match.end()
+                if pattern.match(decoded, match.start()):
+                    continue
+                if data[start:start + len(raw)] != raw:
+                    continue
+                # Only suppress byte matches inside the same encoded occurrence.
+                for pos in range(start, start + len(raw), 2):
+                    if data[pos + 1] == 0:
+                        blocked.add((pos, pos + 1))
+    return bool(accepted - blocked)
 
 def contains_whole_word(data: bytes, term: str, case_sensitive: bool = False) -> bool:
     return bool(term) and (_plain_match(data, term, case_sensitive) or

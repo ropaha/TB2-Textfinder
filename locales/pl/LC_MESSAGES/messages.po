@@ -1157,10 +1157,6 @@ msgstr "Stan"
 msgid "Stein"
 msgstr "Kamień"
 
-#: TB2_Textfinder.py:549
-msgid "Suche abbrechen"
-msgstr "Anuluj wyszukiwanie"
-
 #: TB2_Textfinder.py:691
 msgid "Suche abgebrochen."
 msgstr "Anulowano wyszukiwanie."
