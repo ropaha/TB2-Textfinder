@@ -79,11 +79,40 @@ Für den direkten Start des Python-Skripts werden keine zusätzlichen Pakete ben
 
 **Hinweis zu Microsoft Defender SmartScreen:** Windows kann beim Start einer heruntergeladenen EXE die Meldung **„Der Computer wurde durch Windows geschützt“** mit **„Unbekannter Herausgeber“** anzeigen. Die Programme sind derzeit nicht digital signiert. Außerdem können Browser Downloads als Dateien aus dem Internet kennzeichnen (Mark of the Web), wodurch Windows eine Reputationsprüfung auslöst. Eine solche Warnung bedeutet nicht automatisch, dass die Datei schädlich ist. Prüfe die Downloadquelle und führe nur Dateien aus, denen du vertraust.
 
+#### Integrität der EXE-Dateien überprüfen (SHA-256)
+
+GitHub stellt unter **Assets** für jede veröffentlichte EXE-Datei eine SHA-256-Prüfsumme bereit. Damit kannst du überprüfen, ob die heruntergeladene Datei mit der veröffentlichten Datei übereinstimmt.
+
+**PowerShell:**
+
+```powershell
+Get-FileHash "C:\Pfad\TB2_Textfinder.exe" -Algorithm SHA256
+```
+
+**Alternativ über die Windows-Eingabeaufforderung (CMD):**
+
+```cmd
+certutil -hashfile "C:\Pfad\TB2_Textfinder.exe" SHA256
+```
+
+Vergleiche den ausgegebenen 64-stelligen Hexadezimalwert mit der auf GitHub angegebenen SHA-256-Prüfsumme (ohne das Präfix `sha256:`). Groß- und Kleinschreibung spielen dabei keine Rolle.
+
+**Automatischer Vergleich mit PowerShell:**
+
+```powershell
+(Get-FileHash "C:\Pfad\TB2_Textfinder.exe" -Algorithm SHA256).Hash -eq "ERWARTETER-HASH"
+```
+
+- `True`: Die Prüfsummen stimmen überein.
+- `False`: Die Prüfsummen stimmen nicht überein. Führe die Datei nicht aus.
+
+**Hinweis:** Eine übereinstimmende Prüfsumme bestätigt die Integrität gegenüber der veröffentlichten Datei, ersetzt jedoch keine digitale Signatur.
+
 ### EXE lokal aus dem Quellcode erstellen
 
 1. Auf der [Repository-Startseite](https://github.com/ropaha/TB2-Textfinder) **Code → Download ZIP** wählen und das ZIP entpacken (alternativ das Repository klonen).
 2. Python 3.10 oder neuer installieren.
-3. `packaging/Build_EXE.bat` (alle drei Anwenderprogramme) im entpackten Projektordner doppelt anklicken.
+3. Im Projektordner den Unterordner `packaging` öffnen und die Datei `Build_EXE.bat` per Doppelklick starten. Dadurch werden alle drei Anwenderprogramme erstellt.
 4. Beim ersten Lauf wird eine Internetverbindung benötigt, um die Build-Abhängigkeiten zu installieren.
 5. Die fertigen Dateien liegen unter `dist\\TB2_Textfinder.exe`, `dist\\TB2_Textcounter.exe` und `dist\\TB2_Analyzer.exe`.
 
