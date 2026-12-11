@@ -239,6 +239,7 @@ class App(tk.Tk):
         self.events = queue.Queue()
         self.stop = threading.Event()
         self.running = False
+        self.active_button = None
         self.result = None
         frame = ttk.Frame(self, padding=14)
         frame.pack(fill="both", expand=True)
@@ -259,14 +260,13 @@ class App(tk.Tk):
             self.controls.append(w)
         bar = ttk.Frame(frame)
         bar.pack(fill="x", pady=(12,10))
-        for label, cmd in [(lambda: tr("Referenz erstellen"), lambda: self.start(False)), (lambda: tr("Vergleichen"), lambda: self.start(True))]:
-            w = self._localized(ttk.Button, bar, text=label, command=cmd)
+        self.reference_button = self._localized(ttk.Button, bar, text=lambda: tr("Referenz erstellen"), command=lambda: self.start(False))
+        self.compare_button = self._localized(ttk.Button, bar, text=lambda: tr("Vergleichen"), command=lambda: self.start(True))
+        for w in (self.reference_button, self.compare_button):
             w.pack(side="left", padx=(0,8))
             self.controls.append(w)
         self.open_button = self._localized(ttk.Button, bar, text=lambda: tr("Öffnen"), command=self.open_selected, state="disabled")
         self.open_button.pack(side="left", padx=(0,8))
-        self.cancel = self._localized(ttk.Button, bar, text=lambda: tr("Abbrechen"), command=self.stop.set, state="disabled")
-        self.cancel.pack(side="left", padx=(0,8))
         self.save = self._localized(ttk.Button, bar, text=lambda: tr("Komplette JSON speichern"), command=self.export, state="disabled")
         self.save.pack(side="left")
         self.compact = self._localized(ttk.Button, bar, text=lambda: tr("Kompakte JSON speichern"), command=lambda: self.export(True), state="disabled")
@@ -439,10 +439,15 @@ class App(tk.Tk):
             remember_last_folder(p)
     def close(self):
         if self.running:
-            self.stop.set()
+            self.cancel_scan()
             self.status_localized.set(lambda: tr("Abbruch angefordert. Nach Ende erneut schließen."))
         else:
             self.destroy()
+    def cancel_scan(self):
+        self.stop.set()
+        if self.active_button is not None:
+            self.active_button.configure(state="disabled", text=tr("Abbruch läuft …"))
+
     def start(self, comparison):
         if self.running: return
         if not self.rootdir.get().strip() or not Path(self.rootdir.get()).is_dir():
@@ -481,7 +486,6 @@ class App(tk.Tk):
         else:
             self.operation_localized.set(lambda: tr("Vorgang: Referenz erstellen"))
         self.running = True
-        self.cancel.configure(state="normal")
         self.open_button.configure(state="disabled")
         self.filter_categories = [None]
         self.filter.configure(values=(tr("Alle"),))
@@ -493,6 +497,8 @@ class App(tk.Tk):
         self.save.configure(state="disabled")
         self.compact.configure(state="disabled")
         set_widget_state(self.controls, "disabled")
+        self.active_button = self.compare_button if comparison else self.reference_button
+        self.active_button.configure(state="normal", text=tr("Abbrechen"), command=self.cancel_scan)
         self.tree.delete(*self.tree.get_children())
         self.status_localized.set(lambda: tr("Dateien werden ermittelt …"))
         self.progress.configure(value=0)
@@ -517,7 +523,9 @@ class App(tk.Tk):
                 else:
                     self.running = False
                     self.filter.configure(state="readonly")
-                    self.cancel.configure(state="disabled")
+                    self.active_button = None
+                    self.reference_button.configure(text=tr("Referenz erstellen"), command=lambda: self.start(False))
+                    self.compare_button.configure(text=tr("Vergleichen"), command=lambda: self.start(True))
                     set_widget_state(self.controls, "normal")
                     if e[0] == "error":
                         self.status_localized.set(lambda e=e: e[1])
