@@ -1,18 +1,22 @@
 """Shared empirical TB2 glyph profiles and character encodings."""
 
-PROFILES = (
-    # Neue und mittlere Generation: Zeichen + Marker, Abstand 106 Bytes.
-    ("SignumNext-Profil A", b"\x81\x00\x00", (0x6A,)),
-    ("SignumNext-Profil B", b"\x81\x67\x66\x66\x66\x66\x81", (0x6A,)),
-    # Ältere Generation (Mitte der 1990er-Jahre):
-    # gleicher Zeichenmarker, aber nur 80 Bytes Abstand.
-    ("Signum-Altformat", b"\x81\x00\x00", (0x50,)),
-    # Sehr frühe Generation (Ende der 1980er-Jahre):
-    # eigener Marker direkt hinter jedem Zeichen; ebenfalls 80 Bytes Abstand.
-    ("Signum-Frühformat", b"\x81\x7C\xE9\xE4\x58\x09", (0x50,)),
-    # 1990–1993: 98-Byte-Datensaetze, variabler 6-Byte-Vorspann
-    # zwischen Zeichen und festem Marker 81 00 00.
-    ("Signum-90er-Profil", b"\x81\x00\x00", (0x62,)),
+# Name, marker, stride, (marker offset, historical whole-word order).
+_FIXED_PROFILE_DEFINITIONS = (
+    # Newer and intermediate generations: 106-byte records.
+    ("SignumNext-Profil A", b"\x81\x00\x00", 106, ((1, 0),)),
+    ("SignumNext-Profil B", b"\x81\x67\x66\x66\x66\x66\x81", 106, ((1, 1),)),
+    # Mid-1990s: 80-byte records with two observed marker offsets.
+    ("Signum-Altformat", b"\x81\x00\x00", 80, ((1, 2), (7, 3))),
+    # Late 1980s: distinct marker immediately after the character.
+    ("Signum-Frühformat", b"\x81\x7C\xE9\xE4\x58\x09", 80, ((1, 5),)),
+    # 1990–1993: 98-byte records with a six-byte prefix before the marker.
+    ("Signum-90er-Profil", b"\x81\x00\x00", 98, ((7, 4),)),
+)
+
+# Preserve the legacy profile view used by the negative tester.
+PROFILES = tuple(
+    (name, marker, (stride,))
+    for name, marker, stride, _ in _FIXED_PROFILE_DEFINITIONS
 )
 
 
@@ -115,11 +119,9 @@ def has_glyph_106_variable_pattern(data: bytes, minimum: int = 3) -> bool:
 
 def fixed_glyph_profiles():
     """Expand fixed profiles into (stride, marker, marker offset) variants."""
-    for _, marker, strides in PROFILES:
-        for stride in strides:
-            offsets = (1, 7) if stride == 80 and marker == b"\x81\x00\x00" else ((7,) if stride == 98 else (1,))
-            for offset in offsets:
-                yield stride, marker, offset
+    for _, marker, stride, variants in _FIXED_PROFILE_DEFINITIONS:
+        for offset, _ in variants:
+            yield stride, marker, offset
 
 
 def _fixed_record(marker, offset):
@@ -130,9 +132,12 @@ def _fixed_record(marker, offset):
 
 
 def _whole_word_fixed_profiles():
-    profiles = tuple(fixed_glyph_profiles())
-    # The 98-byte profile historically precedes the early 80-byte profile.
-    return profiles[:4] + profiles[5:] + profiles[4:5]
+    ordered = sorted(
+        (order, stride, marker, offset)
+        for _, marker, stride, variants in _FIXED_PROFILE_DEFINITIONS
+        for offset, order in variants
+    )
+    return tuple((stride, marker, offset) for _, stride, marker, offset in ordered)
 
 
 # Preserve the historical whole-word profile order; validators own their bounds.
