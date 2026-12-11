@@ -34,7 +34,7 @@ from tb2.settings import load_last_folder, remember_last_folder, load_export_fol
 
 def parser_hashes():
     base = Path(__file__).resolve().parents[1]
-    names = ("TB2_Textcounter.py", "tb2/counter.py", "tb2/scanner.py", "tb2/metadata.py", "tb2/muster.py", "tb2/jpeg_fast.py", "tb2/resource_paths.py", "tb2/resource_validation.py", "tb2/resource_catalog.py", "tools/Signum_Regressiontester.py")
+    names = ("TB2_Textcounter.py", "tb2/counter.py", "tb2/scanner.py", "tb2/metadata.py", "tb2/muster.py", "tb2/glyphs.py", "tb2/jpeg_fast.py", "tb2/resource_paths.py", "tb2/resource_validation.py", "tb2/resource_catalog.py", "tools/Signum_Regressiontester.py")
     return {name: hashlib.sha256((base / name).read_bytes()).hexdigest()
             for name in names if (base / name).is_file()}
 
