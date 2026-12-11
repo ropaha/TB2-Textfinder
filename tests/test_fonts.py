@@ -51,3 +51,25 @@ class FontTests(unittest.TestCase):
         self.assertEqual(result["copyright_year"], 1990)
         self.assertEqual(result["font_origin"], "unknown")
         self.assertIsNone(inspect_font(b"abc", 3)["internal_name"])
+
+    def test_type1_header_and_alternate_size(self):
+        data = bytearray(fixture(chars=b"\x15ABP"))
+        header = b"PSIGNUM FONT ( ARNOLDBOECKLIN NORMAL ) Type1 Converter"
+        data[:80] = header.ljust(80, b"\x00")
+        data[0x3590:0x3594] = (len(data) - 32).to_bytes(4, "little")
+        data[0x3598:0x359C] = len(data).to_bytes(4, "little")
+        result = inspect_font(bytes(data), len(data))
+        self.assertEqual(result["header"], "PSIGNUM")
+        self.assertEqual(result["internal_name"], "ARNOLDBOECKLIN NORMAL")
+        self.assertEqual(result["characters"], "§ABP")
+        self.assertEqual(result["character_codes"], [21, 65, 66, 80])
+        self.assertEqual(result["variant_count"], 2)
+
+    def test_other_header_and_structure(self):
+        data = bytearray(fixture())
+        data[0] = ord("0")
+        data[0x358C:0x3590] = (0x3625).to_bytes(4, "little")
+        self.assertEqual(inspect_font(bytes(data), len(data))["status"], "experimental")
+        self.assertEqual(inspect_font(bytes(data), len(data) + 1)["status"], "unknown")
+        data[0x7A] = 1
+        self.assertEqual(inspect_font(bytes(data), len(data))["status"], "unknown")
