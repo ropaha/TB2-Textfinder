@@ -73,3 +73,22 @@ class FontTests(unittest.TestCase):
         self.assertEqual(inspect_font(bytes(data), len(data) + 1)["status"], "unknown")
         data[0x7A] = 1
         self.assertEqual(inspect_font(bytes(data), len(data))["status"], "unknown")
+
+    def test_windows_variant_codes_and_sparse_indices(self):
+        data = fixture(chars=b"A\x8e", variants=b"\x02\xc41\x00\x02\xc42\x02")
+        result = inspect_font(data, len(data))
+        self.assertEqual(result["variants"], {"Ä": 2})
+        self.assertEqual(result["variant_entries"][1],
+                         {"character": "Ä", "number": 2, "code": 196, "index": 2})
+        self.assertEqual(result["variant_scope"], "stored_entries")
+
+    def test_duplicate_indices_and_labels(self):
+        for entries in (b"\x02A1\x00\x02B1\x00", b"\x02A1\x00\x02A1\x01"):
+            data = fixture(variants=entries)
+            self.assertIsNone(inspect_font(data, len(data))["variant_count"])
+
+    def test_unloaded_font(self):
+        data = b"\x1fFONT-TABELLE NICHT GELADEN !!!!"
+        result = inspect_font(data, len(data))
+        self.assertEqual(result["status"], "invalid")
+        self.assertEqual(result["reason"], "font_table_not_loaded")
