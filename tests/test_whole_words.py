@@ -88,8 +88,10 @@ class WholeWordTests(unittest.TestCase):
                 *(glyphs(text, stride) for stride in (80, 106)),
             ):
                 with self.subTest(text=text, term=term, data=data):
-                    self.assertEqual(contains_whole_word(data, term), expected)
-                    self.assertEqual(search_data(data, term, whole_word=True), expected)
+                    self.assertEqual(contains_whole_word(data, term), expected,
+                                     f'text={text!r}, term={term!r}, data={data.hex()}')
+                    self.assertEqual(search_data(data, term, whole_word=True), expected,
+                                     f'text={text!r}, term={term!r}, data={data.hex()}')
 
     def test_punctuation_case_sensitive(self):
         for data in (b"x(Haus)y", glyphs("x(Haus)y")):
