@@ -3,6 +3,7 @@ import threading
 import queue
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
+from tb2.directory_validation import validate_directory
 from .resource_catalog import EXTENSIONS, load_catalog, scan_resources, save_catalog, save_font_catalog
 from .window_position import center_window
 from .i18n import _
@@ -30,7 +31,7 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
     entry.pack(side="left", fill="x", expand=True)
     def choose():
         folder = filedialog.askdirectory(parent=dialog, title=_("Signum-Ordner …"), initialdir=root.get() or None)
-        if folder:
+        if folder and validate_directory(dialog, folder, "signum_root"):
             root.set(folder)
     choose_button = ttk.Button(row, text=_("Signum-Ordner …"), command=choose)
     choose_button.pack(side="left", padx=(5, 0))
@@ -107,6 +108,8 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
         nonlocal running
         if not root.get().strip():
             messagebox.showwarning(_("Ressourcenkatalog"), _("Bitte einen Ordner auswählen."), parent=dialog)
+            return
+        if not validate_directory(dialog, root.get(), "signum_root"):
             return
         running = True
         for widget in (entry, choose_button, scan_button, export_button):

@@ -7,6 +7,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, font as tkfont
 from threading import Thread, Event
 from queue import Queue, Empty
+from tb2.directory_validation import validate_directory
 from tb2.analyzer import analyze, WARNING_LABELS
 from tb2.analyzer_resources import find_resource_root
 from tb2.analyzer_resource_dialog import show_resources
@@ -311,7 +312,7 @@ class App(tk.Tk):
 
     def pick(self):
         path = filedialog.askdirectory(parent=self, title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
-        if path:
+        if path and validate_directory(self, path, "last_folder"):
             self.folder.set(normalize_path(path))
             remember_last_folder(path)
 

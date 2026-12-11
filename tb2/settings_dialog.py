@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 
+from tb2.directory_validation import validate_directory
 from tb2.i18n import _, available_languages
 from tb2.settings import dialog_settings, save_options, settings_path
 from tb2.window_position import center_window
@@ -59,7 +60,7 @@ def show_settings(parent):
             current = var.get()
             selected = filedialog.askdirectory(parent=dialog,
                 initialdir=current if Path(current).is_dir() and current else None)
-            if selected:
+            if selected and validate_directory(dialog, selected, key):
                 var.set(selected)
 
         ttk.Button(frame, text=_("Ordner wählen …"), command=browse).grid(row=row, column=2)
@@ -125,6 +126,8 @@ def show_settings(parent):
                 messagebox.showerror(_("Einstellungen"),
                                      _("Bitte einen gültigen Ordner auswählen."),
                                      parent=dialog)
+                return
+            if not validate_directory(dialog, path, key):
                 return
             changes[key] = str(path)
         if changes and not save_options(changes):

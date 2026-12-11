@@ -4,6 +4,7 @@ import queue
 import threading
 from time import perf_counter
 from collections import Counter
+from tb2.directory_validation import validate_directory
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
@@ -163,7 +164,7 @@ class App(tk.Tk):
 
     def choose(self):
         selected = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
-        if selected:
+        if selected and validate_directory(self, selected, "last_folder"):
             self.folder.set(selected)
             remember_last_folder(selected)
 
