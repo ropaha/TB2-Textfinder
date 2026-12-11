@@ -2,7 +2,7 @@
 from __future__ import annotations
 import re
 
-from tb2.glyphs import WHOLE_WORD_PROFILES, glyph_char_codes
+from tb2.glyphs import WHOLE_WORD_ANCHORS, WHOLE_WORD_PROFILES, find_all, glyph_char_codes
 
 def _record(data, pos, matches):
     return 0 <= pos < len(data) and matches(data, pos)
@@ -40,28 +40,38 @@ def _word_char(char: str) -> bool:
 
 def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     codes = [glyph_char_codes(ch, case_sensitive) for ch in term]
-    if not codes or any(not c for c in codes): return False
+    if not codes or any(not c for c in codes):
+        return False
     check_left = _word_char(term[0])
     check_right = _word_char(term[-1])
-    for stride, kind in WHOLE_WORD_PROFILES:
+    single_word = len(term) == 1 and check_left
+    size = len(data)
+    for stride, kind, markers, offset in WHOLE_WORD_ANCHORS:
+        distance = (len(term) - 1) * stride
         for first in codes[0]:
-            needle = bytes((first,))
-            start = data.find(needle)
-            while start >= 0:
-                end = start + (len(term)-1)*stride
-                if (end < len(data) and
-                    all(data[start+i*stride] in allowed and
-                        _record(data, start+i*stride, kind)
-                        for i, allowed in enumerate(codes))):
-                    left, right = start-stride, end+stride
-                    if len(term) == 1 and _word_char(term) and _blocked_single_glyph(data, start):
-                        start = data.find(needle, start+1)
+            for marker in markers:
+                if offset == 1:
+                    candidates = find_all(data, bytes((first,)) + marker)
+                else:
+                    candidates = (
+                        pos - offset for pos in find_all(data, marker)
+                        if pos >= offset and data[pos - offset] == first
+                    )
+                for start in candidates:
+                    end = start + distance
+                    if end >= size or not all(
+                        data[start + i * stride] in allowed
+                        and _record(data, start + i * stride, kind)
+                        for i, allowed in enumerate(codes)
+                    ):
                         continue
-                    if ((not check_left or not _word_neighbor(data, left, stride))
-                            and (not check_right or not _word_neighbor(data, right, stride))):
+                    if single_word and _blocked_single_glyph(data, start):
+                        continue
+                    if ((not check_left or not _word_neighbor(data, start - stride, stride))
+                            and (not check_right or not _word_neighbor(data, end + stride, stride))):
                         return True
-                start = data.find(needle, start+1)
     return False
+
 
 def _plain_match(data: bytes, term: str, case_sensitive: bool) -> bool:
     # Only word-character edges require an adjacent word boundary.

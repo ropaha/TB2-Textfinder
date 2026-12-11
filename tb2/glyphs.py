@@ -140,17 +140,21 @@ def _whole_word_fixed_profiles():
     return tuple((stride, marker, offset) for _, stride, marker, offset in ordered)
 
 
-# Preserve the historical whole-word profile order; validators own their bounds.
-WHOLE_WORD_PROFILES = tuple(
-    (stride, _fixed_record(marker, offset))
+# Each search anchor is a necessary part of its validator's record.
+# Preserve the historical whole-word order and validator identities.
+WHOLE_WORD_ANCHORS = tuple(
+    (stride, _fixed_record(marker, offset), (marker,), offset)
     for stride, marker, offset in _whole_word_fixed_profiles()
 ) + (
-    (80, glyph_80_marker_81),
-    (80, glyph_80_marker_80),
-    (80, glyph_80_marker_82),
-    (98, glyph_98_variable),
-    (106, glyph_106_variable),
-    (587, glyph_587_variable),
+    (80, glyph_80_marker_81, (b"\x81",), 1),
+    (80, glyph_80_marker_80, (b"\x80",), 1),
+    (80, glyph_80_marker_82, (b"\x82",), 1),
+    (98, glyph_98_variable, (b"\x80", b"\x81"), 1),
+    (106, glyph_106_variable, (b"\x81", b"\x82"), 1),
+    (587, glyph_587_variable, (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"), 1),
+)
+WHOLE_WORD_PROFILES = tuple(
+    (stride, validator) for stride, validator, _, _ in WHOLE_WORD_ANCHORS
 )
 
 
