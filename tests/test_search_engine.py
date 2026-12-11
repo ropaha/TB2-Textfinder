@@ -5,10 +5,8 @@ import subprocess
 import sys
 import unittest
 
-from tb2.search_engine import contains_term, scan_file
-from tb2.jpeg_fast import contains_term_fast
-from pathlib import Path
-from tempfile import TemporaryDirectory
+from tb2.search_engine import contains_term
+from tb2.jpeg_fast import contains_term_fast, search_data
 
 
 class SearchEngineTests(unittest.TestCase):
@@ -27,10 +25,8 @@ class SearchEngineTests(unittest.TestCase):
                     self.assertFalse(contains_term(data, term, True))
                     self.assertTrue(contains_term(data, text, True))
                     self.assertFalse(contains_term(data, term + "x"))
-                    with TemporaryDirectory() as folder:
-                        path = Path(folder) / "sample.TB2"
-                        path.write_bytes(data)
-                        self.assertEqual(scan_file(path, term, False, True), (True, None))
+                    self.assertTrue(search_data(data, term, False, True))
+                    self.assertFalse(search_data(data, term, True, True))
 
     def test_search_modules_do_not_import_the_gui(self):
         for module in (
