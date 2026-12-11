@@ -18,6 +18,16 @@ Das Programm ist deshalb in erster Linie ein Werkzeug für meinen eigenen Arbeit
 
 Die bisher untersuchten Dateien lassen sich in meinem Bestand inzwischen praktisch vollständig bearbeiten beziehungsweise nach manueller Prüfung gezielt ausnehmen. Andere Bestände können bislang unbekannte Dateimuster enthalten; eine vollständige Erkennung aller Signum-Varianten ist nicht garantiert.
 
+## Entwicklung und KI-Unterstützung
+
+Dieses Projekt entstand in enger Zusammenarbeit zwischen Mensch und künstlicher Intelligenz.
+
+- **Roga (ropaha)** – Projektinitiator, fachliche Anforderungen, Reverse Engineering, Praxistests, Qualitätssicherung und Release-Management.
+- **ChatGPT (OpenAI), genannt Cortana** – Softwarearchitektur, Implementierung, Refactoring, Fehleranalyse, automatisierte Tests und Dokumentation.
+- **Claude (Anthropic)** – ergänzende unabhängige Code-Reviews, Qualitätsanalyse und Verbesserungsvorschläge.
+
+Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestandteil dieses Projekts. Entscheidungen über Änderungen und Veröffentlichungen sowie die abschließende Prüfung liegen beim Projektverantwortlichen.
+
 ## Funktionen
 
 - Durchsucht einen gewählten Ordner nach `.TB2`- und `.TBL`-Dateien, auf Wunsch einschließlich Unterordnern.

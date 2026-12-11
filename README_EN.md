@@ -6,6 +6,16 @@ A small Windows utility for searching text in `.TB2` files from different Signum
 
 ![TB2-Textfinder project banner](images/banner.svg)
 
+## Development and AI Assistance
+
+This project was created through close collaboration between a human and artificial intelligence.
+
+- **Roga (ropaha)** – project initiator, domain requirements, reverse engineering, practical testing, quality assurance and release management.
+- **ChatGPT (OpenAI), called Cortana** – software architecture, implementation, refactoring, troubleshooting, automated tests and documentation.
+- **Claude (Anthropic)** – additional independent code reviews, quality analysis and suggestions for improvement.
+
+The use of artificial intelligence is a deliberate and transparent part of this project. Decisions about changes and releases, as well as final verification, remain the responsibility of the project maintainer.
+
 ## Features
 
 - Search a selected folder for `.TB2` files, optionally including subfolders.
