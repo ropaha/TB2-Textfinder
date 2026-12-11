@@ -31,7 +31,7 @@ Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestand
 ## Funktionen
 
 - Durchsucht einen gewählten Ordner nach `.TB2`- und `.TBL`-Dateien, auf Wunsch einschließlich Unterordnern.
-- Sucht Klartext und mehrere bislang empirisch beobachtete Glyphen-/Datensatzmuster.
+- Sucht Klartext und mehrere bislang empirisch beobachtete Glyphen-/Datensatzmuster; optional Ganzwortsuche mit optimierter Grenzprüfung.
 - Erkannte JPEG-Bereiche werden übersprungen, damit Bildmetadaten keine Texttreffer erzeugen.
 - Filtert erkennbare eingebettete Ressourcen- und Netzwerkdateipfade, um Fehlalarme zu reduzieren.
 - Zeigt nach der Suche die benötigte Laufzeit an.

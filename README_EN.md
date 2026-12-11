@@ -18,8 +18,9 @@ The use of artificial intelligence is a deliberate and transparent part of this 
 
 ## Features
 
-- Search a selected folder for `.TB2` files, optionally including subfolders.
-- Search plain text and several empirically observed glyph/record patterns.
+- Search a selected folder for `.TB2` and `.TBL` files, optionally including subfolders.
+- Search plain text and several empirically observed glyph/record patterns; optional whole-word search with optimized boundary checks.
+- Skip recognized JPEG regions and mask recognizable embedded resource and network paths to reduce false positives.
 - Case-insensitive search by default, including German umlauts.
 - Display full paths for matching files.
 - Copy or save matching paths as a text file.
