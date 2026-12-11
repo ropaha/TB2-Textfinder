@@ -1,7 +1,7 @@
 """Regression tests for preserved 1992 glyphs in edited SignumNext files."""
 import unittest
 
-from TB2_Textfinder import contains_term
+from tb2.search_engine import contains_term
 
 
 def mixed_glyphs(text: str, stride: int, pair: bytes = b"\xcb\xcc") -> bytes:

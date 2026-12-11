@@ -1,13 +1,6 @@
-import importlib.util
-import sys
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("tb2_textfinder", ROOT / "TB2_Textfinder.py")
-MODULE = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = MODULE
-SPEC.loader.exec_module(MODULE)
+import tb2.search_engine as MODULE
 
 
 class GlyphSearchTests(unittest.TestCase):
