@@ -92,3 +92,23 @@ class FontTests(unittest.TestCase):
         result = inspect_font(data, len(data))
         self.assertEqual(result["status"], "invalid")
         self.assertEqual(result["reason"], "font_table_not_loaded")
+
+    def test_dos_variants(self):
+        data = fixture(chars=b"A\x8e", variants=b"\x02\x8e1\x00", marker=2)
+        result = inspect_font(data, len(data))
+        self.assertEqual(result["variants"], {"Ä": 1})
+        self.assertEqual(result["variant_encoding"], "cp850")
+
+    def test_unassigned_variant(self):
+        data = fixture(chars=b"+s", variants=b"\x02\xaf1\x00\x02+1\x01\x02s1\x02", marker=4)
+        result = inspect_font(data, len(data))
+        self.assertEqual(result["stored_variant_count"], 3)
+        self.assertEqual(result["variant_count"], 2)
+        self.assertEqual(result["variant_status"], "partial")
+        self.assertEqual(result["unassigned_variant_entries"], [{"code": 175, "number": 1, "index": 0}])
+
+    def test_ambiguous_encoding(self):
+        data = fixture(chars="Ä─".encode("cp850"), variants=b"\x02\xc41\x00", marker=2)
+        result = inspect_font(data, len(data))
+        self.assertEqual(result["variant_encoding"], "ambiguous")
+        self.assertIsNone(result["variant_count"])

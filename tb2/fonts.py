@@ -31,7 +31,9 @@ def inspect_font(data: bytes, size: int) -> dict:
                   copyright_year=year, status="unknown", character_count=None,
                   characters=None, character_codes=None, variant_count=None, variants=None,
                   glyph_count=None, variant_status="unknown", variant_entries=None,
-                  variant_scope="stored_entries", reason=None)
+                  variant_scope="stored_entries", reason=None,
+                  stored_variant_count=None, variant_encoding=None,
+                  unassigned_variant_entries=None)
     if data.startswith(b"\x1fFONT-TABELLE NICHT GELADEN"):
         result.update(status="invalid", reason="font_table_not_loaded")
         return result
@@ -55,30 +57,61 @@ def inspect_font(data: bytes, size: int) -> dict:
     if not marker:
         return result
     pos = 0x359D
-    variants = {}
-    entries = []
+    raw_entries = []
     seen_indices = set()
     seen_labels = set()
     for _ in range(marker - 1):
         if pos + 4 > len(data) or data[pos] != 2:
             return result
-        code = data[pos + 1]
-        index = data[pos + 3]
-        try:
-            char = bytes((code,)).decode("cp1252")
-        except UnicodeDecodeError:
+        code, digit, index = data[pos + 1:pos + 4]
+        number = digit - 48
+        if not 1 <= number <= 9 or index in seen_indices or (code, number) in seen_labels:
             return result
-        number = data[pos + 2] - 48
-        if char not in chars or not 1 <= number <= 9 or index in seen_indices:
-            return result
-        if (char, number) in seen_labels:
-            return result
-        seen_labels.add((char, number))
         seen_indices.add(index)
-        entries.append({"character": char, "number": number, "code": code, "index": index})
-        variants[char] = variants.get(char, 0) + 1
+        seen_labels.add((code, number))
+        raw_entries.append({"code": code, "number": number, "index": index})
         pos += 4
-    result.update(variant_status="experimental", variant_count=len(entries),
-                  variants=variants, glyph_count=count + len(entries),
-                  variant_entries=entries)
+    result["stored_variant_count"] = len(raw_entries)
+
+    def assign(encoding):
+        assigned, unassigned = [], []
+        for entry in raw_entries:
+            raw_code = bytes((entry["code"],))
+            try:
+                char = decode_characters(raw_code) if encoding == "cp850" else raw_code.decode(encoding)
+            except UnicodeDecodeError:
+                char = None
+            if char is not None and char in chars:
+                assigned.append(dict(entry, character=char))
+            else:
+                unassigned.append(entry)
+        return assigned, unassigned
+
+    dos, win = assign("cp850"), assign("cp1252")
+    # Prefer the encoding with more matches only if shared matches agree.
+    d = {e["index"]: e["character"] for e in dos[0]}
+    w = {e["index"]: e["character"] for e in win[0]}
+    if any(d[i] != w[i] for i in d.keys() & w.keys()) or (
+            d != w and len(d) == len(w)):
+        result.update(variant_encoding="ambiguous", unassigned_variant_entries=raw_entries)
+        return result
+    if dos == win:
+        encoding, (entries, unassigned) = "indistinguishable", dos
+    elif len(d) > len(w):
+        encoding, (entries, unassigned) = "cp850", dos
+    else:
+        encoding, (entries, unassigned) = "cp1252", win
+    variants = {}
+    labels = set()
+    for entry in entries:
+        char = entry["character"]
+        label = (char, entry["number"])
+        if label in labels:
+            return result
+        labels.add(label)
+        variants[char] = variants.get(char, 0) + 1
+    result.update(variant_status="partial" if unassigned else "experimental",
+                  variant_count=len(entries), variants=variants,
+                  glyph_count=count + len(entries), variant_entries=entries,
+                  variant_encoding=encoding, unassigned_variant_entries=unassigned)
     return result
