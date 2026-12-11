@@ -91,10 +91,13 @@ def test_single_character_search():
         assert not search(b" \xc3\x84 ", "ä", True)
         assert search(b" \xc3\x84 ", "Ä", True)
         assert search(b" \xc3\x84 ", "ä", False)
-        assert search(b" \x84 ", "ä", True)
-        assert search(b" \xc3\x84 \xff \x84 ", "ä", True)
-        assert search(b" \xc0\x84 ", "ä", True)
         assert search(b" \xc3\x84\x81\x00\x00", "ä", True)
+
+
+def test_legacy_plaintext_and_candidate_gate():
+    for raw in (b" \x84 ", b" \xc3\x84 \xff \x84 ", b" \xc0\x84 "):
+        assert contains_whole_word(raw, "ä", True)
+        assert not search_data(raw, "ä", True, True)
 
 
 def test_mixed_encoding_differential():
