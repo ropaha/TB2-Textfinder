@@ -9,15 +9,16 @@ from functools import lru_cache
 from pathlib import Path
 import re
 
-from tb2.muster import (
+from tb2.glyphs import (
+    glyph_char_codes,
     fixed_glyph_profiles,
     find_all,
-    _glyph_80_marker_80,
-    _glyph_80_marker_81,
-    _glyph_587_variable,
-    _glyph_80_marker_82,
-    _glyph_98_variable,
-    _glyph_106_variable,
+    glyph_80_marker_80,
+    glyph_80_marker_81,
+    glyph_587_variable,
+    glyph_80_marker_82,
+    glyph_98_variable,
+    glyph_106_variable,
 )
 from tb2.resource_paths import mask_resource_paths
 
@@ -74,43 +75,13 @@ def _plain_case_patterns(term: str) -> tuple[re.Pattern, ...]:
     return tuple(patterns)
 
 
-def _glyph_char_codes(char: str, case_sensitive: bool) -> set[int]:
-    """Return possible one-byte character codes used by older TB2 text records.
-
-    SignumNext examples show OEM code-page values (for example ä = 0x84),
-    so ASCII-only matching is insufficient. We test common German/Windows
-    single-byte encodings while retaining the original character positions.
-    """
-    variants = {char}
-    if not case_sensitive:
-        lower = char.lower()
-        upper = char.upper()
-        if len(lower) == 1:
-            variants.add(lower)
-        if len(upper) == 1:
-            variants.add(upper)
-
-    codes: set[int] = set()
-    for variant in variants:
-        for encoding in ("cp850", "cp437", "cp1252", "latin-1"):
-            try:
-                raw = variant.encode(encoding)
-            except UnicodeEncodeError:
-                continue
-            if len(raw) == 1:
-                codes.add(raw[0])
-    if char == " ":
-        codes.add(0xFA)  # Leerzeichen in älteren Signum-Glyphenfolgen
-    return codes
-
-
 def _matches_glyph_profile(data: bytes, term: str, marker: bytes,
                            stride: int, case_sensitive: bool, marker_offset: int = 1) -> bool:
     """Check one character per record with the selected record spacing."""
     if not term:
         return False
 
-    char_codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
+    char_codes = [glyph_char_codes(ch, case_sensitive) for ch in term]
     if any(not codes for codes in char_codes):
         return False
 
@@ -160,12 +131,12 @@ def _matches_variable_profile(data, codes, stride, markers, minimum_bytes, valid
 
 
 _VARIABLE_SEARCH_PROFILES = (
-    (80, (b"\x81",), 8, _glyph_80_marker_81),
-    (587, (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"), 8, _glyph_587_variable),
-    (80, (b"\x80",), 8, _glyph_80_marker_80),
-    (80, (b"\x82",), 8, _glyph_80_marker_82),
-    (98, (b"\x80", b"\x81"), 8, _glyph_98_variable),
-    (106, (b"\x81", b"\x82"), 10, _glyph_106_variable),
+    (80, (b"\x81",), 8, glyph_80_marker_81),
+    (587, (b"\x7e", b"\x7f", b"\x80", b"\x81", b"\x84"), 8, glyph_587_variable),
+    (80, (b"\x80",), 8, glyph_80_marker_80),
+    (80, (b"\x82",), 8, glyph_80_marker_82),
+    (98, (b"\x80", b"\x81"), 8, glyph_98_variable),
+    (106, (b"\x81", b"\x82"), 10, glyph_106_variable),
 )
 
 
@@ -181,7 +152,7 @@ def _matches_legacy_mixed_records(data: bytes, term: str, case_sensitive: bool) 
     """
     if len(term) < 2:
         return False
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
+    codes = [glyph_char_codes(ch, case_sensitive) for ch in term]
     if any(not allowed for allowed in codes):
         return False
 
@@ -216,7 +187,7 @@ def contains_term(data: bytes, term: str, case_sensitive: bool = False) -> bool:
     for stride, marker, marker_offset in fixed_glyph_profiles():
         if _matches_glyph_profile(data, term, marker, stride, case_sensitive, marker_offset):
             return True
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
+    codes = [glyph_char_codes(ch, case_sensitive) for ch in term]
     for stride, markers, minimum_bytes, validate in _VARIABLE_SEARCH_PROFILES:
         if _matches_variable_profile(data, codes, stride, markers, minimum_bytes, validate):
             return True

@@ -2,8 +2,7 @@
 from __future__ import annotations
 import re
 
-from tb2.muster import WHOLE_WORD_PROFILES
-from tb2.search_engine import _glyph_char_codes
+from tb2.glyphs import WHOLE_WORD_PROFILES, glyph_char_codes
 
 def _record(data, pos, matches):
     return 0 <= pos < len(data) and matches(data, pos)
@@ -40,7 +39,7 @@ def _word_char(char: str) -> bool:
 
 
 def _glyph_match(data: bytes, term: str, case_sensitive: bool) -> bool:
-    codes = [_glyph_char_codes(ch, case_sensitive) for ch in term]
+    codes = [glyph_char_codes(ch, case_sensitive) for ch in term]
     if not codes or any(not c for c in codes): return False
     check_left = _word_char(term[0])
     check_right = _word_char(term[-1])
