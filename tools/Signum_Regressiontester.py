@@ -292,7 +292,7 @@ class App(tk.Tk):
         self.settings_button.pack(side="right", padx=(0, 8))
         self.controls.append(self.settings_button)
         self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0,8))
-        self.resources_button = self._localized(ttk.Button, footer, text=lambda: tr("Ressourcen"), command=lambda: show_resource_catalog(self))
+        self.resources_button = self._localized(ttk.Button, footer, text=lambda: tr("Ressourcen"), command=lambda: show_resource_catalog(self, analyze_fonts=True))
         self.resources_button.pack(side="right", padx=(0, 8))
         self.controls.append(self.resources_button)
         self.resource_check_button = self._localized(ttk.Button, footer, text=lambda: tr("Ressourcenprüfung"), command=self.show_resource_check, state="disabled")
