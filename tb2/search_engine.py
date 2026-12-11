@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from functools import lru_cache
-from pathlib import Path
 import re
 
 from tb2.glyphs import (
@@ -17,7 +16,6 @@ from tb2.glyphs import (
     glyph_98_variable,
     glyph_106_variable,
 )
-from tb2.resource_paths import mask_resource_paths
 
 def _plain_needles(term: str, case_sensitive: bool) -> list[bytes]:
     variants = [term]
@@ -188,17 +186,3 @@ def contains_term(data: bytes, term: str, case_sensitive: bool = False) -> bool:
         if _matches_variable_profile(data, codes, stride, markers, minimum_bytes, validate):
             return True
     return _matches_legacy_mixed_records(data, term, case_sensitive)
-
-
-def scan_file(path: Path, term: str, case_sensitive: bool, whole_word: bool = False) -> tuple[bool, str | None]:
-    try:
-        data = path.read_bytes()
-    except OSError as exc:
-        return False, str(exc)
-    data = mask_resource_paths(data)
-    candidate = contains_term(data, term, case_sensitive)
-    if whole_word and candidate:
-        from tb2.whole_words import contains_whole_word
-        return contains_whole_word(data, term, case_sensitive), None
-    return candidate, None
-
