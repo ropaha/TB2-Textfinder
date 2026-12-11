@@ -44,6 +44,13 @@ class JpegSearchTests(unittest.TestCase):
             self.assertTrue(search_data(jpeg(b"other") + b" Haus ", "Haus", whole_word=whole))
             self.assertFalse(search_data(b"Ha" + jpeg(b"other") + b"us", "Haus", whole_word=whole))
 
+    def test_oem_single_word_outside_jpeg(self):
+        raw = b" \x84 "
+        self.assertFalse(search_data(jpeg(raw), "ä", True, True))
+        self.assertTrue(search_data(jpeg(raw) + raw, "ä", True, True))
+        self.assertFalse(search_data(raw, "ä", True, False))
+        self.assertFalse(search_data(b" \xc3" + jpeg(b"other") + b"\x84x ", "ä", True, True))
+
     def test_whole_word_candidate(self):
         self.assertTrue(search_data(b"Hausmeister", "Haus"))
         self.assertFalse(search_data(b"Hausmeister", "Haus", whole_word=True))
@@ -80,6 +87,7 @@ class JpegSearchTests(unittest.TestCase):
         terms = ("Haus", "Müller", "A", "42", "a-b", "ß", "猫", "", "other")
         encodings = ("utf-8", "utf-16le", "cp850", "cp1252", "latin-1")
         hits = 0
+        recovered = 0
         for index in range(5000):
             term = rng.choice(terms)
             word = rng.choice((term, term.upper(), term.lower(), term.swapcase(), "other"))
@@ -114,7 +122,25 @@ class JpegSearchTests(unittest.TestCase):
                 for whole in (False, True):
                     expected = previous_search(data, term, case, whole)
                     actual = search_data(data, term, case, whole)
-                    self.assertEqual(actual, expected, (index, term, case, whole))
+                    if whole and len(term) == 1 and not term.isascii() and term.isalnum():
+                        # Independently evaluate each non-JPEG region without
+                        # the historically incomplete substring candidate gate.
+                        boundaries = [0]
+                        for start, end in jpeg_ranges(data):
+                            boundaries.extend((start, end))
+                        boundaries.append(len(data))
+                        direct = any(
+                            contains_whole_word(data[start:end], term, case)
+                            for start, end in zip(boundaries[::2], boundaries[1::2])
+                            if start < end
+                        )
+                        self.assertEqual(actual, direct, (index, term, case, whole))
+                        if actual != expected:
+                            self.assertTrue(actual and not expected)
+                            recovered += 1
+                    else:
+                        self.assertEqual(actual, expected, (index, term, case, whole))
                     hits += actual
+        self.assertGreater(recovered, 0)
         self.assertGreater(hits, 0)
         self.assertLess(hits, 20000)
