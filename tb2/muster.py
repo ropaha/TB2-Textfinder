@@ -1,5 +1,8 @@
 """Gemeinsame empirische TB2-Glyphenprofile und Byte-Suchhilfe."""
 
+import re
+from tb2.resource_paths import classify_resource_name
+
 PROFILES = (
     # Neue und mittlere Generation: Zeichen + Marker, Abstand 106 Bytes.
     ("SignumNext-Profil A", b"\x81\x00\x00", (0x6A,)),
@@ -234,8 +237,6 @@ WHOLE_WORD_PROFILES = tuple(
 
 
 # Textcounter: strukturell bestaetigte Schrift-Eintraege.
-import re
-from tb2.resource_paths import classify_resource_name
 
 _COUNTER_FONT = re.compile(rb"Signum Standard\\([A-Za-z0-9_. -]{1,64})")
 _LEGACY_TEXT = re.compile(rb"[A-Za-z0-9_ .\\/-]+")

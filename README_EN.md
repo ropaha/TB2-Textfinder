@@ -125,7 +125,8 @@ These observations are **not a complete or official specification** of the TB2 f
 The parser tests use synthetic byte sequences and do not require customer data:
 
 ```powershell
-py -3 -m unittest discover -s tests -v
+py -3 -m pip install -r requirements-dev.txt
+py -3 -m pytest -q
 ```
 
 ## Privacy

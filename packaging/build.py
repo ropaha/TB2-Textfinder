@@ -10,10 +10,11 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
+# Direct script execution requires the repository root before project imports.
 sys.path.insert(0, str(ROOT))
-from tb2.build_identity import identity
-from tb2.version import APP_VERSION
-from windows_version import version_resource
+from tb2.build_identity import identity  # noqa: E402
+from tb2.version import APP_VERSION  # noqa: E402
+from windows_version import version_resource  # noqa: E402
 
 TARGETS = {
     "textfinder": ("TB2_Textfinder", ()),

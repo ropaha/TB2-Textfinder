@@ -149,7 +149,8 @@ Dies ist **keine vollständige oder offizielle Spezifikation** des TB2-Dateiform
 Die Parser-Tests verwenden künstlich erzeugte Bytefolgen und benötigen keine Kundendateien:
 
 ```powershell
-py -3 -m unittest discover -s tests -v
+py -3 -m pip install -r requirements-dev.txt
+py -3 -m pytest -q
 ```
 
 ## Datenschutz

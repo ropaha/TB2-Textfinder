@@ -107,7 +107,6 @@ def main():
         parser.error(f"Folder not found: {args.folder}")
 
     from datetime import datetime
-    import sys
 
     output = Path(__file__).resolve().parent / "benchmark_ergebnis.txt"
     files = sorted(p for p in args.folder.rglob("*")

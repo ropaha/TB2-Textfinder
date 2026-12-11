@@ -1,6 +1,5 @@
 """Read-only experimental Signum inventory counter."""
 from __future__ import annotations
-import os
 import queue
 import threading
 from time import perf_counter
@@ -18,14 +17,15 @@ from tb2.result_rows import configure_result_rows, row_tags, update_sort_heading
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
 from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
-APP_TITLE = 'Signum Textcounter'
-def info_text():
-    return tr('Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.')
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk, messagebox
 from tb2.muster import historical_resource_document
 from tb2.counter import counter_lines, add_font_count
+
+APP_TITLE = 'Signum Textcounter'
+def info_text():
+    return tr('Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. Die Erkennung ist noch nicht vollständig. Quelldateien werden ausschließlich binär gelesen.')
 
 def scan(root, recursive, stop, events):
     counts = Counter()
