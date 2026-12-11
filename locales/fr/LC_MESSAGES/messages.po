@@ -1617,3 +1617,13 @@ msgstr "Modifications non enregistrées"
 #: tb2/settings_dialog.py:106
 msgid "Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"
 msgstr "Voulez-vous vraiment abandonner les modifications ?"
+
+#: tb2/directory_validation.py:30
+#, python-brace-format
+msgid "Ungültiger Signum-Stammordner. Fehlende Unterverzeichnisse: {folders}"
+msgstr "Dossier racine Signum invalide. Sous-dossiers manquants : {folders}"
+
+#: tb2/directory_validation.py:35
+msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
+msgstr "Veuillez sélectionner un dossier TBL ou l’un de ses sous-dossiers."
+
