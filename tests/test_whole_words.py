@@ -92,7 +92,8 @@ class WholeWordTests(unittest.TestCase):
                 ("a_b _", "_", True),
             ):
                 with self.subTest(stride=stride, text=text, term=term):
-                    self.assertEqual(contains_whole_word(glyphs(text, stride), term), expected)
+                    self.assertEqual(contains_whole_word(glyphs(text, stride), term), expected,
+                                     f'stride={stride}, text={text!r}, term={term!r}')
             self.assertTrue(contains_whole_word(glyphs("a_b", stride) + b"\xff\xff _ ", "_"))
 
     def test_independent_single_byte_occurrence(self):
