@@ -334,8 +334,8 @@ msgstr ""
 msgid "Datei öffnen"
 msgstr ""
 
+#: TB2_Analyzer.py:120
 #: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
 #: tb2/analyzer_resource_dialog.py:39
 #: tools/Signum_Regressiontester.py:385
 msgid "Dateien"
@@ -388,8 +388,8 @@ msgstr ""
 msgid "Dateityp"
 msgstr ""
 
+#: TB2_Analyzer.py:120
 #: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
 #: TB2_Analyzer.py:225
 #: tools/Signum_Regressiontester.py:385
 #: tools/TB2_Negativtester.py:370
@@ -464,7 +464,7 @@ msgstr ""
 msgid "Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"
 msgstr ""
 
-#: TB2_Analyzer.py:135
+#: TB2_Analyzer.py:134
 #: TB2_Textcounter.py:155
 #: TB2_Textfinder.py:160
 #: tb2/settings_dialog.py:34
@@ -678,7 +678,7 @@ msgstr ""
 msgid "Ignorierte Prüffälle berücksichtigen"
 msgstr ""
 
-#: TB2_Analyzer.py:137
+#: TB2_Analyzer.py:136
 #: TB2_Textcounter.py:157
 #: TB2_Textfinder.py:162
 #: tools/Signum_Regressiontester.py:294
@@ -827,8 +827,8 @@ msgstr ""
 msgid "Mehrdeutig"
 msgstr ""
 
+#: TB2_Analyzer.py:120
 #: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
 msgid "Mit Warnung"
 msgstr ""
 
@@ -910,7 +910,7 @@ msgstr ""
 msgid "Nur gefilterte Dateien"
 msgstr ""
 
-#: TB2_Analyzer.py:131
+#: TB2_Analyzer.py:132
 msgid ""
 "Nur lesender Zugriff auf Signum-Dokumente. Prüfentscheidungen werden "
 "lokal gespeichert."
@@ -928,8 +928,8 @@ msgstr ""
 msgid "Offene Prüffälle"
 msgstr ""
 
+#: TB2_Analyzer.py:120
 #: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
 msgid "Ohne Zeilen"
 msgstr ""
 
@@ -989,7 +989,7 @@ msgstr ""
 msgid "Pfadliste gespeichert: {path}"
 msgstr ""
 
-#: TB2_Analyzer.py:134
+#: TB2_Analyzer.py:133
 #: TB2_Analyzer.py:420
 #: TB2_Textcounter.py:154
 #: TB2_Textcounter.py:240
@@ -1556,8 +1556,8 @@ msgstr ""
 msgid "ZIP überschreiben?"
 msgstr ""
 
+#: TB2_Analyzer.py:120
 #: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
 #: TB2_Analyzer.py:225
 msgid "Zeichen"
 msgstr ""
@@ -1570,8 +1570,8 @@ msgstr ""
 msgid "Zeile kopieren"
 msgstr ""
 
+#: TB2_Analyzer.py:120
 #: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
 #: TB2_Analyzer.py:226
 msgid "Zeilen"
 msgstr ""
