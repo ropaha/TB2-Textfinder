@@ -97,6 +97,7 @@ class App(tk.Tk):
         self.title(window_title(APP_TITLE, APP_VERSION))
         center_window(self, 900, 560)
         self.minsize(720, 480)
+        self.geometry("{}x{}".format(*self.minsize()))
         self.folder = tk.StringVar(value=load_last_folder())
         self.recursive = tk.BooleanVar(value=load_option("recursive", True))
         bind_option(self.recursive, "recursive")

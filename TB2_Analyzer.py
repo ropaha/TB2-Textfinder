@@ -67,6 +67,7 @@ class App(tk.Tk):
         apply_window_icon(self)
         center_window(self, 920, 600)
         self.minsize(850, 440)
+        self.geometry("{}x{}".format(*self.minsize()))
         self.folder = tk.StringVar(value=normalize_path(load_last_folder()))
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Ordner auswählen."))
         self.status = self.status_localized.variable

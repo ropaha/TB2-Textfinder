@@ -59,6 +59,7 @@ class App(tk.Tk):
         self.title(window_title(APP_TITLE, APP_VERSION))
         center_window(self, 800, 520)
         self.minsize(720, 420)
+        self.geometry("{}x{}".format(*self.minsize()))
         self.events: queue.Queue = queue.Queue()
         self.scanning = False
         self.cancel_scan_event = threading.Event()

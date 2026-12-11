@@ -227,6 +227,7 @@ class App(tk.Tk):
         self.title(window_title(tr("Signum Regressionstester"), APP_VERSION))
         center_window(self, 950, 600)
         self.minsize(720, 480)
+        self.geometry("{}x{}".format(*self.minsize()))
         self.rootdir = tk.StringVar(value=load_last_folder())
         self.mode = tk.StringVar(value=load_option("search_mode", "fast"))
         bind_option(self.mode, "search_mode")
