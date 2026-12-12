@@ -1627,3 +1627,11 @@ msgstr "Invalid Signum root directory. Missing subdirectories: {folders}"
 msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
 msgstr "Please select a TBL directory or one of its subdirectories."
 
+#: tb2/settings_dialog.py:90
+msgid "Ressourcen beim Programmstart überprüfen"
+msgstr "Check resources at program startup"
+
+#: tb2/settings_dialog.py:91
+msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
+msgstr "When checking is disabled, new, changed or removed resources may not be taken into account."
+
