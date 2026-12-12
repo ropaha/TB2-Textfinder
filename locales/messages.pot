@@ -822,7 +822,7 @@ msgstr ""
 msgid "MIT-Lizenz"
 msgstr ""
 
-#: tb2/dialogs.py:81
+#: tb2/dialogs.py:85
 #, python-brace-format
 msgid "MIT-Lizenz – {app_title}"
 msgstr ""
@@ -1185,14 +1185,15 @@ msgstr ""
 #: TB2_Analyzer.py:279
 #: tb2/analyzer_resource_dialog.py:64
 #: tb2/dialogs.py:33
-#: tb2/dialogs.py:54
-#: tb2/dialogs.py:76
-#: tb2/dialogs.py:96
-#: tb2/dialogs.py:119
+#: tb2/dialogs.py:58
+#: tb2/dialogs.py:80
+#: tb2/dialogs.py:100
+#: tb2/dialogs.py:123
 #: tb2/resource_catalog_dialog.py:145
 #: tools/Signum_Regressiontester.py:371
 #: tools/Signum_Regressiontester.py:404
 #: tools/TB2_Negativtester.py:968
+#: tb2/error_reporting.py:33
 msgid "Schließen"
 msgstr ""
 
@@ -1520,7 +1521,7 @@ msgstr ""
 msgid "Vermutlich kein Text"
 msgstr ""
 
-#: tb2/dialogs.py:65
+#: tb2/dialogs.py:69
 #, python-brace-format
 msgid "Versionsverlauf bis {version}"
 msgstr ""
@@ -1560,7 +1561,7 @@ msgstr ""
 msgid "Was ist neu?"
 msgstr ""
 
-#: tb2/dialogs.py:59
+#: tb2/dialogs.py:63
 #, python-brace-format
 msgid "Was ist neu? – {app_title} {version}"
 msgstr ""
@@ -1630,7 +1631,7 @@ msgstr ""
 msgid "Zugriffsprobleme ({count})"
 msgstr ""
 
-#: tb2/dialogs.py:102
+#: tb2/dialogs.py:106
 #, python-brace-format
 msgid "Zugriffsprobleme – {app_title}"
 msgstr ""
@@ -1689,7 +1690,7 @@ msgstr ""
 msgid "{count} {category} ({ignored} ignoriert)"
 msgstr ""
 
-#: tb2/dialogs.py:108
+#: tb2/dialogs.py:112
 #, python-brace-format
 msgid "{count} {description}"
 msgstr ""
@@ -1837,4 +1838,28 @@ msgstr ""
 
 #: TB2_Textcounter.py:214
 msgid "Alle zuklappen"
+msgstr ""
+
+#: tb2/error_reporting.py:14 tb2/dialogs.py:56
+msgid "Fehler melden …"
+msgstr ""
+
+#: tb2/error_reporting.py:21
+msgid "Beschreibe den Fehler und das erwartete Ergebnis."
+msgstr ""
+
+#: tb2/error_reporting.py:22
+msgid "Bei Erkennungsfehlern: TB2-/TBL-Datei und aus Signum exportierte LST-Datei privat per E-Mail senden."
+msgstr ""
+
+#: tb2/error_reporting.py:23
+msgid "Keine vertraulichen Dateien öffentlich anhängen."
+msgstr ""
+
+#: tb2/error_reporting.py:29
+msgid "GitHub-Issue öffnen"
+msgstr ""
+
+#: tb2/error_reporting.py:31
+msgid "E-Mail schreiben"
 msgstr ""
