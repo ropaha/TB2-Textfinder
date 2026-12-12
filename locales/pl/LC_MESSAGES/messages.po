@@ -1647,3 +1647,6 @@ msgstr "Katalog zasobów utworzono ponownie."
 msgid "Ressourcenkatalog neu erstellen"
 msgstr "Utwórz ponownie katalog zasobów"
 
+#: tb2/resource_notice.py:14
+msgid "Automatische Ressourcenprüfung deaktiviert"
+msgstr "Automatyczna kontrola zasobów wyłączona"
