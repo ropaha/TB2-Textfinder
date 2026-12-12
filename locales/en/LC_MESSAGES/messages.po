@@ -1656,3 +1656,21 @@ msgstr "Expand all"
 
 msgid "Alle zuklappen"
 msgstr "Collapse all"
+
+msgid "Fehler melden …"
+msgstr "Report a bug …"
+
+msgid "Beschreibe den Fehler und das erwartete Ergebnis."
+msgstr "Describe the error and the expected result."
+
+msgid "Bei Erkennungsfehlern: TB2-/TBL-Datei und aus Signum exportierte LST-Datei privat per E-Mail senden."
+msgstr "For recognition errors: send the TB2/TBL file and the LST file exported from Signum privately by email."
+
+msgid "Keine vertraulichen Dateien öffentlich anhängen."
+msgstr "Do not attach confidential files publicly."
+
+msgid "GitHub-Issue öffnen"
+msgstr "Open GitHub issue"
+
+msgid "E-Mail schreiben"
+msgstr "Write email"
