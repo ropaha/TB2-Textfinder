@@ -1647,3 +1647,6 @@ msgstr "Catalogue de ressources recréé."
 msgid "Ressourcenkatalog neu erstellen"
 msgstr "Recréer le catalogue de ressources"
 
+#: tb2/resource_notice.py:14
+msgid "Automatische Ressourcenprüfung deaktiviert"
+msgstr "Vérification automatique des ressources désactivée"
