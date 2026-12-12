@@ -57,6 +57,20 @@ Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestand
 
 Unter `%LOCALAPPDATA%\Signum Textfinder` liegen die gemeinsamen Einstellungen (`TB2-Textfinder.json`) und die zentrale Ignorierliste (`TB2-Ignore.json`). Suchordner, Suchoptionen und Exportordner werden gespeichert. Die Ignorierliste enthält absolute Dateipfade und SHA-256-Prüfsummen. Geänderte Dateien werden bei Auffälligkeiten erneut angezeigt. Vorhandene `ignore.txt` werden einmalig übernommen, ohne sie zu verändern oder zu löschen. Die zentrale Liste ist benutzer- und rechnerbezogen.
 
+## Ressourcenkatalog
+
+In **Einstellungen → Verzeichnisse** den Signum-Stammordner auswählen. Dieser muss die Unterordner `TBL`, `FNT`, `STN`, `ORN` und `BAU` enthalten. Der Signum-TBL-Ordner darf auch ein Unterordner innerhalb von `TBL` sein.
+
+Der gemeinsame lokale Katalog `resources.json` unter `%LOCALAPPDATA%\Signum Textfinder` erfasst FNT-, FN2-, FN3-, STN-, ORN- und BAU-Dateien mit relativen Pfaden, Dateigrößen, Änderungszeitpunkten und SHA-256-Prüfsummen.
+
+- Beim Programmstart werden neue, geänderte und entfernte Ressourcen automatisch berücksichtigt. Unveränderte Dateien werden anhand von Pfad, Größe und Änderungszeitpunkt erkannt und nicht erneut gehasht.
+- Ein fehlender oder inkompatibler Katalog wird bei gültigem Stammordner neu aufgebaut, auch wenn die automatische Prüfung deaktiviert ist.
+- Unter **Einstellungen → Ressourcenkatalog** lässt sich die automatische Prüfung deaktivieren. Die drei Anwenderprogramme zeigen dann einen dauerhaften Hinweis an. Änderungen am Ressourcenbestand können bis zur nächsten Aktualisierung unberücksichtigt bleiben.
+- **Ressourcenkatalog neu erstellen** berechnet alle Prüfsummen erneut, unabhängig von der automatischen Prüfung. Änderungen am Stammordner müssen vorher gespeichert werden.
+- Bei längeren automatischen Prüfungen erscheint nach 1,5 Sekunden eine Fortschrittsanzeige. Bei Lesefehlern bleibt der bisherige Katalog erhalten.
+
+Die Ressourcen selbst werden bei der Katalogerstellung nicht verändert. Die internen Entwicklungswerkzeuge behalten ihren eigenen Ressourcendialog für Diagnosezwecke.
+
 ## Sprachen und Übersetzungen
 
 Die Programmoberfläche steht in Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch und Polnisch zur Verfügung. Die Sprache lässt sich im gemeinsamen Einstellungsdialog ohne Neustart wechseln.
