@@ -1,0 +1,105 @@
+name: Windows Beta Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: Development or fix branch to build
+        required: true
+        default: dev
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.beta.outputs.tag }}
+      sha: ${{ steps.beta.outputs.sha }}
+    steps:
+      - name: Validate source branch
+        shell: pwsh
+        env:
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+        run: |
+          if ($env:SOURCE_BRANCH -notmatch '^(dev|(?:fix|feature|refactor|test)/[A-Za-z0-9._/-]+)$') {
+            throw "Select dev or a development branch."
+          }
+          git check-ref-format "refs/heads/$env:SOURCE_BRANCH"
+          if ($LASTEXITCODE -ne 0) { throw "Invalid branch name" }
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/${{ inputs.source_branch }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build and test dependencies
+        run: python -m pip install -r requirements-dev.txt -r packaging/requirements-build.txt
+      - name: Check translations and tests
+        run: |
+          python tools/translations.py check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q
+      - name: Prepare temporary beta version
+        id: beta
+        shell: pwsh
+        run: |
+          $path = "tb2/version.py"
+          $source = Get-Content $path -Raw
+          if ($source -notmatch '(?m)^APP_VERSION = "(\d+\.\d+\.\d+)-dev"$') {
+            throw "Expected a development version."
+          }
+          $version = "$($Matches[1])-beta.$env:GITHUB_RUN_ID.$env:GITHUB_RUN_ATTEMPT"
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { throw "Cannot resolve source commit" }
+          $source = $source -replace '(?m)^APP_VERSION = "[^"]+"$', "APP_VERSION = `"$version`""
+          Set-Content -Path $path -Value $source -Encoding utf8 -NoNewline
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+          "sha=$sha" >> $env:GITHUB_OUTPUT
+      - name: Build all Windows executables
+        run: python packaging/build.py all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beta-executables
+          path: |
+            dist/TB2_Textfinder.exe
+            dist/TB2_Textcounter.exe
+            dist/TB2_Analyzer.exe
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: beta-executables
+          path: beta
+      - name: Publish beta prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+          SHA: ${{ needs.build.outputs.sha }}
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+\.[0-9]+$ ]]
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
+          for file in TB2_Textfinder.exe TB2_Textcounter.exe TB2_Analyzer.exe; do
+            test -s "beta/$file"
+          done
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists"; exit 1
+          fi
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag already exists"; exit 1
+          fi
+          printf 'Experimental beta for external testing. Not a stable release.\n\nSource branch: %s\nSource commit: %s\nThe application version was set temporarily during the build.\n' "$SOURCE_BRANCH" "$SHA" > notes.md
+          gh release create "$TAG" beta/TB2_Textfinder.exe beta/TB2_Textcounter.exe beta/TB2_Analyzer.exe --target "$SHA" --title "$TAG" --notes-file notes.md --prerelease --latest=false
