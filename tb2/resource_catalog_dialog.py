@@ -4,7 +4,7 @@ import queue
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from tb2.directory_validation import validate_directory
-from .resource_catalog import EXTENSIONS, load_catalog, scan_resources, save_catalog, save_font_catalog
+from .resource_catalog import EXTENSIONS, SCHEMA_VERSION, load_catalog, scan_resources, save_catalog, save_font_catalog
 from .window_position import center_window
 from .i18n import _
 from .formatting import format_datetime, format_number
@@ -55,7 +55,7 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
         tree.delete(*tree.get_children())
         for ext in EXTENSIONS:
             entries = data["resources"].get(ext, []) if data else []
-            unique = len({item["sha256"] for item in entries}) if data and data.get("schema") == 2 else "–"
+            unique = len({item["sha256"] for item in entries}) if data and data.get("schema") == SCHEMA_VERSION else "–"
             tree.insert("", "end", values=(ext, format_number(len(entries)), format_number(unique) if isinstance(unique, int) else unique))
         status.set(_("Katalog: {root}\nStand: {date} | Zugriffsprobleme: {count}").format(
             root=data["resource_root"], date=format_datetime(data["created_at"]), count=format_number(len(data.get("errors", []))))
