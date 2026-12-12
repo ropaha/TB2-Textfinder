@@ -4,6 +4,23 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
+## [2.4.0] – Release (2026-12-12)
+
+- Gemeinsame Validierung der Signum-Stamm- und TBL-Ordner bei Auswahl und Verarbeitung.
+- Ressourcenkatalog mit zentraler Schemaversion 3, inkrementeller Aktualisierung anhand von Pfad, Größe und Änderungszeitpunkt sowie vollständigem Neuaufbau bei fehlendem oder inkompatiblem Katalog.
+- Automatische Ressourcenprüfung beim Programmstart, verzögerte Fortschrittsanzeige, abschaltbare Prüfung mit dauerhaftem Hinweis in den Anwenderprogrammen und manuellem Neuaufbau in den gemeinsamen Einstellungen.
+- Atomare Katalogspeicherung; bisheriger Katalog bleibt bei Lesefehlern erhalten. Neue Hinweise in allen sieben Oberflächensprachen.
+- Praxistest gegen 2.3.0: 14.548 Dateien, 624.135 Zeichen, 60.666 Zeilen, keine Text- oder Ressourcenabweichungen und keine Zugriffsfehler. Windows-EXE-Test-Build erfolgreich.
+
+- Textcounter: automatische Zusammenfassung eindeutig zugeordneter Schriften anhand identischer SHA-256-Prüfsummen; bevorzugter Name nach Verzeichnistiefe und alphabetischen Pfadbestandteilen.
+- Hierarchische Ergebnisliste mit eindeutigen verkürzten Gruppennamen, vollständigen Originaleinträgen, dynamischem Auf-/Zuklapp-Button und Sortierung innerhalb der Gruppen. Parser und Rohzählung unverändert.
+- Automatisierte Tests für Gruppierung, Namenskonflikte und Priorisierung; lokale GUI-Praxistests einschließlich Abbruch sowie lokaler EXE-Build und GitHub Windows EXE Test-Build erfolgreich.
+
+- Gemeinsamer Meldedialog in den drei Anwenderprogrammen mit GitHub-Issue-Vorlage und privater Support-E-Mail; Programmversion, Branch, Commit, Windows- und registrierte SignumNext-Version werden automatisch in die E-Mail übernommen. Datenschutz-Hinweise und zweisprachige Dokumentation ergänzt. Praxistest mit Brave und Gmail erfolgreich.
+- Automatisierte Tests für Registry-Abfrage, Fehlerfälle und Mailto-Kodierung ergänzt.
+
+- Manueller Windows-Beta-Release-Workflow für externe Tests mit automatisierter Prüfung, temporärer Beta-Version, Quellcommit-Zuordnung und separater Veröffentlichung als Pre-Release. Ablauf und ausstehender erster Praxistest in `docs/beta-release.md` dokumentiert.
+
 ## [2.3.1] – Release (2026-12-11)
 
 - Textfinder: Ganzwortgrenzen bei Suchbegriffen mit Satzzeichen sowie bei einzelnen Zeichen in UTF-16LE und bekannten Glyphenstrukturen korrigiert.

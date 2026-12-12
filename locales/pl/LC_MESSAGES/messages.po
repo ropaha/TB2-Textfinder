@@ -1617,3 +1617,72 @@ msgstr "Niezapisane zmiany"
 #: tb2/settings_dialog.py:106
 msgid "Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"
 msgstr "Czy na pewno nie chcesz zapisać zmian?"
+
+#: tb2/directory_validation.py:30
+#, python-brace-format
+msgid "Ungültiger Signum-Stammordner. Fehlende Unterverzeichnisse: {folders}"
+msgstr "Nieprawidłowy katalog główny Signum. Brakujące podkatalogi: {folders}"
+
+#: tb2/directory_validation.py:35
+msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
+msgstr "Wybierz katalog TBL lub jeden z jego podkatalogów."
+
+#: tb2/settings_dialog.py:90
+msgid "Ressourcen beim Programmstart überprüfen"
+msgstr "Sprawdzaj zasoby podczas uruchamiania programu"
+
+#: tb2/settings_dialog.py:91
+msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
+msgstr "Po wyłączeniu sprawdzania nowe, zmienione lub usunięte zasoby mogą nie zostać uwzględnione."
+
+#: tb2/settings_dialog.py:98
+msgid "Bitte zuerst den Signum-Ordner speichern."
+msgstr "Najpierw zapisz folder Signum."
+
+#: tb2/settings_dialog.py:105
+msgid "Ressourcenkatalog neu erstellt."
+msgstr "Katalog zasobów utworzono ponownie."
+
+#: tb2/settings_dialog.py:107
+msgid "Ressourcenkatalog neu erstellen"
+msgstr "Utwórz ponownie katalog zasobów"
+
+#: tb2/resource_notice.py:14
+msgid "Automatische Ressourcenprüfung deaktiviert"
+msgstr "Automatyczna kontrola zasobów wyłączona"
+
+msgid "Alle aufklappen"
+msgstr "Rozwiń wszystko"
+
+msgid "Alle zuklappen"
+msgstr "Zwiń wszystko"
+
+msgid "Fehler melden …"
+msgstr "Zgłoś błąd …"
+
+msgid "Beschreibe den Fehler und das erwartete Ergebnis."
+msgstr "Opisz błąd i oczekiwany wynik."
+
+msgid "Bei Erkennungsfehlern: TB2-/TBL-Datei und aus Signum exportierte LST-Datei privat per E-Mail senden."
+msgstr "W przypadku błędów rozpoznawania: wyślij prywatnie e-mailem plik TB2/TBL i plik LST wyeksportowany z Signum."
+
+msgid "Keine vertraulichen Dateien öffentlich anhängen."
+msgstr "Nie załączaj publicznie poufnych plików."
+
+msgid "GitHub-Issue öffnen"
+msgstr "Otwórz zgłoszenie GitHub"
+
+msgid "E-Mail schreiben"
+msgstr "Napisz e-mail"
+
+msgid "Fehlerbeschreibung:"
+msgstr "Opis błędu:"
+
+msgid "Erwartetes Ergebnis:"
+msgstr "Oczekiwany wynik:"
+
+msgid "Tatsächliches Ergebnis:"
+msgstr "Rzeczywisty wynik:"
+
+msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
+msgstr "W przypadku błędów rozpoznawania dołącz ręcznie pliki TB2/TBL i LST."

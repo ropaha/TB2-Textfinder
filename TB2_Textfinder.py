@@ -12,11 +12,13 @@ import os
 import queue
 import threading
 from time import perf_counter
+from tb2.directory_validation import validate_directory
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.settings_dialog import show_settings
+from tb2.resource_notice import ResourceNotice
 from tb2.formatting import format_number
 from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
@@ -160,6 +162,8 @@ class App(tk.Tk):
         self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
         self.settings_button.pack(side="right", padx=(0, 8))
         self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
+        self.resource_notice = ResourceNotice(footer)
+        self.language_bindings.bind(self.resource_notice.refresh)
 
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(9, weight=1)
@@ -171,6 +175,7 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
+        self.resource_notice.refresh()
         if "last_folder" in changes:
             self.folder_var.set(changes["last_folder"])
         self.recursive_var.set(load_option("recursive", True))
@@ -194,7 +199,7 @@ class App(tk.Tk):
 
     def choose_folder(self):
         folder = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder_var.get() or None)
-        if folder:
+        if folder and validate_directory(self, folder, "last_folder"):
             self.folder_var.set(folder)
             remember_last_folder(folder)
 
@@ -240,6 +245,8 @@ class App(tk.Tk):
         term = self.term_var.get().strip()
         if not folder_text or not Path(folder_text).is_dir():
             messagebox.showwarning(tr("Ordner fehlt"), tr("Bitte einen gültigen Ordner auswählen."))
+            return
+        if not validate_directory(self, folder_text, "last_folder"):
             return
         if not term:
             messagebox.showwarning(tr("Suchtext fehlt"), tr("Bitte einen Suchtext eingeben."))
@@ -512,4 +519,7 @@ class App(tk.Tk):
 if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
-    App().mainloop()
+    from tb2.resource_startup import startup_resources
+    app = App()
+    startup_resources(app)
+    app.mainloop()

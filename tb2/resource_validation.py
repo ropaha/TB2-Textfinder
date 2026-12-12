@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import ntpath
+from tb2.version import RESOURCE_SCHEMA_VERSION
 
 from tb2.resource_paths import (
     CATALOG_EXTENSIONS, FONT_EXTENSIONS, RESOURCE_SUFFIX_PATTERN, classify_resource_name,
@@ -123,7 +124,7 @@ class ResourceIndex:
         self.entries = {}
         self.digest = None
         self.complete = False
-        if not isinstance(catalog, dict) or catalog.get("schema") != 2:
+        if not isinstance(catalog, dict) or catalog.get("schema") != RESOURCE_SCHEMA_VERSION:
             return
         groups = catalog.get("resources")
         if not isinstance(groups, dict):

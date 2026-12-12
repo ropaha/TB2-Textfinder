@@ -1617,3 +1617,72 @@ msgstr "Ikke-gemte ændringer"
 #: tb2/settings_dialog.py:106
 msgid "Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"
 msgstr "Er du sikker på, at du ikke vil gemme ændringerne?"
+
+#: tb2/directory_validation.py:30
+#, python-brace-format
+msgid "Ungültiger Signum-Stammordner. Fehlende Unterverzeichnisse: {folders}"
+msgstr "Ugyldig Signum-rodmappe. Manglende undermapper: {folders}"
+
+#: tb2/directory_validation.py:35
+msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
+msgstr "Vælg en TBL-mappe eller en af dens undermapper."
+
+#: tb2/settings_dialog.py:90
+msgid "Ressourcen beim Programmstart überprüfen"
+msgstr "Kontrollér ressourcer ved programstart"
+
+#: tb2/settings_dialog.py:91
+msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
+msgstr "Når kontrollen er deaktiveret, kan nye, ændrede eller fjernede ressourcer blive overset."
+
+#: tb2/settings_dialog.py:98
+msgid "Bitte zuerst den Signum-Ordner speichern."
+msgstr "Gem først Signum-mappen."
+
+#: tb2/settings_dialog.py:105
+msgid "Ressourcenkatalog neu erstellt."
+msgstr "Ressourcekataloget er genoprettet."
+
+#: tb2/settings_dialog.py:107
+msgid "Ressourcenkatalog neu erstellen"
+msgstr "Genopret ressourcekatalog"
+
+#: tb2/resource_notice.py:14
+msgid "Automatische Ressourcenprüfung deaktiviert"
+msgstr "Automatisk ressourcekontrol deaktiveret"
+
+msgid "Alle aufklappen"
+msgstr "Udvid alle"
+
+msgid "Alle zuklappen"
+msgstr "Skjul alle"
+
+msgid "Fehler melden …"
+msgstr "Rapportér en fejl …"
+
+msgid "Beschreibe den Fehler und das erwartete Ergebnis."
+msgstr "Beskriv fejlen og det forventede resultat."
+
+msgid "Bei Erkennungsfehlern: TB2-/TBL-Datei und aus Signum exportierte LST-Datei privat per E-Mail senden."
+msgstr "Ved genkendelsesfejl: send TB2/TBL-filen og LST-filen eksporteret fra Signum privat via e-mail."
+
+msgid "Keine vertraulichen Dateien öffentlich anhängen."
+msgstr "Vedhæft ikke fortrolige filer offentligt."
+
+msgid "GitHub-Issue öffnen"
+msgstr "Åbn GitHub-issue"
+
+msgid "E-Mail schreiben"
+msgstr "Skriv e-mail"
+
+msgid "Fehlerbeschreibung:"
+msgstr "Fejlbeskrivelse:"
+
+msgid "Erwartetes Ergebnis:"
+msgstr "Forventet resultat:"
+
+msgid "Tatsächliches Ergebnis:"
+msgstr "Faktisk resultat:"
+
+msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
+msgstr "Ved genkendelsesfejl skal TB2/TBL- og LST-filerne vedhæftes manuelt."

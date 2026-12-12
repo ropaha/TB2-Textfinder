@@ -21,6 +21,7 @@ from tb2.resource_catalog_dialog import show_resource_catalog
 from tb2.resource_validation import ResourceIndex
 from tb2.font_repair import font_candidates, repair_target, copy_font, grouped_font_candidates
 from tb2.scanner import discover_files
+from tb2.directory_validation import validate_directory
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
@@ -445,7 +446,7 @@ class App(tk.Tk):
 
     def choose_folder(self):
         folder = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder_var.get() or None)
-        if folder:
+        if folder and validate_directory(self, folder, "last_folder"):
             self.folder_var.set(folder)
             remember_last_folder(folder)
 
@@ -508,6 +509,8 @@ class App(tk.Tk):
         folder_text = self.folder_var.get().strip()
         if not folder_text or not Path(folder_text).is_dir():
             messagebox.showwarning(tr("Ordner fehlt"), tr("Bitte einen gültigen Ordner auswählen."))
+            return
+        if not validate_directory(self, folder_text, "last_folder"):
             return
         if self.scanning:
             return
@@ -1359,4 +1362,7 @@ class App(tk.Tk):
 if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
-    App().mainloop()
+    from tb2.resource_startup import startup_resources
+    app = App()
+    startup_resources(app)
+    app.mainloop()

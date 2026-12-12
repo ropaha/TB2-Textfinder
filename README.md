@@ -4,7 +4,7 @@
 
 Ein kleines Windows-Programm zum Durchsuchen von `.TB2`-Dateien nach Texten, die in unterschiedlichen Signum-/SignumNext-Dateigenerationen gespeichert sein können.
 
-**Aktuelle Version:** 2.3.1. · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
+**Aktueller Entwicklungsstand:** 2.3.2-dev (letztes Release: 2.3.1). · [Änderungsverlauf](CHANGELOG.md) · [English version](README_EN.md)
 
 ![TB2-Textfinder Projektbanner](images/banner.svg)
 
@@ -56,6 +56,30 @@ Die Nutzung künstlicher Intelligenz ist ein bewusster und transparenter Bestand
 ## Einstellungen und Ignorierliste
 
 Unter `%LOCALAPPDATA%\Signum Textfinder` liegen die gemeinsamen Einstellungen (`TB2-Textfinder.json`) und die zentrale Ignorierliste (`TB2-Ignore.json`). Suchordner, Suchoptionen und Exportordner werden gespeichert. Die Ignorierliste enthält absolute Dateipfade und SHA-256-Prüfsummen. Geänderte Dateien werden bei Auffälligkeiten erneut angezeigt. Vorhandene `ignore.txt` werden einmalig übernommen, ohne sie zu verändern oder zu löschen. Die zentrale Liste ist benutzer- und rechnerbezogen.
+
+## Ressourcenkatalog
+
+In **Einstellungen → Verzeichnisse** den Signum-Stammordner auswählen. Dieser muss die Unterordner `TBL`, `FNT`, `STN`, `ORN` und `BAU` enthalten. Der Signum-TBL-Ordner darf auch ein Unterordner innerhalb von `TBL` sein.
+
+Der gemeinsame lokale Katalog `resources.json` unter `%LOCALAPPDATA%\Signum Textfinder` erfasst FNT-, FN2-, FN3-, STN-, ORN- und BAU-Dateien mit relativen Pfaden, Dateigrößen, Änderungszeitpunkten und SHA-256-Prüfsummen.
+
+- Beim Programmstart werden neue, geänderte und entfernte Ressourcen automatisch berücksichtigt. Unveränderte Dateien werden anhand von Pfad, Größe und Änderungszeitpunkt erkannt und nicht erneut gehasht.
+- Ein fehlender oder inkompatibler Katalog wird bei gültigem Stammordner neu aufgebaut, auch wenn die automatische Prüfung deaktiviert ist.
+- Unter **Einstellungen → Ressourcenkatalog** lässt sich die automatische Prüfung deaktivieren. Die drei Anwenderprogramme zeigen dann einen dauerhaften Hinweis an. Änderungen am Ressourcenbestand können bis zur nächsten Aktualisierung unberücksichtigt bleiben.
+- **Ressourcenkatalog neu erstellen** berechnet alle Prüfsummen erneut, unabhängig von der automatischen Prüfung. Änderungen am Stammordner müssen vorher gespeichert werden.
+- Bei längeren automatischen Prüfungen erscheint nach 1,5 Sekunden eine Fortschrittsanzeige. Bei Lesefehlern bleibt der bisherige Katalog erhalten.
+
+Die Ressourcen selbst werden bei der Katalogerstellung nicht verändert. Die internen Entwicklungswerkzeuge behalten ihren eigenen Ressourcendialog für Diagnosezwecke.
+
+## Textcounter: identische Schriften
+
+Der Textcounter fasst eindeutig zugeordnete Signum-Schriften mit identischen SHA-256-Prüfsummen automatisch zusammen, auch wenn ihre Dateinamen oder Verzeichnisse abweichen. Voraussetzung ist ein gültiger Ressourcenkatalog für den eingestellten Signum-Stammordner.
+
+- Der bevorzugte Gruppenname stammt aus der geringsten Verzeichnistiefe; bei gleicher Tiefe werden die Pfadbestandteile alphabetisch verglichen.
+- Gruppen zeigen den Schriftnamen ohne Pfad, sofern dieser eindeutig ist. Bei Namenskonflikten bleiben die Pfade sichtbar.
+- Aufklappen zeigt die tatsächlich gezählten Originalnamen und relativen Pfade mit ihren Zeichenanzahlen. **Alle aufklappen / Alle zuklappen** wechselt zwischen beiden Ansichten.
+- Die Sortierung gilt auch innerhalb jeder Gruppe. Die Gesamtzeichenanzahl bleibt unverändert.
+- Nicht eindeutig zuordenbare Schriften bleiben einzeln; ohne passenden Katalog erfolgt keine Zusammenfassung. Auch nach einem Abbruch bleiben die bisherigen Zählergebnisse sichtbar.
 
 ## Sprachen und Übersetzungen
 
@@ -152,6 +176,20 @@ Die Parser-Tests verwenden künstlich erzeugte Bytefolgen und benötigen keine K
 py -3 -m pip install -r requirements-dev.txt
 py -3 -m pytest -q
 ```
+
+## Fehler melden
+
+Programm- und Erkennungsfehler können über die [GitHub-Issue-Vorlage](https://github.com/ropaha/TB2-Textfinder/issues/new?template=bug_report.yml) gemeldet werden. Ohne GitHub-Konto ist eine Meldung per E-Mail an [textfinder@hagen.me](mailto:textfinder@hagen.me) möglich.
+
+Bitte Programmname, Version (Infofenster), Fehlerbeschreibung, erwartetes und tatsächliches Ergebnis sowie möglichst die Windows- und Signum-Version angeben.
+
+Bei Erkennungsfehlern werden zusätzlich benötigt:
+
+- Die betroffene TB2-/TBL-Datei.
+- Die zugehörige LST-Datei: Vorlage in Signum öffnen und die Textliste aus dem Textdialog als LST-Datei exportieren.
+- Bei Bedarf die betroffenen Schriftdateien (nach Rückfrage).
+
+**Datenschutz:** Diese Dateien nicht öffentlich an ein GitHub-Issue anhängen. Bitte ausschließlich privat per E-Mail senden, gegebenenfalls mit Issue-Nummer. Vor dem Versand prüfen, ob die Weitergabe zulässig ist.
 
 ## Datenschutz
 

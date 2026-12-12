@@ -2,7 +2,7 @@
 
 A small Windows utility for searching text in `.TB2` files from different Signum / SignumNext file-format generations.
 
-**Current version:** 2.3.1
+**Current development version:** 2.3.2-dev (latest release: 2.3.1)
 
 ![TB2-Textfinder project banner](images/banner.svg)
 
@@ -38,6 +38,30 @@ The use of artificial intelligence is a deliberate and transparent part of this 
 - Negative tester: review suspicious files, filter results and export TXT/diagnostic ZIP reports; start with `tools/Start_Negativtester.bat`.
 - Regression tester: create and compare JSON references, including glyph sequence hashes; start with `tools/Start_Regressiontester.bat`.
 - Shared settings and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Textfinder`. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
+
+## Resource catalog
+
+In **Settings → Directories**, select the Signum root folder. It must contain the subfolders `TBL`, `FNT`, `STN`, `ORN` and `BAU`. The Signum TBL folder may also be a subfolder within `TBL`.
+
+The shared local catalog `resources.json` in `%LOCALAPPDATA%\Signum Textfinder` records FNT, FN2, FN3, STN, ORN and BAU files with relative paths, file sizes, modification times and SHA-256 checksums.
+
+- At startup, new, modified and removed resources are detected automatically. Unchanged files are identified by path, size and modification time and are not hashed again.
+- A missing or incompatible catalog is rebuilt when a valid root folder is configured, even if automatic checking is disabled.
+- Automatic checking can be disabled under **Settings → Resource catalog**. All three end-user applications then display a persistent notice. Resource changes may remain undetected until the next refresh.
+- **Rebuild resource catalog** recalculates all checksums regardless of the automatic check setting. Changes to the root folder must be saved first.
+- Automatic checks lasting longer than 1.5 seconds display a progress window. Read errors leave the previous catalog intact.
+
+Catalog creation does not modify the resource files themselves. Internal developer tools retain their own resource dialog for diagnostic purposes.
+
+## Text counter: identical fonts
+
+The text counter automatically groups unambiguously resolved Signum fonts with identical SHA-256 checksums, even if their file names or directories differ. This requires a valid resource catalog for the configured Signum root folder.
+
+- The preferred group name comes from the shallowest directory; ties are resolved by comparing path components alphabetically.
+- Groups display the font name without its path when the name is unique. Paths remain visible when names conflict.
+- Expanding a group reveals the original counted font names and relative paths with their character counts. **Expand all / Collapse all** toggles the groups.
+- Sorting also applies within each group. The total character count remains unchanged.
+- Ambiguous or unresolved fonts remain separate; no grouping takes place without a matching catalog. Partial counts remain visible after cancellation.
 
 ## Languages and translations
 
@@ -129,6 +153,20 @@ The parser tests use synthetic byte sequences and do not require customer data:
 py -3 -m pip install -r requirements-dev.txt
 py -3 -m pytest -q
 ```
+
+## Report a bug
+
+Report application or recognition errors using the [GitHub issue form](https://github.com/ropaha/TB2-Textfinder/issues/new?template=bug_report.yml). If you do not have a GitHub account, email [textfinder@hagen.me](mailto:textfinder@hagen.me).
+
+Include the application name, version (About dialog), description, expected and actual result, and Windows and Signum versions if known.
+
+For recognition errors, also provide:
+
+- The affected TB2/TBL file.
+- Its corresponding LST file: open the design in Signum and export the text list from the text dialog as an LST file.
+- Relevant font files if requested.
+
+**Privacy:** Do not attach these files to a public GitHub issue. Send them privately by email, including the issue number if applicable. Check that you are permitted to share the files before sending them.
 
 ## Privacy
 

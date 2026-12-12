@@ -3,13 +3,15 @@ import threading
 import queue
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-from .resource_catalog import EXTENSIONS, load_catalog, scan_resources, save_catalog
+from tb2.directory_validation import validate_directory
+from .resource_catalog import EXTENSIONS, load_catalog, scan_resources, save_catalog, save_font_catalog
+from .version import RESOURCE_SCHEMA_VERSION
 from .window_position import center_window
 from .i18n import _
 from .formatting import format_datetime, format_number
 from .settings import load_option, remember_directory, load_export_folder, remember_export_folder
 
-def show_resource_catalog(parent):
+def show_resource_catalog(parent, *, analyze_fonts=False):
     existing = getattr(parent, "_resource_dialog", None)
     if existing is not None and existing.winfo_exists():
         existing.lift()
@@ -30,7 +32,7 @@ def show_resource_catalog(parent):
     entry.pack(side="left", fill="x", expand=True)
     def choose():
         folder = filedialog.askdirectory(parent=dialog, title=_("Signum-Ordner …"), initialdir=root.get() or None)
-        if folder:
+        if folder and validate_directory(dialog, folder, "signum_root"):
             root.set(folder)
     choose_button = ttk.Button(row, text=_("Signum-Ordner …"), command=choose)
     choose_button.pack(side="left", padx=(5, 0))
@@ -54,7 +56,7 @@ def show_resource_catalog(parent):
         tree.delete(*tree.get_children())
         for ext in EXTENSIONS:
             entries = data["resources"].get(ext, []) if data else []
-            unique = len({item["sha256"] for item in entries}) if data and data.get("schema") == 2 else "–"
+            unique = len({item["sha256"] for item in entries}) if data and data.get("schema") == RESOURCE_SCHEMA_VERSION else "–"
             tree.insert("", "end", values=(ext, format_number(len(entries)), format_number(unique) if isinstance(unique, int) else unique))
         status.set(_("Katalog: {root}\nStand: {date} | Zugriffsprobleme: {count}").format(
             root=data["resource_root"], date=format_datetime(data["created_at"]), count=format_number(len(data.get("errors", []))))
@@ -70,8 +72,13 @@ def show_resource_catalog(parent):
         progress_updates.put_nowait((done, total))
     def worker(folder):
         try:
-            result = scan_resources(folder, progress=report_progress)
+            fonts = [] if analyze_fonts else None
+            result = scan_resources(folder, progress=report_progress, font_entries=fonts)
+            if result["errors"]:
+                raise OSError("; ".join(result["errors"]))
             save_catalog(result)
+            if fonts is not None:
+                save_font_catalog(result, fonts)
             results.put((result, None))
         except Exception as exc:
             results.put((None, str(exc)))
@@ -104,6 +111,8 @@ def show_resource_catalog(parent):
         nonlocal running
         if not root.get().strip():
             messagebox.showwarning(_("Ressourcenkatalog"), _("Bitte einen Ordner auswählen."), parent=dialog)
+            return
+        if not validate_directory(dialog, root.get(), "signum_root"):
             return
         running = True
         for widget in (entry, choose_button, scan_button, export_button):

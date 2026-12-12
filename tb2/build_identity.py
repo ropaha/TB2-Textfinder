@@ -32,6 +32,8 @@ def identity():
     if commit:
         if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("GITHUB_REF_TYPE") == "branch" and os.environ.get("GITHUB_SHA", "").startswith(commit):
             branch = os.environ.get("GITHUB_REF_NAME") or branch
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            branch = os.environ.get("TB2_BETA_SOURCE_BRANCH") or branch
         return branch or "detached", commit
     try:
         lines = (ROOT / ".git-archive-info").read_text(encoding="utf-8").splitlines()
@@ -47,7 +49,7 @@ def identity():
 
 def window_title(name, version):
     branch, _ = identity()
-    return f"{name} – {version}" + (f" [{branch}]" if version.endswith("-dev") or branch.startswith("release/") else "")
+    return f"{name} – {version}" + (f" [{branch}]" if version.endswith("-dev") or "-beta." in version or branch.startswith("release/") else "")
 
 
 def info_identity():
