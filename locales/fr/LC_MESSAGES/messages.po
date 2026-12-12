@@ -1627,3 +1627,11 @@ msgstr "Dossier racine Signum invalide. Sous-dossiers manquants : {folders}"
 msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
 msgstr "Veuillez sélectionner un dossier TBL ou l’un de ses sous-dossiers."
 
+#: tb2/settings_dialog.py:90
+msgid "Ressourcen beim Programmstart überprüfen"
+msgstr "Vérifier les ressources au démarrage du programme"
+
+#: tb2/settings_dialog.py:91
+msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
+msgstr "Si la vérification est désactivée, les ressources nouvelles, modifiées ou supprimées peuvent ne pas être prises en compte."
+
