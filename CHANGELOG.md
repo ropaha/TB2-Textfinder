@@ -4,7 +4,7 @@ Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier do
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
-## [Unveröffentlicht] – Entwicklungsbranch dev
+## [2.4.0] – Release (2026-12-12)
 
 - Gemeinsame Validierung der Signum-Stamm- und TBL-Ordner bei Auswahl und Verarbeitung.
 - Ressourcenkatalog mit zentraler Schemaversion 3, inkrementeller Aktualisierung anhand von Pfad, Größe und Änderungszeitpunkt sowie vollständigem Neuaufbau bei fehlendem oder inkompatiblem Katalog.
