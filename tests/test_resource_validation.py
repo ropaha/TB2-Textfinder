@@ -1,5 +1,5 @@
 import unittest
-from tb2.resource_catalog import SCHEMA_VERSION
+from tb2.version import RESOURCE_SCHEMA_VERSION
 
 from tb2.resource_validation import ResourceIndex, resource_references
 
@@ -14,7 +14,7 @@ class ResourceValidationTests(unittest.TestCase):
         groups = {ext: [] for ext in ("FNT", "FN2", "FN3", "ORN", "BAU", "STN")}
         groups["ORN"] = [{"name": "rose.orn"}]
         groups["FNT"] = [{"name": "EVA.FNT"}, {"name": "eva.fnt"}]
-        catalog = {"schema": SCHEMA_VERSION, "resources": groups, "errors": []}
+        catalog = {"schema": RESOURCE_SCHEMA_VERSION, "resources": groups, "errors": []}
         data = field(r"C:\STEIN\SIGNUM\ORN\ROSE.ORN") + field(r"FNT\EVA.FNT") + field(r"BAU\MISSING.BAU")
         index = ResourceIndex(catalog)
         self.assertEqual({r["status"] for r in index.check(data)}, {"found", "ambiguous", "not_in_catalog"})
@@ -35,7 +35,7 @@ class ResourceValidationTests(unittest.TestCase):
             {"name": "rose.orn", "path": "ORN/A/rose.orn", "sha256": "a"},
             {"name": "rose.orn", "path": "ORN/B/rose.orn", "sha256": "b"},
         ]
-        index = ResourceIndex({"schema": SCHEMA_VERSION, "resources": groups, "errors": []})
+        index = ResourceIndex({"schema": RESOURCE_SCHEMA_VERSION, "resources": groups, "errors": []})
         self.assertEqual(index.check(field(r"ORN\A\ROSE.ORN"))[0]["status"], "found")
         self.assertEqual(index.check(field(r"ORN\ROSE.ORN"))[0]["status"], "ambiguous")
         groups["ORN"][1]["sha256"] = "a"
@@ -59,7 +59,7 @@ class ResourceValidationTests(unittest.TestCase):
             {"name": "EVA4.FN3", "path": "FNT/Demo-Antiqua/EVA4.FN3", "sha256": "b"},
             {"name": "EVA4P12.FN3", "path": "FNT/ABLAGE/EVA4P12.FN3", "sha256": "c"},
         ]
-        catalog = {"schema": SCHEMA_VERSION, "resources": groups, "errors": []}
+        catalog = {"schema": RESOURCE_SCHEMA_VERSION, "resources": groups, "errors": []}
 
         def check(name):
             raw = name.encode("latin-1")
@@ -93,7 +93,7 @@ class ResourceValidationTests(unittest.TestCase):
             {"name": "EVA4.FN3", "path": "FNT/Signum Standard/EVA4.FN3"},
         ]
         groups["ORN"] = [{"name": "rose.orn"}]
-        index = ResourceIndex({"schema": SCHEMA_VERSION, "resources": groups, "errors": []})
+        index = ResourceIndex({"schema": RESOURCE_SCHEMA_VERSION, "resources": groups, "errors": []})
         refs = index.check(field(r"ORN\ROSE.ORN"), [
             r"DEMO-BANDZUG\G4", r"demo-bandzug\g4",
             r"Signum Standard\EVA4", r"DEMO-ANTIQUA\EVA4", r"TTF\Arial",
@@ -127,5 +127,5 @@ class ResourceValidationTests(unittest.TestCase):
                 self.assertEqual(resource_references(data), [expected])
                 groups = {ext: [] for ext in ("FNT", "FN2", "FN3", "ORN", "BAU", "STN")}
                 groups["ORN"] = [{"name": expected.split("\\")[-1], "path": expected}]
-                index = ResourceIndex({"schema": SCHEMA_VERSION, "resources": groups, "errors": []})
+                index = ResourceIndex({"schema": RESOURCE_SCHEMA_VERSION, "resources": groups, "errors": []})
                 self.assertEqual(index.check(data)[0]["status"], "found")
