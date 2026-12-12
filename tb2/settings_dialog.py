@@ -8,6 +8,7 @@ from tb2.i18n import _, available_languages
 from tb2.settings import dialog_settings, save_options, settings_path
 from tb2.window_position import center_window
 from tb2.app_identity import apply_window_icon
+from tb2.resource_startup import run_resource_refresh
 
 LANGUAGE_NAMES = {
     "de": "Deutsch", "en": "English", "da": "Dansk",
@@ -90,6 +91,21 @@ def show_settings(parent):
     check(resources, 0, "resource_auto_check", _("Ressourcen beim Programmstart überprüfen"))
     ttk.Label(resources, text=_("Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."),
               wraplength=560, justify="left").grid(row=1, column=0, columnspan=3, sticky="w", pady=6)
+
+    def rebuild_catalog():
+        root = original["signum_root"]
+        if variables["signum_root"].get() != root:
+            messagebox.showinfo(_("Ressourcenkatalog"), _("Bitte zuerst den Signum-Ordner speichern."), parent=dialog)
+            return
+        if not root or not validate_directory(dialog, root, "signum_root"):
+            if not root:
+                messagebox.showinfo(_("Ressourcenkatalog"), _("Bitte einen gültigen Ordner auswählen."), parent=dialog)
+            return
+        if run_resource_refresh(dialog, root, force=True):
+            messagebox.showinfo(_("Ressourcenkatalog"), _("Ressourcenkatalog neu erstellt."), parent=dialog)
+
+    ttk.Button(resources, text=_("Ressourcenkatalog neu erstellen"), command=rebuild_catalog).grid(
+        row=2, column=0, columnspan=3, sticky="w", pady=6)
 
     search = tab(_("Suche und Verarbeitung"))
     check(search, 0, "recursive", _("Unterordner einbeziehen"))
