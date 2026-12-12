@@ -1125,12 +1125,15 @@ msgid "Ressourcen überprüfen"
 msgstr ""
 
 #: tb2/resource_catalog_dialog.py:118
+#: tb2/resource_startup.py:58
 msgid "Ressourcendateien werden gesucht …"
 msgstr ""
 
 #: tb2/resource_catalog_dialog.py:103
 #: tb2/resource_catalog_dialog.py:111
 #: tb2/resource_catalog_dialog.py:136
+#: tb2/resource_startup.py:53
+#: tb2/resource_startup.py:84
 msgid "Ressourcenkatalog"
 msgstr ""
 
