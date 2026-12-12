@@ -86,7 +86,7 @@ def startup_resources(parent):
 
     parent.withdraw()
     threading.Thread(target=worker, daemon=True).start()
-    delayed = parent.after(500, show_progress)
+    delayed = parent.after(1500, show_progress)
     parent.after(0, poll)
     try:
         parent.wait_variable(finished)
