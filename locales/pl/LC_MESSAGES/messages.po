@@ -1651,8 +1651,8 @@ msgstr "Utwórz ponownie katalog zasobów"
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Automatyczna kontrola zasobów wyłączona"
 
-msgid "Textcounter"
-msgstr "Textcounter"
+msgid "Alle aufklappen"
+msgstr "Rozwiń wszystko"
 
-msgid "Identische Schriften zusammenfassen"
-msgstr "Scal identyczne czcionki"
+msgid "Alle zuklappen"
+msgstr "Zwiń wszystko"
