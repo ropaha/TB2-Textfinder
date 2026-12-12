@@ -60,12 +60,12 @@ msgstr ""
 
 #: TB2_Analyzer.py:329
 #: TB2_Analyzer.py:431
-#: TB2_Textcounter.py:267
-#: TB2_Textcounter.py:267
+#: 
+#: 
 #: TB2_Textfinder.py:227
 #: TB2_Textfinder.py:235
 #: tools/Signum_Regressiontester.py:451
-#: tools/TB2_Negativtester.py:460
+#: tools/TB2_Negativtester.py:460 TB2_Textcounter.py:267 TB2_Textcounter.py:293
 msgid "Abbruch läuft …"
 msgstr ""
 
