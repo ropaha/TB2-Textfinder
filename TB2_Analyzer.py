@@ -434,4 +434,7 @@ if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
     configure_app_identity("Signum.Analyzer")
-    App().mainloop()
+    from tb2.resource_startup import startup_resources
+    app = App()
+    startup_resources(app)
+    app.mainloop()
