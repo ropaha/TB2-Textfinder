@@ -455,6 +455,8 @@ class App(tk.Tk):
         if not self.rootdir.get().strip() or not Path(self.rootdir.get()).is_dir():
             messagebox.showerror(tr("Ordner"), tr("Gültigen Quellordner wählen."))
             return
+        if not validate_directory(self, self.rootdir.get().strip(), "last_folder"):
+            return
         root = Path(self.rootdir.get()).resolve()
         mode = self.mode.get()
         remember_last_folder(root)
