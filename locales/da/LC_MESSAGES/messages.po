@@ -1674,3 +1674,15 @@ msgstr "Åbn GitHub-issue"
 
 msgid "E-Mail schreiben"
 msgstr "Skriv e-mail"
+
+msgid "Fehlerbeschreibung:"
+msgstr "Fejlbeskrivelse:"
+
+msgid "Erwartetes Ergebnis:"
+msgstr "Forventet resultat:"
+
+msgid "Tatsächliches Ergebnis:"
+msgstr "Faktisk resultat:"
+
+msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
+msgstr "Ved genkendelsesfejl skal TB2/TBL- og LST-filerne vedhæftes manuelt."
