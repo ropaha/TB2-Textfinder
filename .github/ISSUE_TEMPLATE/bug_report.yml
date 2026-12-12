@@ -1,0 +1,50 @@
+name: Fehler melden / Report a bug
+description: Programmfehler oder Erkennungsprobleme melden / Report application or recognition errors
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Datenschutz / Privacy:** Bitte keine TB2-, TBL-, LST- oder Schriftdateien öffentlich anhängen. / Do not attach TB2, TBL, LST or font files publicly.
+        Sende benötigte Dateien privat an **textfinder@hagen.me** und nenne die Issue-Nummer. / Send required files privately to this address and include the issue number.
+  - type: dropdown
+    id: program
+    attributes:
+      label: Programm / Application
+      options:
+        - Textfinder
+        - Textcounter
+        - Signum Analyzer
+        - Other / Sonstiges
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Programmversion / Application version
+      description: Aus dem Infofenster / From the About dialog
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows- und Signum-Version / Windows and Signum version
+  - type: textarea
+    id: description
+    attributes:
+      label: Fehlerbeschreibung / Description
+      description: Schritte, erwartetes und tatsächliches Ergebnis / Steps, expected and actual result
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        Bei Erkennungsfehlern werden die betroffene TB2-/TBL-Datei und die zugehörige, aus dem Signum-Textdialog exportierte LST-Datei benötigt. Schriftdateien können bei Bedarf angefordert werden.
+        For recognition errors, the affected TB2/TBL file and its LST file exported from the Signum text dialog are required. Font files may be requested if needed.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Datenschutz / Privacy
+      options:
+        - label: Ich habe keine vertraulichen Dateien oder personenbezogenen Daten öffentlich beigefügt. / I have not publicly included confidential files or personal data.
+          required: true
