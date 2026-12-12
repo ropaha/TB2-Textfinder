@@ -15,7 +15,7 @@ from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
 from tb2.resource_notice import ResourceNotice
 from tb2.resource_catalog import load_catalog
-from tb2.font_consolidation import group_fonts
+from tb2.font_consolidation import group_fonts, group_labels
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
@@ -222,14 +222,15 @@ class App(tk.Tk):
         self.refresh_group_button()
 
     def render_results(self):
-        opened = {self.tree.item(item, "text") for item in self.tree.get_children()
+        opened = {item for item in self.tree.get_children()
                   if self.tree.item(item, "open")}
         for item in self.tree.get_children():
             self.tree.delete(item)
         if not self.has_results:
             return
         groups = self.display_groups()
-        rows = sorted(groups.items(), key=lambda x: x[0].casefold())
+        labels = group_labels(groups)
+        rows = sorted(groups.items(), key=lambda x: (labels[x[0]].casefold(), x[0].casefold()))
         if self.sort_column == "count":
             rows.sort(key=lambda x: sum(x[1].values()), reverse=self.sort_descending)
         elif self.sort_descending:
@@ -238,8 +239,8 @@ class App(tk.Tk):
                          values=(format_number(sum(self.result_counts.values())),), tags=("row_total",))
         for index, (font, members) in enumerate(rows):
             tags = row_tags(index)
-            parent = self.tree.insert("", "end", text=font,
-                values=(format_number(sum(members.values())),), tags=tags, open=font in opened)
+            parent = self.tree.insert("", "end", iid="font:" + font, text=labels[font],
+                values=(format_number(sum(members.values())),), tags=tags, open=("font:" + font) in opened)
             if len(members) > 1 or font not in members:
                 for name, count in sorted(members.items(), key=lambda x: x[0].casefold()):
                     self.tree.insert(parent, "end", text=name, values=(format_number(count),), tags=tags)
