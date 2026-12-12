@@ -24,6 +24,15 @@ def startup_resources(parent):
         if previous is not None and previous["resource_root"] == str(Path(root).resolve()):
             return
 
+    parent.withdraw()
+    try:
+        run_resource_refresh(parent, root)
+    finally:
+        parent.deiconify()
+
+
+def run_resource_refresh(parent, root, *, force=False):
+    previous_grab = parent.grab_current()
     results = queue.Queue()
     progress = queue.Queue(maxsize=1)
     finished = tk.BooleanVar(parent, value=False)
@@ -40,7 +49,7 @@ def startup_resources(parent):
 
     def worker():
         try:
-            refresh_catalog(root, progress=report)
+            refresh_catalog(root, progress=report, force=force)
             results.put(None)
         except Exception as exc:
             results.put(str(exc))
@@ -80,16 +89,19 @@ def startup_resources(parent):
         if dialog is not None:
             bar.stop()
             dialog.destroy()
+        if previous_grab is not None:
+            previous_grab.grab_set()
         if error is not None:
             messagebox.showerror(_("Ressourcenkatalog"), error, parent=parent)
+        outcome.append(error is None)
         finished.set(True)
 
-    parent.withdraw()
+    outcome = []
     threading.Thread(target=worker, daemon=True).start()
-    delayed = parent.after(1500, show_progress)
+    delayed = parent.after(0 if force else 1500, show_progress)
     parent.after(0, poll)
     try:
         parent.wait_variable(finished)
     finally:
         parent.after_cancel(delayed)
-        parent.deiconify()
+    return outcome[0]
