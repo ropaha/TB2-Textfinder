@@ -1651,8 +1651,8 @@ msgstr "Genopret ressourcekatalog"
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Automatisk ressourcekontrol deaktiveret"
 
-msgid "Textcounter"
-msgstr "Textcounter"
+msgid "Alle aufklappen"
+msgstr "Udvid alle"
 
-msgid "Identische Schriften zusammenfassen"
-msgstr "Saml identiske skrifttyper"
+msgid "Alle zuklappen"
+msgstr "Skjul alle"
