@@ -1651,8 +1651,8 @@ msgstr "Ricrea catalogo delle risorse"
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Controllo automatico delle risorse disattivato"
 
-msgid "Textcounter"
-msgstr "Textcounter"
+msgid "Alle aufklappen"
+msgstr "Espandi tutto"
 
-msgid "Identische Schriften zusammenfassen"
-msgstr "Raggruppa i caratteri identici"
+msgid "Alle zuklappen"
+msgstr "Comprimi tutto"
