@@ -14,6 +14,8 @@ from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
 from tb2.resource_notice import ResourceNotice
+from tb2.resource_catalog import load_catalog
+from tb2.font_consolidation import consolidate_fonts
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
@@ -90,7 +92,8 @@ class App(tk.Tk):
         self.recursive.set(load_option("recursive", True))
         if language_changed:
             self.update_sort_headings()
-            self.render_results()
+        self.render_results()
+        self.status_localized.refresh()
 
     def __init__(self):
         configure_app_identity("ropaha.SignumTextcounter")
@@ -188,12 +191,21 @@ class App(tk.Tk):
         self.update_sort_headings()
         self.render_results()
 
+    def display_counts(self):
+        if not load_option("counter_consolidate_fonts", False):
+            return self.result_counts
+        catalog = load_catalog()
+        root = load_option("signum_root", "")
+        if not catalog or not root or Path(catalog["resource_root"]) != Path(root):
+            return self.result_counts
+        return consolidate_fonts(self.result_counts, catalog)
+
     def render_results(self):
         for item in self.tree.get_children():
             self.tree.delete(item)
         if not self.has_results:
             return
-        rows = sorted(self.result_counts.items(), key=lambda x: x[0].casefold())
+        rows = sorted(self.display_counts().items(), key=lambda x: x[0].casefold())
         if self.sort_column == "count":
             rows.sort(key=lambda x: x[1], reverse=self.sort_descending)
         elif self.sort_descending:
@@ -281,7 +293,7 @@ class App(tk.Tk):
                     self.render_results()
                     self.status_localized.set(lambda cancelled=cancelled, files=files, counts=counts, total=total, elapsed=elapsed: tr("{state}: {files} Dateien | {fonts} Schriftarten | {characters} Zeichen | Dauer: {duration} s").format(
                         state=tr("Abgebrochen") if cancelled else tr("Fertig"), files=format_number(files),
-                        fonts=format_number(len(counts)), characters=format_number(total), duration=format_number(elapsed, 2)))
+                        fonts=format_number(len(self.display_counts())), characters=format_number(total), duration=format_number(elapsed, 2)))
                     self.summary_localized.set(lambda lines=lines, uncertain=uncertain, errors=errors: tr("{lines} erkannte Zeilen | {uncertain} unsichere Dateien | {errors} Dateifehler | {issues} Fehlermeldungen. Ergebnis möglicherweise unvollständig.").format(
                         lines=format_number(lines), uncertain=format_number(uncertain), errors=format_number(errors),
                         issues=format_number(len(self.access_issues))))
