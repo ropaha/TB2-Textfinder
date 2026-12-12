@@ -51,6 +51,10 @@ def show_info(parent, app_title, help_content, *, compact=False):
                command=lambda: webbrowser.open(PROJECT_URL)).pack(side="left", padx=(8, 0))
     ttk.Button(buttons, text=_("MIT-Lizenz"),
                command=lambda: show_license(dialog, app_title)).pack(side="left", padx=(8, 0))
+    if app_title in ("Signum Textfinder", "Signum Textcounter", "Signum Analyzer"):
+        from tb2.error_reporting import show_error_report
+        ttk.Button(buttons, text=_("Fehler melden …"),
+                   command=lambda: show_error_report(dialog)).pack(side="left", padx=(8, 0))
     ttk.Button(buttons, text=_("Schließen"), command=dialog.destroy).pack(side="right")
 
 def show_changelog(parent, app_title):
