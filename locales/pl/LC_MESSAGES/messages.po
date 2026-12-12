@@ -1627,3 +1627,11 @@ msgstr "Nieprawidłowy katalog główny Signum. Brakujące podkatalogi: {folders
 msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
 msgstr "Wybierz katalog TBL lub jeden z jego podkatalogów."
 
+#: tb2/settings_dialog.py:90
+msgid "Ressourcen beim Programmstart überprüfen"
+msgstr "Sprawdzaj zasoby podczas uruchamiania programu"
+
+#: tb2/settings_dialog.py:91
+msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
+msgstr "Po wyłączeniu sprawdzania nowe, zmienione lub usunięte zasoby mogą nie zostać uwzględnione."
+
