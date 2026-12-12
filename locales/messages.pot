@@ -200,7 +200,7 @@ msgstr ""
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:136
+#: tb2/resource_catalog_dialog.py:138
 msgid "Bitte die Erfassung abwarten."
 msgstr ""
 
@@ -212,7 +212,7 @@ msgstr ""
 msgid "Bitte einen Kandidaten auswählen."
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:111
+#: tb2/resource_catalog_dialog.py:113
 msgid "Bitte einen Ordner auswählen."
 msgstr ""
 
@@ -506,7 +506,7 @@ msgstr ""
 msgid "Ersatzschrift auswählen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:133
+#: tb2/resource_catalog_dialog.py:135
 msgid "Export"
 msgstr ""
 
@@ -713,7 +713,7 @@ msgstr ""
 msgid "Kandidatenpfad"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:141
+#: tb2/resource_catalog_dialog.py:143
 msgid "Katalog exportieren …"
 msgstr ""
 
@@ -1056,7 +1056,7 @@ msgstr ""
 msgid "Prüfstatus"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:89
+#: tb2/resource_catalog_dialog.py:91
 #, python-brace-format
 msgid "Prüfsummen: {done} / {total}"
 msgstr ""
@@ -1129,7 +1129,7 @@ msgstr ""
 msgid "Ressourcen beim Programmstart überprüfen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:139
+#: tb2/resource_catalog_dialog.py:141
 msgid "Ressourcen erfassen"
 msgstr ""
 
@@ -1137,14 +1137,14 @@ msgstr ""
 msgid "Ressourcen überprüfen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:118
+#: tb2/resource_catalog_dialog.py:120
 #: tb2/resource_startup.py:67
 msgid "Ressourcendateien werden gesucht …"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:103
-#: tb2/resource_catalog_dialog.py:111
-#: tb2/resource_catalog_dialog.py:136
+#: tb2/resource_catalog_dialog.py:105
+#: tb2/resource_catalog_dialog.py:113
+#: tb2/resource_catalog_dialog.py:138
 #: tb2/resource_startup.py:62
 #: tb2/resource_startup.py:95
 #: tb2/settings_dialog.py:90
@@ -1189,7 +1189,7 @@ msgstr ""
 #: tb2/dialogs.py:76
 #: tb2/dialogs.py:96
 #: tb2/dialogs.py:119
-#: tb2/resource_catalog_dialog.py:143
+#: tb2/resource_catalog_dialog.py:145
 #: tools/Signum_Regressiontester.py:371
 #: tools/Signum_Regressiontester.py:404
 #: tools/TB2_Negativtester.py:968
