@@ -1651,8 +1651,8 @@ msgstr "Rebuild resource catalog"
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Automatic resource check disabled"
 
-msgid "Textcounter"
-msgstr "Textcounter"
+msgid "Alle aufklappen"
+msgstr "Expand all"
 
-msgid "Identische Schriften zusammenfassen"
-msgstr "Consolidate identical fonts"
+msgid "Alle zuklappen"
+msgstr "Collapse all"
