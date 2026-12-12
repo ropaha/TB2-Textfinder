@@ -1656,3 +1656,21 @@ msgstr "Alles uitklappen"
 
 msgid "Alle zuklappen"
 msgstr "Alles inklappen"
+
+msgid "Fehler melden …"
+msgstr "Fout melden …"
+
+msgid "Beschreibe den Fehler und das erwartete Ergebnis."
+msgstr "Beschrijf de fout en het verwachte resultaat."
+
+msgid "Bei Erkennungsfehlern: TB2-/TBL-Datei und aus Signum exportierte LST-Datei privat per E-Mail senden."
+msgstr "Bij herkenningsfouten: stuur het TB2/TBL-bestand en het uit Signum geëxporteerde LST-bestand privé per e-mail."
+
+msgid "Keine vertraulichen Dateien öffentlich anhängen."
+msgstr "Voeg geen vertrouwelijke bestanden openbaar toe."
+
+msgid "GitHub-Issue öffnen"
+msgstr "GitHub-issue openen"
+
+msgid "E-Mail schreiben"
+msgstr "E-mail schrijven"
