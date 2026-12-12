@@ -90,6 +90,8 @@ class App(tk.Tk):
                 if isinstance(child, tk.Toplevel):
                     child.destroy()
         self.recursive.set(load_option("recursive", True))
+        if "counter_consolidate_fonts" in changes:
+            self.consolidate_fonts.set(changes["counter_consolidate_fonts"])
         if language_changed:
             self.update_sort_headings()
         self.render_results()
@@ -106,6 +108,7 @@ class App(tk.Tk):
         self.geometry("{}x{}".format(*self.minsize()))
         self.folder = tk.StringVar(value=load_last_folder())
         self.recursive = tk.BooleanVar(value=load_option("recursive", True))
+        self.consolidate_fonts = tk.BooleanVar(value=load_option("counter_consolidate_fonts", False))
         bind_option(self.recursive, "recursive")
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Bereit. Ordner auswählen und Zählung starten."))
         self.status = self.status_localized.variable
@@ -132,6 +135,10 @@ class App(tk.Tk):
         self.button.pack(side="left")
         self.clear_button = self._localized(ttk.Button, actions, text=lambda: tr("Leeren"), command=self.clear, state="disabled")
         self.clear_button.pack(side="left", padx=8)
+        self.consolidate_button = self._localized(ttk.Checkbutton, actions,
+            text=lambda: tr("Identische Schriften zusammenfassen"),
+            variable=self.consolidate_fonts, command=self.refresh_display)
+        self.consolidate_button.pack(side="left", padx=(0, 8))
         self.issues_button = self._localized(ttk.Button, actions, text=lambda: tr("Zugriffsprobleme"), command=self.show_access_issues, state="disabled")
         
         self.progress = ttk.Progressbar(frame, mode="determinate")
@@ -191,8 +198,12 @@ class App(tk.Tk):
         self.update_sort_headings()
         self.render_results()
 
+    def refresh_display(self):
+        self.render_results()
+        self.status_localized.refresh()
+
     def display_counts(self):
-        if not load_option("counter_consolidate_fonts", False):
+        if not self.consolidate_fonts.get():
             return self.result_counts
         catalog = load_catalog()
         root = load_option("signum_root", "")
@@ -247,7 +258,7 @@ class App(tk.Tk):
         self.running = True
         self.stop.clear()
         self.button.configure(text=tr("Abbrechen"))
-        set_widget_state((self.entry, self.choose_button, self.settings_button), "disabled")
+        set_widget_state((self.entry, self.choose_button, self.settings_button, self.consolidate_button), "disabled")
         self.status_localized.set(lambda: tr("Dateien werden ermittelt …"))
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
@@ -307,7 +318,7 @@ class App(tk.Tk):
                         self.issues_button.pack(side="left")
                     else:
                         self.issues_button.pack_forget()
-                    set_widget_state((self.entry, self.choose_button, self.settings_button), "normal")
+                    set_widget_state((self.entry, self.choose_button, self.settings_button, self.consolidate_button), "normal")
                     self.update_button()
         except queue.Empty:
             pass
