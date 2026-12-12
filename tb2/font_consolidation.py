@@ -37,3 +37,17 @@ def group_fonts(counts, catalog):
 
 def consolidate_fonts(counts, catalog):
     return {font: sum(members.values()) for font, members in group_fonts(counts, catalog).items()}
+
+
+def group_labels(groups):
+    """Shorten expandable group labels only when the basename is unique."""
+    basenames = defaultdict(list)
+    for font in groups:
+        basenames[ntpath.basename(font).casefold()].append(font)
+    return {
+        font: ntpath.basename(font)
+        if (len(members) > 1 or font not in members)
+        and len(basenames[ntpath.basename(font).casefold()]) == 1
+        else font
+        for font, members in groups.items()
+    }
