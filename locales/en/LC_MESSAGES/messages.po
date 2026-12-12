@@ -1647,3 +1647,6 @@ msgstr "Resource catalog rebuilt."
 msgid "Ressourcenkatalog neu erstellen"
 msgstr "Rebuild resource catalog"
 
+#: tb2/resource_notice.py:14
+msgid "Automatische Ressourcenprüfung deaktiviert"
+msgstr "Automatic resource check disabled"
