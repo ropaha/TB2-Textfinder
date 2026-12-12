@@ -1635,3 +1635,15 @@ msgstr "Kontrollér ressourcer ved programstart"
 msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
 msgstr "Når kontrollen er deaktiveret, kan nye, ændrede eller fjernede ressourcer blive overset."
 
+#: tb2/settings_dialog.py:98
+msgid "Bitte zuerst den Signum-Ordner speichern."
+msgstr "Gem først Signum-mappen."
+
+#: tb2/settings_dialog.py:105
+msgid "Ressourcenkatalog neu erstellt."
+msgstr "Ressourcekataloget er genoprettet."
+
+#: tb2/settings_dialog.py:107
+msgid "Ressourcenkatalog neu erstellen"
+msgstr "Genopret ressourcekatalog"
+
