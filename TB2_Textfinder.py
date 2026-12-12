@@ -18,6 +18,7 @@ from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
 from tb2.settings_dialog import show_settings
+from tb2.resource_notice import ResourceNotice
 from tb2.formatting import format_number
 from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
@@ -161,6 +162,8 @@ class App(tk.Tk):
         self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
         self.settings_button.pack(side="right", padx=(0, 8))
         self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
+        self.resource_notice = ResourceNotice(footer)
+        self.language_bindings.bind(self.resource_notice.refresh)
 
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(9, weight=1)
@@ -172,6 +175,7 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
+        self.resource_notice.refresh()
         if "last_folder" in changes:
             self.folder_var.set(changes["last_folder"])
         self.recursive_var.set(load_option("recursive", True))
