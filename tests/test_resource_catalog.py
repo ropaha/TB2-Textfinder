@@ -63,6 +63,16 @@ class ResourceCatalogTests(unittest.TestCase):
                 self.assertEqual(refresh_catalog(root, path=path)["schema"], RESOURCE_SCHEMA_VERSION)
                 self.assertEqual(digest.call_count, 3)
 
+    def test_forced_refresh_rehashes_unchanged_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "resources.json"
+            (root / "dummy.ORN").write_bytes(b"test")
+            refresh_catalog(root, path=path)
+            with patch("tb2.resource_catalog.hashlib.sha256", wraps=hashlib.sha256) as digest:
+                refresh_catalog(root, path=path, force=True)
+                self.assertEqual(digest.call_count, 1)
+
     def test_failed_refresh_preserves_catalog(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
