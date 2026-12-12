@@ -1627,3 +1627,11 @@ msgstr "Ugyldig Signum-rodmappe. Manglende undermapper: {folders}"
 msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
 msgstr "Vælg en TBL-mappe eller en af dens undermapper."
 
+#: tb2/settings_dialog.py:90
+msgid "Ressourcen beim Programmstart überprüfen"
+msgstr "Kontrollér ressourcer ved programstart"
+
+#: tb2/settings_dialog.py:91
+msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
+msgstr "Når kontrollen er deaktiveret, kan nye, ændrede eller fjernede ressourcer blive overset."
+
