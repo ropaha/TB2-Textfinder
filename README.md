@@ -177,6 +177,20 @@ py -3 -m pip install -r requirements-dev.txt
 py -3 -m pytest -q
 ```
 
+## Fehler melden
+
+Programm- und Erkennungsfehler können über die [GitHub-Issue-Vorlage](https://github.com/ropaha/TB2-Textfinder/issues/new?template=bug_report.yml) gemeldet werden. Ohne GitHub-Konto ist eine Meldung per E-Mail an [textfinder@hagen.me](mailto:textfinder@hagen.me) möglich.
+
+Bitte Programmname, Version (Infofenster), Fehlerbeschreibung, erwartetes und tatsächliches Ergebnis sowie möglichst die Windows- und Signum-Version angeben.
+
+Bei Erkennungsfehlern werden zusätzlich benötigt:
+
+- Die betroffene TB2-/TBL-Datei.
+- Die zugehörige LST-Datei: Vorlage in Signum öffnen und die Textliste aus dem Textdialog als LST-Datei exportieren.
+- Bei Bedarf die betroffenen Schriftdateien (nach Rückfrage).
+
+**Datenschutz:** Diese Dateien nicht öffentlich an ein GitHub-Issue anhängen. Bitte ausschließlich privat per E-Mail senden, gegebenenfalls mit Issue-Nummer. Vor dem Versand prüfen, ob die Weitergabe zulässig ist.
+
 ## Datenschutz
 
 Die Suche läuft lokal auf dem Rechner. Das Programm lädt keine TB2-Dateien hoch und verändert sie nicht. Vor dem Teilen von Beispieldateien bitte prüfen, ob diese Kunden- oder andere vertrauliche Daten enthalten.
