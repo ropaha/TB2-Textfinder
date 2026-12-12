@@ -242,7 +242,12 @@ class App(tk.Tk):
             parent = self.tree.insert("", "end", iid="font:" + font, text=labels[font],
                 values=(format_number(sum(members.values())),), tags=tags, open=("font:" + font) in opened)
             if len(members) > 1 or font not in members:
-                for name, count in sorted(members.items(), key=lambda x: x[0].casefold()):
+                children = sorted(members.items(), key=lambda x: (x[0].casefold(), x[0]))
+                if self.sort_column == "count":
+                    children.sort(key=lambda x: x[1], reverse=self.sort_descending)
+                elif self.sort_descending:
+                    children.reverse()
+                for name, count in children:
                     self.tree.insert(parent, "end", text=name, values=(format_number(count),), tags=tags)
         self.refresh_group_button()
 
