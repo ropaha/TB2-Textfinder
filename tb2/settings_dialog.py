@@ -112,6 +112,9 @@ def show_settings(parent):
     check(search, 1, "whole_word", _("Nur ganze Wörter"))
     check(search, 2, "case_sensitive", _("Groß-/Kleinschreibung beachten"))
 
+    counter = tab(_("Textcounter"))
+    check(counter, 0, "counter_consolidate_fonts", _("Identische Schriften zusammenfassen"))
+
     analyzer = tab(_("Analyzer"))
     check(analyzer, 0, "analyzer_include_ignored", _("Ignorierte Prüffälle berücksichtigen"))
     check(analyzer, 1, "analyzer_resource_enabled", _("Ressourcen überprüfen"))
