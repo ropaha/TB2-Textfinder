@@ -1627,3 +1627,11 @@ msgstr "Cartella principale Signum non valida. Sottocartelle mancanti: {folders}
 msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
 msgstr "Selezionare una cartella TBL o una delle sue sottocartelle."
 
+#: tb2/settings_dialog.py:90
+msgid "Ressourcen beim Programmstart überprüfen"
+msgstr "Verifica le risorse all’avvio del programma"
+
+#: tb2/settings_dialog.py:91
+msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
+msgstr "Se la verifica è disattivata, le risorse nuove, modificate o rimosse potrebbero non essere considerate."
+
