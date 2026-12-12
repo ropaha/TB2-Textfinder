@@ -48,7 +48,7 @@ jobs:
         shell: pwsh
         run: |
           $path = "tb2/version.py"
-          $source = Get-Content $path -Raw
+          $source = (Get-Content $path -Raw) -replace "\r\n", "`n"
           if ($source -notmatch '(?m)^APP_VERSION = "(\d+\.\d+\.\d+)-dev"$') {
             throw "Expected a development version."
           }
