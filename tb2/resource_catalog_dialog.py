@@ -74,6 +74,8 @@ def show_resource_catalog(parent, *, analyze_fonts=False):
         try:
             fonts = [] if analyze_fonts else None
             result = scan_resources(folder, progress=report_progress, font_entries=fonts)
+            if result["errors"]:
+                raise OSError("; ".join(result["errors"]))
             save_catalog(result)
             if fonts is not None:
                 save_font_catalog(result, fonts)
