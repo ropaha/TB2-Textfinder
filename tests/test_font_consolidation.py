@@ -1,4 +1,4 @@
-from tb2.font_consolidation import consolidate_fonts
+from tb2.font_consolidation import consolidate_fonts, group_fonts
 from tb2.resource_catalog import scan_resources
 
 
@@ -29,3 +29,12 @@ def test_ambiguous_names_and_system_fonts(tmp_path):
     assert consolidate_fonts(counts, None) == counts
     data["errors"] = ["read error"]
     assert consolidate_fonts(counts, data) == counts
+
+
+def test_group_members_preserve_original_counts(tmp_path):
+    data = catalog(tmp_path, {"A.FN3": b"a", "SUB/B.FN3": b"a", "C.FN3": b"c"})
+    counts = {"A": 5, "SUB\\B": 7, "C": 3, "UNKNOWN": 0}
+    groups = group_fonts(counts, data)
+    assert groups == {"A": {"A": 5, "SUB\\B": 7}, "C": {"C": 3}, "UNKNOWN": {"UNKNOWN": 0}}
+    assert {name: count for members in groups.values() for name, count in members.items()} == counts
+    assert group_fonts(counts, None) == {name: {name: count} for name, count in counts.items()}
