@@ -132,6 +132,7 @@ SETTINGS_DEFAULTS = {
     "export_folder": "",
     "signum_root": "",
     "resource_auto_check": True,
+    "counter_consolidate_fonts": False,
     "analyzer_include_ignored": False,
     "analyzer_resource_enabled": False,
     "language": "de-DE",
