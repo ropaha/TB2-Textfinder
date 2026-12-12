@@ -1635,3 +1635,15 @@ msgstr "Vérifier les ressources au démarrage du programme"
 msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
 msgstr "Si la vérification est désactivée, les ressources nouvelles, modifiées ou supprimées peuvent ne pas être prises en compte."
 
+#: tb2/settings_dialog.py:98
+msgid "Bitte zuerst den Signum-Ordner speichern."
+msgstr "Veuillez d’abord enregistrer le dossier Signum."
+
+#: tb2/settings_dialog.py:105
+msgid "Ressourcenkatalog neu erstellt."
+msgstr "Catalogue de ressources recréé."
+
+#: tb2/settings_dialog.py:107
+msgid "Ressourcenkatalog neu erstellen"
+msgstr "Recréer le catalogue de ressources"
+
