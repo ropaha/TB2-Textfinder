@@ -1647,3 +1647,6 @@ msgstr "Bronbestandencatalogus opnieuw opgebouwd."
 msgid "Ressourcenkatalog neu erstellen"
 msgstr "Bronbestandencatalogus opnieuw opbouwen"
 
+#: tb2/resource_notice.py:14
+msgid "Automatische Ressourcenprüfung deaktiviert"
+msgstr "Automatische bronbestandscontrole uitgeschakeld"
