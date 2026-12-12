@@ -1651,8 +1651,8 @@ msgstr "Recréer le catalogue de ressources"
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Vérification automatique des ressources désactivée"
 
-msgid "Textcounter"
-msgstr "Textcounter"
+msgid "Alle aufklappen"
+msgstr "Tout développer"
 
-msgid "Identische Schriften zusammenfassen"
-msgstr "Regrouper les polices identiques"
+msgid "Alle zuklappen"
+msgstr "Tout réduire"
