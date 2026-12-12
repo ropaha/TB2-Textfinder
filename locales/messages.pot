@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: TB2_Textfinder.py:375
+#: TB2_Textfinder.py:379
 #, python-brace-format
 msgid " {errors} Datei(en) konnten nicht verarbeitet werden."
 msgstr ""
@@ -33,9 +33,9 @@ msgstr ""
 msgid " | Geprüfte Dokumente: {count}"
 msgstr ""
 
-#: TB2_Analyzer.py:363
-#: TB2_Textcounter.py:233
-#: TB2_Textfinder.py:259
+#: TB2_Analyzer.py:367
+#: TB2_Textcounter.py:237
+#: TB2_Textfinder.py:263
 #: tb2/settings_dialog.py:163
 #: tools/Signum_Regressiontester.py:505
 #: tools/TB2_Negativtester.py:843
@@ -43,14 +43,14 @@ msgstr ""
 msgid "Abbrechen"
 msgstr ""
 
-#: TB2_Textfinder.py:232
+#: TB2_Textfinder.py:236
 #: tools/TB2_Negativtester.py:494
 msgid ""
 "Abbruch angefordert – laufender Verzeichniszugriff bzw. aktuelle Datei "
 "wird abgeschlossen …"
 msgstr ""
 
-#: TB2_Textcounter.py:221
+#: TB2_Textcounter.py:225
 msgid "Abbruch angefordert …"
 msgstr ""
 
@@ -58,22 +58,22 @@ msgstr ""
 msgid "Abbruch angefordert. Nach Ende erneut schließen."
 msgstr ""
 
-#: TB2_Analyzer.py:325
-#: TB2_Analyzer.py:427
-#: TB2_Textcounter.py:220
-#: TB2_Textcounter.py:246
-#: TB2_Textfinder.py:223
-#: TB2_Textfinder.py:231
+#: TB2_Analyzer.py:329
+#: TB2_Analyzer.py:431
+#: TB2_Textcounter.py:224
+#: TB2_Textcounter.py:250
+#: TB2_Textfinder.py:227
+#: TB2_Textfinder.py:235
 #: tools/Signum_Regressiontester.py:451
 #: tools/TB2_Negativtester.py:460
 msgid "Abbruch läuft …"
 msgstr ""
 
-#: TB2_Textcounter.py:279
+#: TB2_Textcounter.py:283
 msgid "Abgebrochen"
 msgstr ""
 
-#: TB2_Textfinder.py:368
+#: TB2_Textfinder.py:372
 #, python-brace-format
 msgid ""
 "Abgebrochen: {processed}/{total} Dateien geprüft, {found} "
@@ -97,7 +97,7 @@ msgstr ""
 msgid "Aktuell"
 msgstr ""
 
-#: TB2_Analyzer.py:206
+#: TB2_Analyzer.py:210
 #: tools/Signum_Regressiontester.py:219
 #: tools/Signum_Regressiontester.py:285
 #: tools/Signum_Regressiontester.py:495
@@ -105,7 +105,7 @@ msgstr ""
 msgid "Alle"
 msgstr ""
 
-#: TB2_Textfinder.py:484
+#: TB2_Textfinder.py:488
 msgid "Alle Dateien"
 msgstr ""
 
@@ -130,33 +130,33 @@ msgstr ""
 msgid "Allgemein"
 msgstr ""
 
-#: TB2_Analyzer.py:399
+#: TB2_Analyzer.py:403
 msgid "Analyse"
 msgstr ""
 
-#: TB2_Analyzer.py:423
+#: TB2_Analyzer.py:427
 msgid "Analyse abbrechen und Programm beenden?"
 msgstr ""
 
-#: TB2_Analyzer.py:398
+#: TB2_Analyzer.py:402
 msgid "Analyse fehlgeschlagen."
 msgstr ""
 
-#: TB2_Analyzer.py:106
-#: TB2_Analyzer.py:396
+#: TB2_Analyzer.py:108
+#: TB2_Analyzer.py:400
 msgid "Analyse starten"
 msgstr ""
 
-#: TB2_Analyzer.py:428
+#: TB2_Analyzer.py:432
 msgid "Analyse wird beendet …"
 msgstr ""
 
-#: TB2_Analyzer.py:389
+#: TB2_Analyzer.py:393
 #, python-brace-format
 msgid "Analysiere {current} / {total} Dateien"
 msgstr ""
 
-#: TB2_Analyzer.py:29
+#: TB2_Analyzer.py:30
 msgid ""
 "Analysiert Signum-Dokumente und verwaltet offene Prüffälle. Quelldateien "
 "werden ausschließlich gelesen. Die Erkennung ist noch nicht vollständig."
@@ -187,16 +187,16 @@ msgstr ""
 msgid "Bereit. Ordner auswählen und Prüfung starten."
 msgstr ""
 
-#: TB2_Textcounter.py:105
-#: TB2_Textcounter.py:212
+#: TB2_Textcounter.py:107
+#: TB2_Textcounter.py:216
 msgid "Bereit. Ordner auswählen und Zählung starten."
 msgstr ""
 
-#: TB2_Textfinder.py:126
+#: TB2_Textfinder.py:127
 msgid "Bereit. Suchtext und Ordner auswählen."
 msgstr ""
 
-#: TB2_Analyzer.py:283
+#: TB2_Analyzer.py:287
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr ""
 
@@ -216,13 +216,13 @@ msgstr ""
 msgid "Bitte einen Ordner auswählen."
 msgstr ""
 
-#: TB2_Textfinder.py:248
+#: TB2_Textfinder.py:252
 msgid "Bitte einen Suchtext eingeben."
 msgstr ""
 
-#: TB2_Analyzer.py:328
-#: TB2_Textcounter.py:224
-#: TB2_Textfinder.py:243
+#: TB2_Analyzer.py:332
+#: TB2_Textcounter.py:228
+#: TB2_Textfinder.py:247
 #: tb2/settings_dialog.py:148
 #: tools/TB2_Negativtester.py:511
 #: tb2/directory_validation.py:38
@@ -230,7 +230,7 @@ msgstr ""
 msgid "Bitte einen gültigen Ordner auswählen."
 msgstr ""
 
-#: TB2_Analyzer.py:343
+#: TB2_Analyzer.py:347
 msgid "Bitte einen gültigen Signum-Stammordner auswählen."
 msgstr ""
 
@@ -254,7 +254,7 @@ msgstr ""
 msgid "Bitte zuerst den Signum-Ordner speichern."
 msgstr ""
 
-#: TB2_Textfinder.py:426
+#: TB2_Textfinder.py:430
 msgid "Bitte zuerst eine Datei in der Trefferliste markieren."
 msgstr ""
 
@@ -276,7 +276,7 @@ msgstr ""
 msgid "Das Öffnen über Dateizuordnung benötigt Windows."
 msgstr ""
 
-#: TB2_Textfinder.py:457
+#: TB2_Textfinder.py:461
 msgid "Das Öffnen über die Dateizuordnung ist nur unter Windows verfügbar."
 msgstr ""
 
@@ -285,16 +285,16 @@ msgstr ""
 msgid "Datei"
 msgstr ""
 
-#: TB2_Textfinder.py:425
+#: TB2_Textfinder.py:429
 msgid "Datei auswählen"
 msgstr ""
 
-#: TB2_Textfinder.py:463
+#: TB2_Textfinder.py:467
 #, python-brace-format
 msgid "Datei geöffnet: {path}"
 msgstr ""
 
-#: TB2_Textfinder.py:466
+#: TB2_Textfinder.py:470
 msgid "Datei konnte nicht geöffnet werden"
 msgstr ""
 
@@ -302,7 +302,7 @@ msgstr ""
 msgid "Datei konnte nicht geöffnet werden."
 msgstr ""
 
-#: TB2_Analyzer.py:274
+#: TB2_Analyzer.py:278
 msgid "Datei konnte nicht geöffnet werden. Bitte Dateizuordnung und Pfad prüfen."
 msgstr ""
 
@@ -314,7 +314,7 @@ msgid ""
 "{path}"
 msgstr ""
 
-#: TB2_Textfinder.py:448
+#: TB2_Textfinder.py:452
 #: tools/TB2_Negativtester.py:1116
 msgid "Datei nicht gefunden"
 msgstr ""
@@ -327,7 +327,7 @@ msgstr ""
 msgid "Datei verändert"
 msgstr ""
 
-#: TB2_Textfinder.py:345
+#: TB2_Textfinder.py:349
 #, python-brace-format
 msgid "Datei {current}/{total}: {filename}"
 msgstr ""
@@ -337,15 +337,15 @@ msgstr ""
 msgid "Datei {current}/{total}: {name}"
 msgstr ""
 
-#: TB2_Textfinder.py:114
+#: TB2_Textfinder.py:115
 #: tb2/analyzer_resource_dialog.py:65
 #: tools/Signum_Regressiontester.py:369
 #: tools/TB2_Negativtester.py:316
 msgid "Datei öffnen"
 msgstr ""
 
-#: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
+#: TB2_Analyzer.py:123
+#: TB2_Analyzer.py:124
 #: tb2/analyzer_resource_dialog.py:39
 #: tools/Signum_Regressiontester.py:386
 msgid "Dateien"
@@ -355,26 +355,26 @@ msgstr ""
 msgid "Dateien im Diagnose-ZIP"
 msgstr ""
 
-#: TB2_Textcounter.py:235
+#: TB2_Textcounter.py:239
 #: tools/Signum_Regressiontester.py:507
 msgid "Dateien werden ermittelt …"
 msgstr ""
 
-#: TB2_Analyzer.py:364
+#: TB2_Analyzer.py:368
 msgid "Dateien werden gesucht …"
 msgstr ""
 
-#: TB2_Analyzer.py:114
+#: TB2_Analyzer.py:116
 msgid "Dateiformate – erkannte Werte, keine Vollständigkeitsgarantie"
 msgstr ""
 
-#: TB2_Analyzer.py:226
+#: TB2_Analyzer.py:230
 msgid "Dateiname"
 msgstr ""
 
-#: TB2_Analyzer.py:227
-#: TB2_Textfinder.py:143
-#: TB2_Textfinder.py:408
+#: TB2_Analyzer.py:231
+#: TB2_Textfinder.py:144
+#: TB2_Textfinder.py:412
 #: tools/TB2_Negativtester.py:367
 #: tools/TB2_Negativtester.py:368
 msgid "Dateipfad"
@@ -387,7 +387,7 @@ msgid ""
 "Datei(en). Prüfung läuft …"
 msgstr ""
 
-#: TB2_Textfinder.py:337
+#: TB2_Textfinder.py:341
 #, python-brace-format
 msgid ""
 "Dateisuche abgeschlossen: {directories} Ordner, {total} TB2-/TBL-"
@@ -398,9 +398,9 @@ msgstr ""
 msgid "Dateityp"
 msgstr ""
 
-#: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
-#: TB2_Analyzer.py:226
+#: TB2_Analyzer.py:123
+#: TB2_Analyzer.py:124
+#: TB2_Analyzer.py:230
 #: tools/Signum_Regressiontester.py:386
 #: tools/TB2_Negativtester.py:371
 msgid "Dateiversion"
@@ -442,7 +442,7 @@ msgid ""
 "Überschreiben?"
 msgstr ""
 
-#: TB2_Textfinder.py:449
+#: TB2_Textfinder.py:453
 #, python-brace-format
 msgid ""
 "Die gefundene Datei ist nicht mehr vorhanden oder nicht erreichbar:\n"
@@ -461,7 +461,7 @@ msgid ""
 "Datenschutz-Grundverordnung (DSGVO) verstoßen."
 msgstr ""
 
-#: TB2_Textfinder.py:328
+#: TB2_Textfinder.py:332
 #: tools/TB2_Negativtester.py:620
 #, python-brace-format
 msgid ""
@@ -469,14 +469,14 @@ msgid ""
 "Datei(en) gefunden …"
 msgstr ""
 
-#: TB2_Textfinder.py:270
+#: TB2_Textfinder.py:274
 #: tools/TB2_Negativtester.py:543
 msgid "Durchsuche Verzeichnisstruktur nach TB2-/TBL-Dateien …"
 msgstr ""
 
-#: TB2_Analyzer.py:135
-#: TB2_Textcounter.py:156
-#: TB2_Textfinder.py:161
+#: TB2_Analyzer.py:137
+#: TB2_Textcounter.py:158
+#: TB2_Textfinder.py:162
 #: tb2/settings_dialog.py:36
 #: tb2/settings_dialog.py:147
 #: tb2/settings_dialog.py:155
@@ -493,7 +493,7 @@ msgstr ""
 msgid "Ergebnis verändert"
 msgstr ""
 
-#: TB2_Textfinder.py:511
+#: TB2_Textfinder.py:515
 #: tools/TB2_Negativtester.py:1359
 msgid "Ergebnisliste geleert."
 msgstr ""
@@ -563,13 +563,13 @@ msgstr ""
 msgid "Fehler"
 msgstr ""
 
-#: TB2_Analyzer.py:406
-#: TB2_Analyzer.py:409
-#: TB2_Textcounter.py:279
+#: TB2_Analyzer.py:410
+#: TB2_Analyzer.py:413
+#: TB2_Textcounter.py:283
 msgid "Fertig"
 msgstr ""
 
-#: TB2_Textfinder.py:372
+#: TB2_Textfinder.py:376
 #, python-brace-format
 msgid "Fertig: {found} Treffer in {total} Datei(en) – {seconds} s."
 msgstr ""
@@ -591,7 +591,7 @@ msgstr ""
 msgid "Für diese Version sind keine Einträge vorhanden."
 msgstr ""
 
-#: TB2_Textcounter.py:197
+#: TB2_Textcounter.py:201
 msgid "GESAMT (erkannte Zeichen)"
 msgstr ""
 
@@ -600,11 +600,11 @@ msgstr ""
 msgid "Gefunden"
 msgstr ""
 
-#: TB2_Textfinder.py:135
+#: TB2_Textfinder.py:136
 msgid "Gefundene Dateien (vollständiger Pfad):"
 msgstr ""
 
-#: TB2_Analyzer.py:175
+#: TB2_Analyzer.py:179
 #: tools/Signum_Regressiontester.py:400
 msgid "Gesamt"
 msgstr ""
@@ -636,7 +636,7 @@ msgid ""
 "Soll die Schrift unter dem fehlenden Namen kopiert werden?"
 msgstr ""
 
-#: TB2_Textfinder.py:88
+#: TB2_Textfinder.py:89
 msgid "Gesuchter Text:"
 msgstr ""
 
@@ -661,13 +661,13 @@ msgstr ""
 msgid "Historische Zeile unvollständig"
 msgstr ""
 
-#: TB2_Analyzer.py:294
+#: TB2_Analyzer.py:298
 #: tools/TB2_Negativtester.py:318
 #: tools/TB2_Negativtester.py:1063
 msgid "Ignorieren"
 msgstr ""
 
-#: TB2_Analyzer.py:292
+#: TB2_Analyzer.py:296
 #: tools/TB2_Negativtester.py:1063
 msgid "Ignorieren aufheben"
 msgstr ""
@@ -680,7 +680,7 @@ msgstr ""
 msgid "Ignoriert"
 msgstr ""
 
-#: TB2_Analyzer.py:206
+#: TB2_Analyzer.py:210
 msgid "Ignorierte Dateien"
 msgstr ""
 
@@ -688,9 +688,9 @@ msgstr ""
 msgid "Ignorierte Prüffälle berücksichtigen"
 msgstr ""
 
-#: TB2_Analyzer.py:137
-#: TB2_Textcounter.py:158
-#: TB2_Textfinder.py:163
+#: TB2_Analyzer.py:139
+#: TB2_Textcounter.py:160
+#: TB2_Textfinder.py:164
 #: tools/Signum_Regressiontester.py:295
 #: tools/TB2_Negativtester.py:399
 msgid "Info"
@@ -733,7 +733,7 @@ msgstr ""
 msgid "Kategorie"
 msgstr ""
 
-#: TB2_Analyzer.py:248
+#: TB2_Analyzer.py:252
 msgid "Kein Text"
 msgstr ""
 
@@ -746,7 +746,7 @@ msgstr ""
 msgid "Kein bekanntes Schriftformat"
 msgstr ""
 
-#: TB2_Textfinder.py:395
+#: TB2_Textfinder.py:399
 msgid "Keine Ergebnisse – Suche fehlgeschlagen."
 msgstr ""
 
@@ -757,11 +757,11 @@ msgid ""
 "{seconds} s"
 msgstr ""
 
-#: TB2_Textfinder.py:380
+#: TB2_Textfinder.py:384
 msgid "Keine TB2-/TBL-Dateien gefunden."
 msgstr ""
 
-#: TB2_Analyzer.py:231
+#: TB2_Analyzer.py:235
 msgid "Keine Zeilen"
 msgstr ""
 
@@ -803,8 +803,8 @@ msgstr ""
 msgid "Leer"
 msgstr ""
 
-#: TB2_Textcounter.py:128
-#: TB2_Textfinder.py:121
+#: TB2_Textcounter.py:130
+#: TB2_Textfinder.py:122
 #: tools/TB2_Negativtester.py:326
 msgid "Leeren"
 msgstr ""
@@ -827,7 +827,7 @@ msgstr ""
 msgid "MIT-Lizenz – {app_title}"
 msgstr ""
 
-#: TB2_Analyzer.py:283
+#: TB2_Analyzer.py:287
 msgid "Manuelle Prüfung"
 msgstr ""
 
@@ -837,8 +837,8 @@ msgstr ""
 msgid "Mehrdeutig"
 msgstr ""
 
-#: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
+#: TB2_Analyzer.py:123
+#: TB2_Analyzer.py:124
 msgid "Mit Warnung"
 msgstr ""
 
@@ -898,13 +898,13 @@ msgstr ""
 msgid "Noch keine Ergebnisse"
 msgstr ""
 
-#: TB2_Textcounter.py:108
-#: TB2_Textcounter.py:211
+#: TB2_Textcounter.py:110
+#: TB2_Textcounter.py:215
 msgid "Noch keine Ergebnisse."
 msgstr ""
 
-#: TB2_Textfinder.py:130
-#: TB2_Textfinder.py:512
+#: TB2_Textfinder.py:131
+#: TB2_Textfinder.py:516
 msgid "Noch keine Suche abgeschlossen."
 msgstr ""
 
@@ -920,47 +920,47 @@ msgstr ""
 msgid "Nur gefilterte Dateien"
 msgstr ""
 
-#: TB2_Analyzer.py:133
+#: TB2_Analyzer.py:135
 msgid ""
 "Nur lesender Zugriff auf Signum-Dokumente. Prüfentscheidungen werden "
 "lokal gespeichert."
 msgstr ""
 
-#: TB2_Textfinder.py:456
+#: TB2_Textfinder.py:460
 msgid "Nur unter Windows verfügbar"
 msgstr ""
 
-#: TB2_Analyzer.py:248
+#: TB2_Analyzer.py:252
 msgid "Offen"
 msgstr ""
 
-#: TB2_Analyzer.py:206
+#: TB2_Analyzer.py:210
 msgid "Offene Prüffälle"
 msgstr ""
 
-#: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
+#: TB2_Analyzer.py:123
+#: TB2_Analyzer.py:124
 msgid "Ohne Zeilen"
 msgstr ""
 
-#: TB2_Analyzer.py:328
+#: TB2_Analyzer.py:332
 #: tools/Signum_Regressiontester.py:456
 msgid "Ordner"
 msgstr ""
 
-#: TB2_Analyzer.py:73
+#: TB2_Analyzer.py:75
 msgid "Ordner auswählen."
 msgstr ""
 
-#: TB2_Textcounter.py:224
-#: TB2_Textfinder.py:243
+#: TB2_Textcounter.py:228
+#: TB2_Textfinder.py:247
 #: tools/TB2_Negativtester.py:511
 msgid "Ordner fehlt"
 msgstr ""
 
-#: TB2_Analyzer.py:314
-#: TB2_Textcounter.py:166
-#: TB2_Textfinder.py:197
+#: TB2_Analyzer.py:318
+#: TB2_Textcounter.py:170
+#: TB2_Textfinder.py:201
 #: tools/Signum_Regressiontester.py:438
 #: tools/TB2_Negativtester.py:448
 msgid "Ordner mit TB2-/TBL-Dateien auswählen"
@@ -979,8 +979,8 @@ msgstr ""
 msgid "Ordner öffnen"
 msgstr ""
 
-#: TB2_Textcounter.py:119
-#: TB2_Textfinder.py:93
+#: TB2_Textcounter.py:121
+#: TB2_Textfinder.py:94
 #: tools/Signum_Regressiontester.py:250
 msgid "Ordner:"
 msgstr ""
@@ -989,29 +989,29 @@ msgstr ""
 msgid "Ornament"
 msgstr ""
 
-#: TB2_Textfinder.py:117
+#: TB2_Textfinder.py:118
 #: tools/TB2_Negativtester.py:320
 msgid "Pfade kopieren"
 msgstr ""
 
-#: TB2_Textfinder.py:496
+#: TB2_Textfinder.py:500
 #, python-brace-format
 msgid "Pfadliste gespeichert: {path}"
 msgstr ""
 
-#: TB2_Analyzer.py:134
-#: TB2_Analyzer.py:423
-#: TB2_Textcounter.py:155
-#: TB2_Textcounter.py:243
-#: TB2_Textfinder.py:160
-#: TB2_Textfinder.py:217
+#: TB2_Analyzer.py:136
+#: TB2_Analyzer.py:427
+#: TB2_Textcounter.py:157
+#: TB2_Textcounter.py:247
+#: TB2_Textfinder.py:161
+#: TB2_Textfinder.py:221
 #: tools/Signum_Regressiontester.py:291
 #: tools/TB2_Negativtester.py:396
 #: tools/TB2_Negativtester.py:479
 msgid "Programm beenden"
 msgstr ""
 
-#: TB2_Textfinder.py:224
+#: TB2_Textfinder.py:228
 #: tools/TB2_Negativtester.py:486
 msgid "Programm wird nach Abbruch der laufenden Arbeit beendet …"
 msgstr ""
@@ -1029,11 +1029,11 @@ msgstr ""
 msgid "Prüfen (Textcounter)"
 msgstr ""
 
-#: TB2_Analyzer.py:358
+#: TB2_Analyzer.py:362
 msgid "Prüfliste"
 msgstr ""
 
-#: TB2_Analyzer.py:358
+#: TB2_Analyzer.py:362
 msgid ""
 "Prüfliste konnte nicht geladen werden. Alle Fälle werden als offen "
 "angezeigt."
@@ -1051,8 +1051,8 @@ msgstr ""
 msgid "Prüfquote"
 msgstr ""
 
-#: TB2_Analyzer.py:227
-#: TB2_Analyzer.py:288
+#: TB2_Analyzer.py:231
+#: TB2_Analyzer.py:292
 msgid "Prüfstatus"
 msgstr ""
 
@@ -1117,8 +1117,8 @@ msgstr ""
 msgid "Ressource / betroffene Datei"
 msgstr ""
 
-#: TB2_Analyzer.py:108
-#: TB2_Analyzer.py:343
+#: TB2_Analyzer.py:110
+#: TB2_Analyzer.py:347
 #: tools/Signum_Regressiontester.py:296
 #: tools/Signum_Regressiontester.py:386
 #: tools/TB2_Negativtester.py:401
@@ -1182,7 +1182,7 @@ msgstr ""
 msgid "Ressourcenstatus"
 msgstr ""
 
-#: TB2_Analyzer.py:275
+#: TB2_Analyzer.py:279
 #: tb2/analyzer_resource_dialog.py:64
 #: tb2/dialogs.py:33
 #: tb2/dialogs.py:54
@@ -1201,7 +1201,7 @@ msgstr ""
 msgid "Schnell (JPEG überspringen)"
 msgstr ""
 
-#: TB2_Textfinder.py:40
+#: TB2_Textfinder.py:41
 msgid ""
 "Erkannte JPEG-Daten werden übersprungen. Datei in der Trefferliste markieren und "
 "auf 'Datei öffnen' klicken – oder den Treffer doppelt anklicken. Die "
@@ -1270,7 +1270,7 @@ msgstr ""
 msgid "Schrift reparieren …"
 msgstr ""
 
-#: TB2_Textcounter.py:176
+#: TB2_Textcounter.py:180
 msgid "Schriftart"
 msgstr ""
 
@@ -1313,15 +1313,15 @@ msgstr ""
 msgid "Signum-Ordner"
 msgstr ""
 
-#: TB2_Analyzer.py:102
-#: TB2_Textcounter.py:122
-#: TB2_Textfinder.py:99
+#: TB2_Analyzer.py:104
+#: TB2_Textcounter.py:124
+#: TB2_Textfinder.py:100
 #: tools/Signum_Regressiontester.py:253
 #: tools/TB2_Negativtester.py:290
 msgid "Signum-TBL-Ordner …"
 msgstr ""
 
-#: TB2_Textfinder.py:218
+#: TB2_Textfinder.py:222
 #: tools/TB2_Negativtester.py:480
 msgid ""
 "Sind Sie sicher, dass Sie die Suche abbrechen und das Programm beenden "
@@ -1337,7 +1337,7 @@ msgstr ""
 msgid "Speichern"
 msgstr ""
 
-#: TB2_Textfinder.py:493
+#: TB2_Textfinder.py:497
 #: tb2/settings_dialog.py:155
 msgid "Speichern fehlgeschlagen"
 msgstr ""
@@ -1356,23 +1356,23 @@ msgstr ""
 msgid "Stein"
 msgstr ""
 
-#: TB2_Textfinder.py:378
+#: TB2_Textfinder.py:382
 msgid "Suche abgebrochen."
 msgstr ""
 
-#: TB2_Textfinder.py:378
+#: TB2_Textfinder.py:382
 msgid "Suche abgeschlossen."
 msgstr ""
 
-#: TB2_Textfinder.py:396
+#: TB2_Textfinder.py:400
 msgid "Suche fehlgeschlagen"
 msgstr ""
 
-#: TB2_Textfinder.py:394
+#: TB2_Textfinder.py:398
 msgid "Suche fehlgeschlagen."
 msgstr ""
 
-#: TB2_Textfinder.py:269
+#: TB2_Textfinder.py:273
 msgid "Suche läuft – Ergebnis folgt nach Abschluss oder Abbruch."
 msgstr ""
 
@@ -1380,8 +1380,8 @@ msgstr ""
 msgid "Suche und Verarbeitung"
 msgstr ""
 
-#: TB2_Textfinder.py:110
-#: TB2_Textfinder.py:207
+#: TB2_Textfinder.py:111
+#: TB2_Textfinder.py:211
 msgid "Suchen"
 msgstr ""
 
@@ -1402,7 +1402,7 @@ msgstr ""
 msgid "Signum-TBL-Ordner"
 msgstr ""
 
-#: TB2_Textfinder.py:248
+#: TB2_Textfinder.py:252
 msgid "Suchtext fehlt"
 msgstr ""
 
@@ -1410,7 +1410,7 @@ msgstr ""
 msgid "Systemschrift (nicht geprüft)"
 msgstr ""
 
-#: TB2_Textfinder.py:119
+#: TB2_Textfinder.py:120
 msgid "TXT speichern …"
 msgstr ""
 
@@ -1439,7 +1439,7 @@ msgstr ""
 msgid "Textcounter-Prüfung"
 msgstr ""
 
-#: TB2_Textfinder.py:484
+#: TB2_Textfinder.py:488
 #: tools/TB2_Negativtester.py:1204
 msgid "Textdatei"
 msgstr ""
@@ -1452,7 +1452,7 @@ msgstr ""
 msgid "Trefferliste filtern:"
 msgstr ""
 
-#: TB2_Textfinder.py:482
+#: TB2_Textfinder.py:486
 msgid "Trefferpfade speichern"
 msgstr ""
 
@@ -1473,7 +1473,7 @@ msgstr ""
 msgid "Unbekannte Struktur (Textcounter)"
 msgstr ""
 
-#: TB2_Textfinder.py:283
+#: TB2_Textfinder.py:287
 msgid "Unbekannter Ordner"
 msgstr ""
 
@@ -1493,8 +1493,8 @@ msgstr ""
 msgid "Unterschiedliche Inhalte"
 msgstr ""
 
-#: TB2_Analyzer.py:406
-#: TB2_Analyzer.py:409
+#: TB2_Analyzer.py:410
+#: TB2_Analyzer.py:413
 msgid "Unvollständig / abgebrochen"
 msgstr ""
 
@@ -1552,7 +1552,7 @@ msgstr ""
 msgid "Vorher"
 msgstr ""
 
-#: TB2_Analyzer.py:227
+#: TB2_Analyzer.py:231
 msgid "Warnungsgrund"
 msgstr ""
 
@@ -1570,7 +1570,7 @@ msgstr ""
 msgid "Weiter"
 msgstr ""
 
-#: TB2_Textfinder.py:467
+#: TB2_Textfinder.py:471
 #, python-brace-format
 msgid ""
 "Windows konnte für diese TB2-Datei keine passende Anwendung starten. "
@@ -1585,13 +1585,13 @@ msgstr ""
 msgid "ZIP überschreiben?"
 msgstr ""
 
-#: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
-#: TB2_Analyzer.py:226
+#: TB2_Analyzer.py:123
+#: TB2_Analyzer.py:124
+#: TB2_Analyzer.py:230
 msgid "Zeichen"
 msgstr ""
 
-#: TB2_Textcounter.py:176
+#: TB2_Textcounter.py:180
 msgid "Zeichenanzahl"
 msgstr ""
 
@@ -1599,14 +1599,14 @@ msgstr ""
 msgid "Zeile kopieren"
 msgstr ""
 
-#: TB2_Analyzer.py:121
-#: TB2_Analyzer.py:122
-#: TB2_Analyzer.py:227
+#: TB2_Analyzer.py:123
+#: TB2_Analyzer.py:124
+#: TB2_Analyzer.py:231
 msgid "Zeilen"
 msgstr ""
 
-#: TB2_Analyzer.py:107
-#: TB2_Analyzer.py:193
+#: TB2_Analyzer.py:109
+#: TB2_Analyzer.py:197
 msgid "Zu prüfende Dateien"
 msgstr ""
 
@@ -1614,17 +1614,17 @@ msgstr ""
 msgid "Zu prüfender Ordner:"
 msgstr ""
 
-#: TB2_Textcounter.py:304
+#: TB2_Textcounter.py:308
 msgid "Zugriffs- und Lesefehler"
 msgstr ""
 
-#: TB2_Textcounter.py:130
-#: TB2_Textfinder.py:112
+#: TB2_Textcounter.py:132
+#: TB2_Textfinder.py:113
 #: tools/TB2_Negativtester.py:314
 msgid "Zugriffsprobleme"
 msgstr ""
 
-#: TB2_Textfinder.py:383
+#: TB2_Textfinder.py:387
 #: tools/TB2_Negativtester.py:669
 #, python-brace-format
 msgid "Zugriffsprobleme ({count})"
@@ -1635,12 +1635,12 @@ msgstr ""
 msgid "Zugriffsprobleme – {app_title}"
 msgstr ""
 
-#: TB2_Textcounter.py:126
-#: TB2_Textcounter.py:287
+#: TB2_Textcounter.py:128
+#: TB2_Textcounter.py:291
 msgid "Zählen"
 msgstr ""
 
-#: TB2_Textcounter.py:29
+#: TB2_Textcounter.py:30
 msgid ""
 "Zählt erkannte Schriftzeichen je Schriftart in TB2- und TBL-Dateien. "
 "Leerzeichen werden nicht gezählt. Erkannte JPEG-Bereiche werden übersprungen. "
@@ -1648,7 +1648,7 @@ msgid ""
 "ausschließlich binär gelesen."
 msgstr ""
 
-#: TB2_Textcounter.py:243
+#: TB2_Textcounter.py:247
 msgid "Zählung abbrechen und Programm beenden?"
 msgstr ""
 
@@ -1669,7 +1669,7 @@ msgstr ""
 msgid "{app_title} – Version {version}"
 msgstr ""
 
-#: TB2_Textfinder.py:476
+#: TB2_Textfinder.py:480
 #, python-brace-format
 msgid "{count} Pfad/Pfade in die Zwischenablage kopiert."
 msgstr ""
@@ -1694,13 +1694,13 @@ msgstr ""
 msgid "{count} {description}"
 msgstr ""
 
-#: TB2_Textcounter.py:262
+#: TB2_Textcounter.py:266
 #: tools/Signum_Regressiontester.py:526
 #, python-brace-format
 msgid "{current} von {total} Dateien analysiert ({percent} %)"
 msgstr ""
 
-#: TB2_Analyzer.py:243
+#: TB2_Analyzer.py:247
 #, python-brace-format
 msgid "{files} Dateien | {open} offen | {checked} geprüft"
 msgstr ""
@@ -1727,7 +1727,7 @@ msgid ""
 "Lesefehler\n"
 msgstr ""
 
-#: TB2_Textcounter.py:281
+#: TB2_Textcounter.py:285
 #, python-brace-format
 msgid ""
 "{lines} erkannte Zeilen | {uncertain} unsichere Dateien | {errors} "
@@ -1735,7 +1735,7 @@ msgid ""
 "unvollständig."
 msgstr ""
 
-#: TB2_Analyzer.py:168
+#: TB2_Analyzer.py:172
 #, python-brace-format
 msgid "{open} offen | {checked} geprüft"
 msgstr ""
@@ -1750,14 +1750,14 @@ msgstr ""
 msgid "{prefix} Datei(en) geprüft | {count} gezählt"
 msgstr ""
 
-#: TB2_Analyzer.py:408
+#: TB2_Analyzer.py:412
 #, python-brace-format
 msgid ""
 "{state}: {files} Dateien | {characters} Zeichen | {lines} Zeilen | "
 "{errors} Fehler | Dauer: {duration} s"
 msgstr ""
 
-#: TB2_Textcounter.py:278
+#: TB2_Textcounter.py:282
 #, python-brace-format
 msgid ""
 "{state}: {files} Dateien | {fonts} Schriftarten | {characters} Zeichen | "
@@ -1769,12 +1769,12 @@ msgstr ""
 msgid "{summary} (Referenzen)"
 msgstr ""
 
-#: TB2_Analyzer.py:194
+#: TB2_Analyzer.py:198
 #, python-brace-format
 msgid "{title} – {app_title}"
 msgstr ""
 
-#: TB2_Textcounter.py:257
+#: TB2_Textcounter.py:261
 #, python-brace-format
 msgid "{total} Dateien ermittelt. Zählung läuft …"
 msgstr ""
@@ -1784,8 +1784,8 @@ msgstr ""
 msgid "{visible} von {total} angezeigt"
 msgstr ""
 
-#: TB2_Analyzer.py:274
-#: TB2_Analyzer.py:276
+#: TB2_Analyzer.py:278
+#: TB2_Analyzer.py:280
 #: tb2/analyzer_resource_dialog.py:61
 #: tools/Signum_Regressiontester.py:270
 #: tools/Signum_Regressiontester.py:420
@@ -1797,7 +1797,7 @@ msgstr ""
 msgid "Öffnen fehlgeschlagen"
 msgstr ""
 
-#: TB2_Textfinder.py:194
+#: TB2_Textfinder.py:198
 msgid "übersprungene Dateien/Verzeichnisse"
 msgstr ""
 
@@ -1827,3 +1827,6 @@ msgstr ""
 msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
 msgstr ""
 
+#: tb2/resource_notice.py:14
+msgid "Automatische Ressourcenprüfung deaktiviert"
+msgstr ""
