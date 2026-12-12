@@ -15,7 +15,7 @@ from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
 from tb2.resource_notice import ResourceNotice
 from tb2.resource_catalog import load_catalog
-from tb2.font_consolidation import consolidate_fonts
+from tb2.font_consolidation import group_fonts
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
@@ -90,8 +90,6 @@ class App(tk.Tk):
                 if isinstance(child, tk.Toplevel):
                     child.destroy()
         self.recursive.set(load_option("recursive", True))
-        if "counter_consolidate_fonts" in changes:
-            self.consolidate_fonts.set(changes["counter_consolidate_fonts"])
         if language_changed:
             self.update_sort_headings()
         self.render_results()
@@ -108,7 +106,6 @@ class App(tk.Tk):
         self.geometry("{}x{}".format(*self.minsize()))
         self.folder = tk.StringVar(value=load_last_folder())
         self.recursive = tk.BooleanVar(value=load_option("recursive", True))
-        self.consolidate_fonts = tk.BooleanVar(value=load_option("counter_consolidate_fonts", False))
         bind_option(self.recursive, "recursive")
         self.status_localized = LocalizedText(tk.StringVar(), lambda: tr("Bereit. Ordner auswählen und Zählung starten."))
         self.status = self.status_localized.variable
@@ -135,10 +132,12 @@ class App(tk.Tk):
         self.button.pack(side="left")
         self.clear_button = self._localized(ttk.Button, actions, text=lambda: tr("Leeren"), command=self.clear, state="disabled")
         self.clear_button.pack(side="left", padx=8)
-        self.consolidate_button = self._localized(ttk.Checkbutton, actions,
-            text=lambda: tr("Identische Schriften zusammenfassen"),
-            variable=self.consolidate_fonts, command=self.refresh_display)
-        self.consolidate_button.pack(side="left", padx=(0, 8))
+        self.expand_button = self._localized(ttk.Button, actions, text=lambda: tr("Alle aufklappen"),
+            command=lambda: self.set_groups_open(True), state="disabled")
+        self.expand_button.pack(side="left", padx=(0, 8))
+        self.collapse_button = self._localized(ttk.Button, actions, text=lambda: tr("Alle zuklappen"),
+            command=lambda: self.set_groups_open(False), state="disabled")
+        self.collapse_button.pack(side="left", padx=(0, 8))
         self.issues_button = self._localized(ttk.Button, actions, text=lambda: tr("Zugriffsprobleme"), command=self.show_access_issues, state="disabled")
         
         self.progress = ttk.Progressbar(frame, mode="determinate")
@@ -149,14 +148,14 @@ class App(tk.Tk):
         results.grid(row=7, column=0, columnspan=3, sticky="nsew")
         results.columnconfigure(0, weight=1)
         results.rowconfigure(0, weight=1)
-        self.tree = ttk.Treeview(results, columns=("font","count"), show="headings")
+        self.tree = ttk.Treeview(results, columns=("count",), show="tree headings")
         configure_result_rows(self.tree, total=True)
         self.result_counts = {}
         self.has_results = False
         self.sort_column = "count"
         self.sort_descending = True
         self.update_sort_headings()
-        self.tree.column("font", width=450, anchor="w")
+        self.tree.column("#0", width=450, anchor="w")
         self.tree.column("count", width=150, anchor="e", stretch=False)
         self.tree.grid(row=0, column=0, sticky="nsew")
         scrollbar = ttk.Scrollbar(results, orient="vertical", command=self.tree.yview)
@@ -187,7 +186,7 @@ class App(tk.Tk):
             self.button.configure(state="normal" if self.folder.get().strip() else "disabled")
 
     def update_sort_headings(self):
-        update_sort_headings(self.tree, (("font", tr("Schriftart")), ("count", tr("Zeichenanzahl"))),
+        update_sort_headings(self.tree, (("#0", tr("Schriftart")), ("count", tr("Zeichenanzahl"))),
                              self.sort_column, self.sort_descending, self.sort_results)
 
     def sort_results(self, column):
@@ -198,33 +197,43 @@ class App(tk.Tk):
         self.update_sort_headings()
         self.render_results()
 
-    def refresh_display(self):
-        self.render_results()
-        self.status_localized.refresh()
-
-    def display_counts(self):
-        if not self.consolidate_fonts.get():
-            return self.result_counts
+    def display_groups(self):
         catalog = load_catalog()
         root = load_option("signum_root", "")
         if not catalog or not root or Path(catalog["resource_root"]) != Path(root):
-            return self.result_counts
-        return consolidate_fonts(self.result_counts, catalog)
+            catalog = None
+        return group_fonts(self.result_counts, catalog)
+
+    def set_groups_open(self, opened):
+        for item in self.tree.get_children():
+            if self.tree.get_children(item):
+                self.tree.item(item, open=opened)
 
     def render_results(self):
+        opened = {self.tree.item(item, "text") for item in self.tree.get_children()
+                  if self.tree.item(item, "open")}
         for item in self.tree.get_children():
             self.tree.delete(item)
         if not self.has_results:
             return
-        rows = sorted(self.display_counts().items(), key=lambda x: x[0].casefold())
+        groups = self.display_groups()
+        rows = sorted(groups.items(), key=lambda x: x[0].casefold())
         if self.sort_column == "count":
-            rows.sort(key=lambda x: x[1], reverse=self.sort_descending)
+            rows.sort(key=lambda x: sum(x[1].values()), reverse=self.sort_descending)
         elif self.sort_descending:
             rows.reverse()
-        self.tree.insert("", "end", values=(tr("GESAMT (erkannte Zeichen)"),
-                                             format_number(sum(self.result_counts.values()))), tags=("row_total",))
-        for index, (font, count) in enumerate(rows):
-            self.tree.insert("", "end", values=(font, format_number(count)), tags=row_tags(index))
+        self.tree.insert("", "end", text=tr("GESAMT (erkannte Zeichen)"),
+                         values=(format_number(sum(self.result_counts.values())),), tags=("row_total",))
+        expandable = False
+        for index, (font, members) in enumerate(rows):
+            tags = row_tags(index)
+            parent = self.tree.insert("", "end", text=font,
+                values=(format_number(sum(members.values())),), tags=tags, open=font in opened)
+            if len(members) > 1 or font not in members:
+                expandable = True
+                for name, count in sorted(members.items(), key=lambda x: x[0].casefold()):
+                    self.tree.insert(parent, "end", text=name, values=(format_number(count),), tags=tags)
+        set_widget_state((self.expand_button, self.collapse_button), "normal" if expandable else "disabled")
 
     def clear(self):
         self.result_counts = {}
@@ -239,6 +248,7 @@ class App(tk.Tk):
         self.status_localized.set(lambda: tr("Bereit. Ordner auswählen und Zählung starten."))
         self.access_issues.clear()
         self.clear_button.configure(state="disabled")
+        set_widget_state((self.expand_button, self.collapse_button), "disabled")
         self.issues_button.pack_forget()
 
     def start(self):
@@ -258,7 +268,7 @@ class App(tk.Tk):
         self.running = True
         self.stop.clear()
         self.button.configure(text=tr("Abbrechen"))
-        set_widget_state((self.entry, self.choose_button, self.settings_button, self.consolidate_button), "disabled")
+        set_widget_state((self.entry, self.choose_button, self.settings_button), "disabled")
         self.status_localized.set(lambda: tr("Dateien werden ermittelt …"))
         self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
@@ -304,7 +314,7 @@ class App(tk.Tk):
                     self.render_results()
                     self.status_localized.set(lambda cancelled=cancelled, files=files, counts=counts, total=total, elapsed=elapsed: tr("{state}: {files} Dateien | {fonts} Schriftarten | {characters} Zeichen | Dauer: {duration} s").format(
                         state=tr("Abgebrochen") if cancelled else tr("Fertig"), files=format_number(files),
-                        fonts=format_number(len(self.display_counts())), characters=format_number(total), duration=format_number(elapsed, 2)))
+                        fonts=format_number(len(self.display_groups())), characters=format_number(total), duration=format_number(elapsed, 2)))
                     self.summary_localized.set(lambda lines=lines, uncertain=uncertain, errors=errors: tr("{lines} erkannte Zeilen | {uncertain} unsichere Dateien | {errors} Dateifehler | {issues} Fehlermeldungen. Ergebnis möglicherweise unvollständig.").format(
                         lines=format_number(lines), uncertain=format_number(uncertain), errors=format_number(errors),
                         issues=format_number(len(self.access_issues))))
@@ -318,7 +328,7 @@ class App(tk.Tk):
                         self.issues_button.pack(side="left")
                     else:
                         self.issues_button.pack_forget()
-                    set_widget_state((self.entry, self.choose_button, self.settings_button, self.consolidate_button), "normal")
+                    set_widget_state((self.entry, self.choose_button, self.settings_button), "normal")
                     self.update_button()
         except queue.Empty:
             pass
