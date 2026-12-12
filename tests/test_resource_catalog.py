@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from tb2.resource_catalog import scan_resources, save_catalog, load_catalog, refresh_catalog, SCHEMA_VERSION
+from tb2.resource_catalog import scan_resources, save_catalog, load_catalog, refresh_catalog
+from tb2.version import RESOURCE_SCHEMA_VERSION
 
 class ResourceCatalogTests(unittest.TestCase):
     def test_recursive_inventory_and_roundtrip(self):
@@ -17,7 +18,7 @@ class ResourceCatalogTests(unittest.TestCase):
             (root / "ignore.TB2").write_bytes(b"")
             progress = []
             data = scan_resources(root, progress=lambda done, total: progress.append((done, total)))
-            self.assertEqual(data["schema"], SCHEMA_VERSION)
+            self.assertEqual(data["schema"], RESOURCE_SCHEMA_VERSION)
             self.assertEqual(progress, [(0, 3), (1, 3), (2, 3), (3, 3)])
             self.assertEqual(len(data["resources"]["FN3"]), 2)
             self.assertEqual(data["resources"]["ORN"][0]["size"], 0)
@@ -59,7 +60,7 @@ class ResourceCatalogTests(unittest.TestCase):
             self.assertEqual(second["resources"]["FNT"][1]["sha256"], hashlib.sha256(b"new content").hexdigest())
             save_catalog(dict(second, schema=2), path)
             with patch("tb2.resource_catalog.hashlib.sha256", wraps=hashlib.sha256) as digest:
-                self.assertEqual(refresh_catalog(root, path=path)["schema"], SCHEMA_VERSION)
+                self.assertEqual(refresh_catalog(root, path=path)["schema"], RESOURCE_SCHEMA_VERSION)
                 self.assertEqual(digest.call_count, 3)
 
     def test_failed_refresh_preserves_catalog(self):
