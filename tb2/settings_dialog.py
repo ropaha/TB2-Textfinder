@@ -3,10 +3,12 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 
+from tb2.directory_validation import validate_directory
 from tb2.i18n import _, available_languages
 from tb2.settings import dialog_settings, save_options, settings_path
 from tb2.window_position import center_window
 from tb2.app_identity import apply_window_icon
+from tb2.resource_startup import run_resource_refresh
 
 LANGUAGE_NAMES = {
     "de": "Deutsch", "en": "English", "da": "Dansk",
@@ -59,7 +61,7 @@ def show_settings(parent):
             current = var.get()
             selected = filedialog.askdirectory(parent=dialog,
                 initialdir=current if Path(current).is_dir() and current else None)
-            if selected:
+            if selected and validate_directory(dialog, selected, key):
                 var.set(selected)
 
         ttk.Button(frame, text=_("Ordner wählen …"), command=browse).grid(row=row, column=2)
@@ -84,6 +86,26 @@ def show_settings(parent):
     directory(folders, 0, "last_folder", _("Signum-TBL-Ordner"))
     directory(folders, 1, "export_folder", _("Exportordner"))
     directory(folders, 2, "signum_root", _("Signum-Ordner"))
+
+    resources = tab(_("Ressourcenkatalog"))
+    check(resources, 0, "resource_auto_check", _("Ressourcen beim Programmstart überprüfen"))
+    ttk.Label(resources, text=_("Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."),
+              wraplength=560, justify="left").grid(row=1, column=0, columnspan=3, sticky="w", pady=6)
+
+    def rebuild_catalog():
+        root = original["signum_root"]
+        if variables["signum_root"].get() != root:
+            messagebox.showinfo(_("Ressourcenkatalog"), _("Bitte zuerst den Signum-Ordner speichern."), parent=dialog)
+            return
+        if not root or not validate_directory(dialog, root, "signum_root"):
+            if not root:
+                messagebox.showinfo(_("Ressourcenkatalog"), _("Bitte einen gültigen Ordner auswählen."), parent=dialog)
+            return
+        if run_resource_refresh(dialog, root, force=True):
+            messagebox.showinfo(_("Ressourcenkatalog"), _("Ressourcenkatalog neu erstellt."), parent=dialog)
+
+    ttk.Button(resources, text=_("Ressourcenkatalog neu erstellen"), command=rebuild_catalog).grid(
+        row=2, column=0, columnspan=3, sticky="w", pady=6)
 
     search = tab(_("Suche und Verarbeitung"))
     check(search, 0, "recursive", _("Unterordner einbeziehen"))
@@ -125,6 +147,8 @@ def show_settings(parent):
                 messagebox.showerror(_("Einstellungen"),
                                      _("Bitte einen gültigen Ordner auswählen."),
                                      parent=dialog)
+                return
+            if not validate_directory(dialog, path, key):
                 return
             changes[key] = str(path)
         if changes and not save_options(changes):

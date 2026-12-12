@@ -1617,3 +1617,36 @@ msgstr "Modifiche non salvate"
 #: tb2/settings_dialog.py:106
 msgid "Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"
 msgstr "Sei sicuro di voler scartare le modifiche?"
+
+#: tb2/directory_validation.py:30
+#, python-brace-format
+msgid "Ungültiger Signum-Stammordner. Fehlende Unterverzeichnisse: {folders}"
+msgstr "Cartella principale Signum non valida. Sottocartelle mancanti: {folders}"
+
+#: tb2/directory_validation.py:35
+msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
+msgstr "Selezionare una cartella TBL o una delle sue sottocartelle."
+
+#: tb2/settings_dialog.py:90
+msgid "Ressourcen beim Programmstart überprüfen"
+msgstr "Verifica le risorse all’avvio del programma"
+
+#: tb2/settings_dialog.py:91
+msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
+msgstr "Se la verifica è disattivata, le risorse nuove, modificate o rimosse potrebbero non essere considerate."
+
+#: tb2/settings_dialog.py:98
+msgid "Bitte zuerst den Signum-Ordner speichern."
+msgstr "Salvare prima la cartella Signum."
+
+#: tb2/settings_dialog.py:105
+msgid "Ressourcenkatalog neu erstellt."
+msgstr "Catalogo delle risorse ricreato."
+
+#: tb2/settings_dialog.py:107
+msgid "Ressourcenkatalog neu erstellen"
+msgstr "Ricrea catalogo delle risorse"
+
+#: tb2/resource_notice.py:14
+msgid "Automatische Ressourcenprüfung deaktiviert"
+msgstr "Controllo automatico delle risorse disattivato"

@@ -18,6 +18,7 @@ from tb2.window_position import center_window
 from tb2.app_identity import configure_app_identity, apply_window_icon
 from tb2.muster import historical_resource_document
 from tb2.scanner import discover_files
+from tb2.directory_validation import validate_directory
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
 from tb2 import dialogs
@@ -435,7 +436,7 @@ class App(tk.Tk):
 
     def pick(self):
         p = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.rootdir.get() or None)
-        if p:
+        if p and validate_directory(self, p, "last_folder"):
             self.rootdir.set(p)
             remember_last_folder(p)
     def close(self):
@@ -453,6 +454,8 @@ class App(tk.Tk):
         if self.running: return
         if not self.rootdir.get().strip() or not Path(self.rootdir.get()).is_dir():
             messagebox.showerror(tr("Ordner"), tr("Gültigen Quellordner wählen."))
+            return
+        if not validate_directory(self, self.rootdir.get().strip(), "last_folder"):
             return
         root = Path(self.rootdir.get()).resolve()
         mode = self.mode.get()
@@ -562,4 +565,7 @@ class App(tk.Tk):
 if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
-    App().mainloop()
+    from tb2.resource_startup import startup_resources
+    app = App()
+    startup_resources(app)
+    app.mainloop()

@@ -7,6 +7,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, font as tkfont
 from threading import Thread, Event
 from queue import Queue, Empty
+from tb2.directory_validation import validate_directory
 from tb2.analyzer import analyze, WARNING_LABELS
 from tb2.analyzer_resources import find_resource_root
 from tb2.analyzer_resource_dialog import show_resources
@@ -17,6 +18,7 @@ from tb2.formatting import format_number
 from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
+from tb2.resource_notice import ResourceNotice
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
@@ -44,6 +46,7 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
+        self.resource_notice.refresh()
         if "last_folder" in changes:
             self.folder.set(changes["last_folder"])
         language_changed = "language" in changes
@@ -134,6 +137,8 @@ class App(tk.Tk):
         self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
         self.settings_button.pack(side="right", padx=(0, 8))
         self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0, 8))
+        self.resource_notice = ResourceNotice(footer)
+        self.language_bindings.bind(self.resource_notice.refresh)
         table.pack(fill="both", expand=True)
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.after(100, self.poll)
@@ -311,7 +316,7 @@ class App(tk.Tk):
 
     def pick(self):
         path = filedialog.askdirectory(parent=self, title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
-        if path:
+        if path and validate_directory(self, path, "last_folder"):
             self.folder.set(normalize_path(path))
             remember_last_folder(path)
 
@@ -325,6 +330,8 @@ class App(tk.Tk):
             return
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
             messagebox.showerror(tr("Ordner"), tr("Bitte einen gültigen Ordner auswählen."), parent=self)
+            return
+        if not validate_directory(self, self.folder.get().strip(), "last_folder"):
             return
         root = normalize_path(self.folder.get().strip())
         self.folder.set(root)
@@ -431,4 +438,7 @@ if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
     configure_app_identity("Signum.Analyzer")
-    App().mainloop()
+    from tb2.resource_startup import startup_resources
+    app = App()
+    startup_resources(app)
+    app.mainloop()

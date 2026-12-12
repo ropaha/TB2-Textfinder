@@ -1617,3 +1617,36 @@ msgstr "Niet-opgeslagen wijzigingen"
 #: tb2/settings_dialog.py:106
 msgid "Sind Sie sicher, dass Sie die Änderungen nicht speichern möchten?"
 msgstr "Weet u zeker dat u de wijzigingen niet wilt opslaan?"
+
+#: tb2/directory_validation.py:30
+#, python-brace-format
+msgid "Ungültiger Signum-Stammordner. Fehlende Unterverzeichnisse: {folders}"
+msgstr "Ongeldige Signum-hoofdmap. Ontbrekende submappen: {folders}"
+
+#: tb2/directory_validation.py:35
+msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
+msgstr "Selecteer een TBL-map of een van de submappen."
+
+#: tb2/settings_dialog.py:90
+msgid "Ressourcen beim Programmstart überprüfen"
+msgstr "Bronbestanden controleren bij het starten van het programma"
+
+#: tb2/settings_dialog.py:91
+msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
+msgstr "Als de controle is uitgeschakeld, worden nieuwe, gewijzigde of verwijderde bronbestanden mogelijk niet meegenomen."
+
+#: tb2/settings_dialog.py:98
+msgid "Bitte zuerst den Signum-Ordner speichern."
+msgstr "Sla eerst de Signum-map op."
+
+#: tb2/settings_dialog.py:105
+msgid "Ressourcenkatalog neu erstellt."
+msgstr "Bronbestandencatalogus opnieuw opgebouwd."
+
+#: tb2/settings_dialog.py:107
+msgid "Ressourcenkatalog neu erstellen"
+msgstr "Bronbestandencatalogus opnieuw opbouwen"
+
+#: tb2/resource_notice.py:14
+msgid "Automatische Ressourcenprüfung deaktiviert"
+msgstr "Automatische bronbestandscontrole uitgeschakeld"

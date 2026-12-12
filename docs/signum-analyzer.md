@@ -11,6 +11,14 @@ Lokales Anwenderprogramm zur Qualitätskontrolle von TB2-/TBL-Beständen. Start 
 
 Ignorierte Prüffälle werden standardmäßig aus den Warnungs- und Prüfzahlen herausgerechnet. Die Checkbox blendet sie wieder ein. Datei-, Zeichen- und Zeilensummen bleiben unverändert. Prüfentscheidungen werden lokal gespeichert; geänderte Dateien können erneut zur Prüfung erscheinen.
 
+## Ressourcenprüfung
+
+Unter **Einstellungen → Verzeichnisse** den Signum-Stammordner hinterlegen. Die Option **Ressourcen überprüfen** im Bereich Analyzer aktiviert die Prüfung der Ressourcenreferenzen während der Analyse. Die Schaltfläche **Ressourcen** zeigt anschließend die Prüfergebnisse.
+
+Die automatische Aktualisierung des gemeinsamen Ressourcenkatalogs beim Programmstart ist davon unabhängig. Sie kann unter **Einstellungen → Ressourcenkatalog** konfiguriert werden. Dort lässt sich der Katalog auch vollständig neu erstellen. Bei deaktivierter automatischer Aktualisierung können Ressourcenänderungen bis zum nächsten Neuaufbau unberücksichtigt bleiben; das Hauptfenster zeigt einen entsprechenden Hinweis.
+
+Weitere Informationen: [Ressourcenkatalog](../README.md#ressourcenkatalog).
+
 ## Grenzen und Datenschutz
 
 Keine Netzwerkübertragung, keine Änderungen an Originaldateien. Kein Diagnose-ZIP. Die Erkennung beruht auf empirisch untersuchten Formaten; null offene Prüffälle garantieren keine vollständige Texterkennung in anderen Beständen oder bereits teilweise erkannten Dateien.

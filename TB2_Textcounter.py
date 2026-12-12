@@ -4,6 +4,7 @@ import queue
 import threading
 from time import perf_counter
 from collections import Counter
+from tb2.directory_validation import validate_directory
 from tb2.scanner import discover_files
 from tb2.version import APP_VERSION
 from tb2.build_identity import window_title
@@ -12,6 +13,7 @@ from tb2.formatting import format_number
 from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
+from tb2.resource_notice import ResourceNotice
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
@@ -75,6 +77,7 @@ class App(tk.Tk):
         changes = show_settings(self)
         if changes is None:
             return
+        self.resource_notice.refresh()
         if "last_folder" in changes:
             self.folder.set(changes["last_folder"])
         language_changed = "language" in changes
@@ -155,6 +158,8 @@ class App(tk.Tk):
         self.settings_button = self._localized(ttk.Button, footer, text=lambda: tr("Einstellungen"), command=self.open_settings)
         self.settings_button.pack(side="right", padx=(0, 8))
         self._localized(ttk.Button, footer, text=lambda: tr("Info"), command=self.show_info).pack(side="right", padx=(0,8))
+        self.resource_notice = ResourceNotice(footer)
+        self.language_bindings.bind(self.resource_notice.refresh)
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(7, weight=1)
         self.folder.trace_add("write", self.update_button)
@@ -163,7 +168,7 @@ class App(tk.Tk):
 
     def choose(self):
         selected = filedialog.askdirectory(title=tr("Ordner mit TB2-/TBL-Dateien auswählen"), initialdir=self.folder.get() or None)
-        if selected:
+        if selected and validate_directory(self, selected, "last_folder"):
             self.folder.set(selected)
             remember_last_folder(selected)
 
@@ -221,6 +226,8 @@ class App(tk.Tk):
             return
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
             messagebox.showwarning(tr("Ordner fehlt"), tr("Bitte einen gültigen Ordner auswählen."), parent=self)
+            return
+        if not validate_directory(self, self.folder.get().strip(), "last_folder"):
             return
         remember_last_folder(self.folder.get().strip())
         self.clear()
@@ -303,4 +310,7 @@ class App(tk.Tk):
 if __name__ == "__main__":
     from tb2.i18n import initialize_language
     initialize_language()
-    App().mainloop()
+    from tb2.resource_startup import startup_resources
+    app = App()
+    startup_resources(app)
+    app.mainloop()

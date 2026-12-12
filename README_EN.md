@@ -39,6 +39,20 @@ The use of artificial intelligence is a deliberate and transparent part of this 
 - Regression tester: create and compare JSON references, including glyph sequence hashes; start with `tools/Start_Regressiontester.bat`.
 - Shared settings and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Textfinder`. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
 
+## Resource catalog
+
+In **Settings → Directories**, select the Signum root folder. It must contain the subfolders `TBL`, `FNT`, `STN`, `ORN` and `BAU`. The Signum TBL folder may also be a subfolder within `TBL`.
+
+The shared local catalog `resources.json` in `%LOCALAPPDATA%\Signum Textfinder` records FNT, FN2, FN3, STN, ORN and BAU files with relative paths, file sizes, modification times and SHA-256 checksums.
+
+- At startup, new, modified and removed resources are detected automatically. Unchanged files are identified by path, size and modification time and are not hashed again.
+- A missing or incompatible catalog is rebuilt when a valid root folder is configured, even if automatic checking is disabled.
+- Automatic checking can be disabled under **Settings → Resource catalog**. All three end-user applications then display a persistent notice. Resource changes may remain undetected until the next refresh.
+- **Rebuild resource catalog** recalculates all checksums regardless of the automatic check setting. Changes to the root folder must be saved first.
+- Automatic checks lasting longer than 1.5 seconds display a progress window. Read errors leave the previous catalog intact.
+
+Catalog creation does not modify the resource files themselves. Internal developer tools retain their own resource dialog for diagnostic purposes.
+
 ## Languages and translations
 
 The user interface is available in German, English, Danish, French, Italian, Dutch and Polish. The language can be changed in the shared settings dialog without restarting the application.

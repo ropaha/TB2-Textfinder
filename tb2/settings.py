@@ -131,6 +131,7 @@ SETTINGS_DEFAULTS = {
     "recursive": True,
     "export_folder": "",
     "signum_root": "",
+    "resource_auto_check": True,
     "analyzer_include_ignored": False,
     "analyzer_resource_enabled": False,
     "language": "de-DE",
