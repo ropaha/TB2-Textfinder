@@ -242,6 +242,8 @@ class App(tk.Tk):
         if not folder_text or not Path(folder_text).is_dir():
             messagebox.showwarning(tr("Ordner fehlt"), tr("Bitte einen gültigen Ordner auswählen."))
             return
+        if not validate_directory(self, folder_text, "last_folder"):
+            return
         if not term:
             messagebox.showwarning(tr("Suchtext fehlt"), tr("Bitte einen Suchtext eingeben."))
             return
