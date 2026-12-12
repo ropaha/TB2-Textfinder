@@ -327,6 +327,8 @@ class App(tk.Tk):
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
             messagebox.showerror(tr("Ordner"), tr("Bitte einen gültigen Ordner auswählen."), parent=self)
             return
+        if not validate_directory(self, self.folder.get().strip(), "last_folder"):
+            return
         root = normalize_path(self.folder.get().strip())
         self.folder.set(root)
         remember_last_folder(root)
