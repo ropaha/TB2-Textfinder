@@ -25,7 +25,7 @@ def group_fonts(counts, catalog):
     for digest, options in candidates.items():
         valid = [name for name in options if names[name] == {digest}]
         if valid:
-            canonical[digest] = min(valid, key=lambda name: (name.count("\\"), name.casefold(), name))
+            canonical[digest] = min(valid, key=lambda name: (name.count("\\"), tuple(part.casefold() for part in name.split("\\")), name))
     result = defaultdict(dict)
     for font, count in counts.items():
         key = font.replace("/", "\\").upper()
