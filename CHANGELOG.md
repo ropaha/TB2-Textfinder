@@ -19,6 +19,8 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 - Gemeinsamer Meldedialog in den drei Anwenderprogrammen mit GitHub-Issue-Vorlage und privater Support-E-Mail; Programmversion, Branch, Commit, Windows- und registrierte SignumNext-Version werden automatisch in die E-Mail übernommen. Datenschutz-Hinweise und zweisprachige Dokumentation ergänzt. Praxistest mit Brave und Gmail erfolgreich.
 - Automatisierte Tests für Registry-Abfrage, Fehlerfälle und Mailto-Kodierung ergänzt.
 
+- Manueller Windows-Beta-Release-Workflow für externe Tests mit automatisierter Prüfung, temporärer Beta-Version, Quellcommit-Zuordnung und separater Veröffentlichung als Pre-Release. Ablauf und ausstehender erster Praxistest in `docs/beta-release.md` dokumentiert.
+
 ## [2.3.1] – Release (2026-12-11)
 
 - Textfinder: Ganzwortgrenzen bei Suchbegriffen mit Satzzeichen sowie bei einzelnen Zeichen in UTF-16LE und bekannten Glyphenstrukturen korrigiert.
