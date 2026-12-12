@@ -38,3 +38,13 @@ def test_group_members_preserve_original_counts(tmp_path):
     assert groups == {"A": {"A": 5, "SUB\\B": 7}, "C": {"C": 3}, "UNKNOWN": {"UNKNOWN": 0}}
     assert {name: count for members in groups.values() for name, count in members.items()} == counts
     assert group_fonts(counts, None) == {name: {name: count} for name, count in counts.items()}
+
+
+def test_canonical_directory_prefix_precedes_hyphenated_directory(tmp_path):
+    data = catalog(tmp_path, {
+        "Strassacker/Antikon.FN3": b"a",
+        "Strassacker-2007/Antikon.FN3": b"a",
+        "Bronze/Strassacker/Antikon.FN3": b"a",
+    })
+    counts = {"BRONZE\\STRASSACKER\\ANTIKON": 12}
+    assert group_fonts(counts, data) == {"STRASSACKER\\ANTIKON": counts}
