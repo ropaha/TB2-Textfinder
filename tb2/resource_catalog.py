@@ -10,9 +10,9 @@ from .fonts import FONT_EXTENSIONS, PREFIX_SIZE, inspect_font
 from .resource_inventory import iter_resource_files
 
 from .resource_paths import CATALOG_EXTENSIONS
+from .version import RESOURCE_SCHEMA_VERSION
 
 EXTENSIONS = CATALOG_EXTENSIONS
-SCHEMA_VERSION = 3
 
 def catalog_path():
     return settings_path().with_name("resources.json")
@@ -64,7 +64,7 @@ def scan_resources(root, progress=None, *, font_entries=None, previous=None):
                                          status="read_error", error=str(exc)))
         if progress:
             progress(index, total)
-    return {"schema": SCHEMA_VERSION, "resource_root": str(root),
+    return {"schema": RESOURCE_SCHEMA_VERSION, "resource_root": str(root),
             "created_at": datetime.now(timezone.utc).isoformat(),
             "resources": resources, "errors": errors}
 
@@ -83,7 +83,7 @@ def save_catalog(data, path=None):
             temporary.unlink(missing_ok=True)
 
 def catalog_is_current(data):
-    if not isinstance(data, dict) or data.get("schema") != SCHEMA_VERSION:
+    if not isinstance(data, dict) or data.get("schema") != RESOURCE_SCHEMA_VERSION:
         return False
     if not isinstance(data.get("resource_root"), str) or not isinstance(data.get("created_at"), str):
         return False
