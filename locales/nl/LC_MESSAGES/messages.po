@@ -1627,3 +1627,11 @@ msgstr "Ongeldige Signum-hoofdmap. Ontbrekende submappen: {folders}"
 msgid "Bitte einen TBL-Ordner oder einen seiner Unterordner auswählen."
 msgstr "Selecteer een TBL-map of een van de submappen."
 
+#: tb2/settings_dialog.py:90
+msgid "Ressourcen beim Programmstart überprüfen"
+msgstr "Bronbestanden controleren bij het starten van het programma"
+
+#: tb2/settings_dialog.py:91
+msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
+msgstr "Als de controle is uitgeschakeld, worden nieuwe, gewijzigde of verwijderde bronbestanden mogelijk niet meegenomen."
+
