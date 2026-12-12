@@ -1,4 +1,4 @@
-from tb2.font_consolidation import consolidate_fonts, group_fonts
+from tb2.font_consolidation import consolidate_fonts, group_fonts, group_labels
 from tb2.resource_catalog import scan_resources
 
 
@@ -48,3 +48,18 @@ def test_canonical_directory_prefix_precedes_hyphenated_directory(tmp_path):
     })
     counts = {"BRONZE\\STRASSACKER\\ANTIKON": 12}
     assert group_fonts(counts, data) == {"STRASSACKER\\ANTIKON": counts}
+
+
+def test_group_labels_shorten_only_unique_expandable_groups():
+    groups = {
+        "STRASSACKER\\SCHWERE BLOCK": {"BRONZE\\SCHWERE BLOCK": 5, "STRASSACKER\\SCHWERE BLOCK": 7},
+        "SUB\\SINGLE": {"SUB\\SINGLE": 3},
+        "A\\ANTIKON": {"OLD\\ANTIKON": 2},
+        "B\\ANTIKON": {"B\\ANTIKON": 4},
+    }
+    assert group_labels(groups) == {
+        "STRASSACKER\\SCHWERE BLOCK": "SCHWERE BLOCK",
+        "SUB\\SINGLE": "SUB\\SINGLE",
+        "A\\ANTIKON": "A\\ANTIKON",
+        "B\\ANTIKON": "B\\ANTIKON",
+    }
