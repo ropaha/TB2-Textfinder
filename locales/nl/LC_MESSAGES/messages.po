@@ -1651,8 +1651,8 @@ msgstr "Bronbestandencatalogus opnieuw opbouwen"
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Automatische bronbestandscontrole uitgeschakeld"
 
-msgid "Textcounter"
-msgstr "Textcounter"
+msgid "Alle aufklappen"
+msgstr "Alles uitklappen"
 
-msgid "Identische Schriften zusammenfassen"
-msgstr "Identieke lettertypen samenvoegen"
+msgid "Alle zuklappen"
+msgstr "Alles inklappen"
