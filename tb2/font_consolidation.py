@@ -1,0 +1,35 @@
+"""Conservative, presentation-only consolidation of identical Signum fonts."""
+import ntpath
+from collections import Counter, defaultdict
+
+from tb2.resource_catalog import catalog_is_current
+from tb2.resource_paths import FONT_EXTENSIONS
+
+
+def consolidate_fonts(counts, catalog):
+    """Resolve exact FNT-relative names; never guess from a basename."""
+    if not catalog_is_current(catalog) or catalog["errors"]:
+        return dict(counts)
+    names = defaultdict(set)
+    candidates = defaultdict(list)
+    for ext in FONT_EXTENSIONS:
+        for entry in catalog["resources"][ext]:
+            path = entry["path"].replace("/", "\\")
+            if not path.upper().startswith("FNT\\"):
+                continue
+            name = ntpath.splitext(path[4:])[0].upper()
+            digest = entry["sha256"]
+            names[name].add(digest)
+            candidates[digest].append(name)
+    canonical = {}
+    for digest, options in candidates.items():
+        valid = [name for name in options if names[name] == {digest}]
+        if valid:
+            canonical[digest] = min(valid, key=lambda name: (name.count("\\"), name.casefold(), name))
+    result = Counter()
+    for font, count in counts.items():
+        key = font.replace("/", "\\").upper()
+        hashes = names.get(key, set())
+        target = canonical.get(next(iter(hashes)), font) if len(hashes) == 1 else font
+        result[target] += count
+    return dict(result)
