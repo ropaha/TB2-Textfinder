@@ -1650,3 +1650,9 @@ msgstr "Recréer le catalogue de ressources"
 #: tb2/resource_notice.py:14
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Vérification automatique des ressources désactivée"
+
+msgid "Textcounter"
+msgstr "Textcounter"
+
+msgid "Identische Schriften zusammenfassen"
+msgstr "Regrouper les polices identiques"
