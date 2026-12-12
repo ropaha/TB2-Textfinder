@@ -1674,3 +1674,15 @@ msgstr "Ouvrir un ticket GitHub"
 
 msgid "E-Mail schreiben"
 msgstr "Écrire un e-mail"
+
+msgid "Fehlerbeschreibung:"
+msgstr "Description du problème :"
+
+msgid "Erwartetes Ergebnis:"
+msgstr "Résultat attendu :"
+
+msgid "Tatsächliches Ergebnis:"
+msgstr "Résultat réel :"
+
+msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
+msgstr "En cas d’erreur de reconnaissance, joignez manuellement les fichiers TB2/TBL et LST."
