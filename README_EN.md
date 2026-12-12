@@ -154,6 +154,20 @@ py -3 -m pip install -r requirements-dev.txt
 py -3 -m pytest -q
 ```
 
+## Report a bug
+
+Report application or recognition errors using the [GitHub issue form](https://github.com/ropaha/TB2-Textfinder/issues/new?template=bug_report.yml). If you do not have a GitHub account, email [textfinder@hagen.me](mailto:textfinder@hagen.me).
+
+Include the application name, version (About dialog), description, expected and actual result, and Windows and Signum versions if known.
+
+For recognition errors, also provide:
+
+- The affected TB2/TBL file.
+- Its corresponding LST file: open the design in Signum and export the text list from the text dialog as an LST file.
+- Relevant font files if requested.
+
+**Privacy:** Do not attach these files to a public GitHub issue. Send them privately by email, including the issue number if applicable. Check that you are permitted to share the files before sending them.
+
 ## Privacy
 
 Searches run locally on your computer. The program does not upload TB2 files and does not modify them. Before sharing sample files, make sure they contain no customer or other confidential information.
