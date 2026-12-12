@@ -1635,3 +1635,15 @@ msgstr "Bronbestanden controleren bij het starten van het programma"
 msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
 msgstr "Als de controle is uitgeschakeld, worden nieuwe, gewijzigde of verwijderde bronbestanden mogelijk niet meegenomen."
 
+#: tb2/settings_dialog.py:98
+msgid "Bitte zuerst den Signum-Ordner speichern."
+msgstr "Sla eerst de Signum-map op."
+
+#: tb2/settings_dialog.py:105
+msgid "Ressourcenkatalog neu erstellt."
+msgstr "Bronbestandencatalogus opnieuw opgebouwd."
+
+#: tb2/settings_dialog.py:107
+msgid "Ressourcenkatalog neu erstellen"
+msgstr "Bronbestandencatalogus opnieuw opbouwen"
+
