@@ -166,7 +166,7 @@ msgstr ""
 msgid "Analyzer"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:40
+#: tb2/resource_catalog_dialog.py:41
 msgid "Anzahl"
 msgstr ""
 
@@ -196,7 +196,7 @@ msgstr ""
 msgid "Bestätigen, dass diese Datei keinen Text enthält?"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:135
+#: tb2/resource_catalog_dialog.py:136
 msgid "Bitte die Erfassung abwarten."
 msgstr ""
 
@@ -208,7 +208,7 @@ msgstr ""
 msgid "Bitte einen Kandidaten auswählen."
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:110
+#: tb2/resource_catalog_dialog.py:111
 msgid "Bitte einen Ordner auswählen."
 msgstr ""
 
@@ -385,7 +385,7 @@ msgid ""
 "Datei(en). Suche läuft …"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:39
+#: tb2/resource_catalog_dialog.py:40
 msgid "Dateityp"
 msgstr ""
 
@@ -497,7 +497,7 @@ msgstr ""
 msgid "Ersatzschrift auswählen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:132
+#: tb2/resource_catalog_dialog.py:133
 msgid "Export"
 msgstr ""
 
@@ -704,11 +704,11 @@ msgstr ""
 msgid "Kandidatenpfad"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:140
+#: tb2/resource_catalog_dialog.py:141
 msgid "Katalog exportieren …"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:60
+#: tb2/resource_catalog_dialog.py:61
 #, python-brace-format
 msgid ""
 "Katalog: {root}\n"
@@ -881,7 +881,7 @@ msgstr ""
 msgid "Nicht überprüfbar"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:62
+#: tb2/resource_catalog_dialog.py:63
 msgid "Noch kein Katalog vorhanden."
 msgstr ""
 
@@ -899,7 +899,7 @@ msgstr ""
 msgid "Noch keine Suche abgeschlossen."
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:64
+#: tb2/resource_catalog_dialog.py:65
 msgid "Noch ohne Prüfsummen – bitte neu erfassen."
 msgstr ""
 
@@ -1047,7 +1047,7 @@ msgstr ""
 msgid "Prüfstatus"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:88
+#: tb2/resource_catalog_dialog.py:89
 #, python-brace-format
 msgid "Prüfsummen: {done} / {total}"
 msgstr ""
@@ -1116,7 +1116,7 @@ msgstr ""
 msgid "Ressourcen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:138
+#: tb2/resource_catalog_dialog.py:139
 msgid "Ressourcen erfassen"
 msgstr ""
 
@@ -1124,17 +1124,17 @@ msgstr ""
 msgid "Ressourcen überprüfen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:117
+#: tb2/resource_catalog_dialog.py:118
 msgid "Ressourcendateien werden gesucht …"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:102
-#: tb2/resource_catalog_dialog.py:110
-#: tb2/resource_catalog_dialog.py:135
+#: tb2/resource_catalog_dialog.py:103
+#: tb2/resource_catalog_dialog.py:111
+#: tb2/resource_catalog_dialog.py:136
 msgid "Ressourcenkatalog"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:27
+#: tb2/resource_catalog_dialog.py:28
 msgid "Ressourcenordner (inkl. Unterordner)"
 msgstr ""
 
@@ -1161,7 +1161,7 @@ msgstr ""
 #: tb2/dialogs.py:76
 #: tb2/dialogs.py:96
 #: tb2/dialogs.py:119
-#: tb2/resource_catalog_dialog.py:142
+#: tb2/resource_catalog_dialog.py:143
 #: tools/Signum_Regressiontester.py:371
 #: tools/Signum_Regressiontester.py:404
 #: tools/TB2_Negativtester.py:968
@@ -1277,7 +1277,7 @@ msgstr ""
 msgid "Signum Regressionstester"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:20
+#: tb2/resource_catalog_dialog.py:21
 msgid "Signum-Ressourcen"
 msgstr ""
 
@@ -1461,7 +1461,7 @@ msgstr ""
 msgid "Unterordner einbeziehen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:41
+#: tb2/resource_catalog_dialog.py:42
 msgid "Unterschiedliche Inhalte"
 msgstr ""
 
@@ -1777,8 +1777,8 @@ msgstr ""
 msgid "übersprungene Verzeichnisse/Listen"
 msgstr ""
 
-#: tb2/resource_catalog_dialog.py:33
-#: tb2/resource_catalog_dialog.py:36
+#: tb2/resource_catalog_dialog.py:34
+#: tb2/resource_catalog_dialog.py:37
 msgid "Signum-Ordner …"
 msgstr ""
 
