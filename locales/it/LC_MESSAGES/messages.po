@@ -1674,3 +1674,15 @@ msgstr "Apri una issue GitHub"
 
 msgid "E-Mail schreiben"
 msgstr "Scrivi e-mail"
+
+msgid "Fehlerbeschreibung:"
+msgstr "Descrizione dell’errore:"
+
+msgid "Erwartetes Ergebnis:"
+msgstr "Risultato atteso:"
+
+msgid "Tatsächliches Ergebnis:"
+msgstr "Risultato effettivo:"
+
+msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
+msgstr "Per errori di riconoscimento, allega manualmente i file TB2/TBL e LST."
