@@ -1635,3 +1635,15 @@ msgstr "Verifica le risorse all’avvio del programma"
 msgid "Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."
 msgstr "Se la verifica è disattivata, le risorse nuove, modificate o rimosse potrebbero non essere considerate."
 
+#: tb2/settings_dialog.py:98
+msgid "Bitte zuerst den Signum-Ordner speichern."
+msgstr "Salvare prima la cartella Signum."
+
+#: tb2/settings_dialog.py:105
+msgid "Ressourcenkatalog neu erstellt."
+msgstr "Catalogo delle risorse ricreato."
+
+#: tb2/settings_dialog.py:107
+msgid "Ressourcenkatalog neu erstellen"
+msgstr "Ricrea catalogo delle risorse"
+
