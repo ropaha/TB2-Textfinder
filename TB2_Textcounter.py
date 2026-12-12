@@ -132,12 +132,10 @@ class App(tk.Tk):
         self.button.pack(side="left")
         self.clear_button = self._localized(ttk.Button, actions, text=lambda: tr("Leeren"), command=self.clear, state="disabled")
         self.clear_button.pack(side="left", padx=8)
-        self.expand_button = self._localized(ttk.Button, actions, text=lambda: tr("Alle aufklappen"),
-            command=lambda: self.set_groups_open(True), state="disabled")
-        self.expand_button.pack(side="left", padx=(0, 8))
-        self.collapse_button = self._localized(ttk.Button, actions, text=lambda: tr("Alle zuklappen"),
-            command=lambda: self.set_groups_open(False), state="disabled")
-        self.collapse_button.pack(side="left", padx=(0, 8))
+        self.toggle_groups_button = ttk.Button(actions, text=tr("Alle aufklappen"),
+            command=self.toggle_groups, state="disabled")
+        self.toggle_groups_button.pack(side="left", padx=(0, 8))
+        self.language_bindings.bind(self.refresh_group_button)
         self.issues_button = self._localized(ttk.Button, actions, text=lambda: tr("Zugriffsprobleme"), command=self.show_access_issues, state="disabled")
         
         self.progress = ttk.Progressbar(frame, mode="determinate")
@@ -150,6 +148,8 @@ class App(tk.Tk):
         results.rowconfigure(0, weight=1)
         self.tree = ttk.Treeview(results, columns=("count",), show="tree headings")
         configure_result_rows(self.tree, total=True)
+        for event in ("<<TreeviewOpen>>", "<<TreeviewClose>>"):
+            self.tree.bind(event, lambda _: self.after_idle(self.refresh_group_button), add="+")
         self.result_counts = {}
         self.has_results = False
         self.sort_column = "count"
@@ -204,10 +204,22 @@ class App(tk.Tk):
             catalog = None
         return group_fonts(self.result_counts, catalog)
 
-    def set_groups_open(self, opened):
-        for item in self.tree.get_children():
-            if self.tree.get_children(item):
-                self.tree.item(item, open=opened)
+    def expandable_groups(self):
+        return [item for item in self.tree.get_children() if self.tree.get_children(item)]
+
+    def refresh_group_button(self):
+        groups = self.expandable_groups()
+        all_open = bool(groups) and all(self.tree.item(item, "open") for item in groups)
+        self.toggle_groups_button.configure(
+            text=tr("Alle zuklappen") if all_open else tr("Alle aufklappen"),
+            state="normal" if groups else "disabled")
+
+    def toggle_groups(self):
+        groups = self.expandable_groups()
+        opened = not all(self.tree.item(item, "open") for item in groups)
+        for item in groups:
+            self.tree.item(item, open=opened)
+        self.refresh_group_button()
 
     def render_results(self):
         opened = {self.tree.item(item, "text") for item in self.tree.get_children()
@@ -224,16 +236,14 @@ class App(tk.Tk):
             rows.reverse()
         self.tree.insert("", "end", text=tr("GESAMT (erkannte Zeichen)"),
                          values=(format_number(sum(self.result_counts.values())),), tags=("row_total",))
-        expandable = False
         for index, (font, members) in enumerate(rows):
             tags = row_tags(index)
             parent = self.tree.insert("", "end", text=font,
                 values=(format_number(sum(members.values())),), tags=tags, open=font in opened)
             if len(members) > 1 or font not in members:
-                expandable = True
                 for name, count in sorted(members.items(), key=lambda x: x[0].casefold()):
                     self.tree.insert(parent, "end", text=name, values=(format_number(count),), tags=tags)
-        set_widget_state((self.expand_button, self.collapse_button), "normal" if expandable else "disabled")
+        self.refresh_group_button()
 
     def clear(self):
         self.result_counts = {}
@@ -248,7 +258,7 @@ class App(tk.Tk):
         self.status_localized.set(lambda: tr("Bereit. Ordner auswählen und Zählung starten."))
         self.access_issues.clear()
         self.clear_button.configure(state="disabled")
-        set_widget_state((self.expand_button, self.collapse_button), "disabled")
+        self.refresh_group_button()
         self.issues_button.pack_forget()
 
     def start(self):
