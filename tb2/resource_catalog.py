@@ -122,9 +122,9 @@ def load_catalog(path=None):
     return None
 
 
-def refresh_catalog(root, progress=None, *, path=None):
+def refresh_catalog(root, progress=None, *, path=None, force=False):
     """Rebuild incompatible catalogs; reuse unchanged entries; never save a partial scan."""
-    previous = load_catalog(path)
+    previous = None if force else load_catalog(path)
     data = scan_resources(root, progress, previous=previous)
     if data["errors"]:
         raise OSError("; ".join(data["errors"]))
