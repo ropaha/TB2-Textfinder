@@ -223,6 +223,8 @@ class App(tk.Tk):
         if not self.folder.get().strip() or not Path(self.folder.get()).is_dir():
             messagebox.showwarning(tr("Ordner fehlt"), tr("Bitte einen gültigen Ordner auswählen."), parent=self)
             return
+        if not validate_directory(self, self.folder.get().strip(), "last_folder"):
+            return
         remember_last_folder(self.folder.get().strip())
         self.clear()
         self.started_at = perf_counter()
