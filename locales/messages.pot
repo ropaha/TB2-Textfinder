@@ -1193,7 +1193,7 @@ msgstr ""
 #: tools/Signum_Regressiontester.py:371
 #: tools/Signum_Regressiontester.py:404
 #: tools/TB2_Negativtester.py:968
-#: tb2/error_reporting.py:45
+#: tb2/error_reporting.py:46
 msgid "Schließen"
 msgstr ""
 
@@ -1840,42 +1840,42 @@ msgstr ""
 msgid "Alle zuklappen"
 msgstr ""
 
-#: tb2/error_reporting.py:26 tb2/dialogs.py:56
+#: tb2/error_reporting.py:27 tb2/dialogs.py:56
 msgid "Fehler melden …"
 msgstr ""
 
-#: tb2/error_reporting.py:33
+#: tb2/error_reporting.py:34
 msgid "Beschreibe den Fehler und das erwartete Ergebnis."
 msgstr ""
 
-#: tb2/error_reporting.py:34
+#: tb2/error_reporting.py:35
 msgid "Bei Erkennungsfehlern: TB2-/TBL-Datei und aus Signum exportierte LST-Datei privat per E-Mail senden."
 msgstr ""
 
-#: tb2/error_reporting.py:35
+#: tb2/error_reporting.py:36
 msgid "Keine vertraulichen Dateien öffentlich anhängen."
 msgstr ""
 
-#: tb2/error_reporting.py:41
+#: tb2/error_reporting.py:42
 msgid "GitHub-Issue öffnen"
 msgstr ""
 
-#: tb2/error_reporting.py:43
+#: tb2/error_reporting.py:44
 msgid "E-Mail schreiben"
 msgstr ""
 
-#: tb2/error_reporting.py:19
+#: tb2/error_reporting.py:20
 msgid "Fehlerbeschreibung:"
 msgstr ""
 
-#: tb2/error_reporting.py:19
+#: tb2/error_reporting.py:20
 msgid "Erwartetes Ergebnis:"
 msgstr ""
 
-#: tb2/error_reporting.py:19
+#: tb2/error_reporting.py:20
 msgid "Tatsächliches Ergebnis:"
 msgstr ""
 
-#: tb2/error_reporting.py:20
+#: tb2/error_reporting.py:21
 msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
 msgstr ""
