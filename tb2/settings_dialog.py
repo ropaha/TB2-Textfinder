@@ -86,6 +86,11 @@ def show_settings(parent):
     directory(folders, 1, "export_folder", _("Exportordner"))
     directory(folders, 2, "signum_root", _("Signum-Ordner"))
 
+    resources = tab(_("Ressourcenkatalog"))
+    check(resources, 0, "resource_auto_check", _("Ressourcen beim Programmstart überprüfen"))
+    ttk.Label(resources, text=_("Bei deaktivierter Prüfung können neue, geänderte oder entfernte Ressourcen unberücksichtigt bleiben."),
+              wraplength=560, justify="left").grid(row=1, column=0, columnspan=3, sticky="w", pady=6)
+
     search = tab(_("Suche und Verarbeitung"))
     check(search, 0, "recursive", _("Unterordner einbeziehen"))
     check(search, 1, "whole_word", _("Nur ganze Wörter"))
