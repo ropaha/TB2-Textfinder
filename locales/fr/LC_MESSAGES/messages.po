@@ -1656,3 +1656,33 @@ msgstr "Tout développer"
 
 msgid "Alle zuklappen"
 msgstr "Tout réduire"
+
+msgid "Fehler melden …"
+msgstr "Signaler un problème …"
+
+msgid "Beschreibe den Fehler und das erwartete Ergebnis."
+msgstr "Décrivez le problème et le résultat attendu."
+
+msgid "Bei Erkennungsfehlern: TB2-/TBL-Datei und aus Signum exportierte LST-Datei privat per E-Mail senden."
+msgstr "En cas d’erreur de reconnaissance : envoyez le fichier TB2/TBL et le fichier LST exporté depuis Signum par e-mail privé."
+
+msgid "Keine vertraulichen Dateien öffentlich anhängen."
+msgstr "Ne joignez pas de fichiers confidentiels publiquement."
+
+msgid "GitHub-Issue öffnen"
+msgstr "Ouvrir un ticket GitHub"
+
+msgid "E-Mail schreiben"
+msgstr "Écrire un e-mail"
+
+msgid "Fehlerbeschreibung:"
+msgstr "Description du problème :"
+
+msgid "Erwartetes Ergebnis:"
+msgstr "Résultat attendu :"
+
+msgid "Tatsächliches Ergebnis:"
+msgstr "Résultat réel :"
+
+msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
+msgstr "En cas d’erreur de reconnaissance, joignez manuellement les fichiers TB2/TBL et LST."

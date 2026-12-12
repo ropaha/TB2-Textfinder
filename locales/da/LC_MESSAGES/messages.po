@@ -1656,3 +1656,33 @@ msgstr "Udvid alle"
 
 msgid "Alle zuklappen"
 msgstr "Skjul alle"
+
+msgid "Fehler melden …"
+msgstr "Rapportér en fejl …"
+
+msgid "Beschreibe den Fehler und das erwartete Ergebnis."
+msgstr "Beskriv fejlen og det forventede resultat."
+
+msgid "Bei Erkennungsfehlern: TB2-/TBL-Datei und aus Signum exportierte LST-Datei privat per E-Mail senden."
+msgstr "Ved genkendelsesfejl: send TB2/TBL-filen og LST-filen eksporteret fra Signum privat via e-mail."
+
+msgid "Keine vertraulichen Dateien öffentlich anhängen."
+msgstr "Vedhæft ikke fortrolige filer offentligt."
+
+msgid "GitHub-Issue öffnen"
+msgstr "Åbn GitHub-issue"
+
+msgid "E-Mail schreiben"
+msgstr "Skriv e-mail"
+
+msgid "Fehlerbeschreibung:"
+msgstr "Fejlbeskrivelse:"
+
+msgid "Erwartetes Ergebnis:"
+msgstr "Forventet resultat:"
+
+msgid "Tatsächliches Ergebnis:"
+msgstr "Faktisk resultat:"
+
+msgid "Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen."
+msgstr "Ved genkendelsesfejl skal TB2/TBL- og LST-filerne vedhæftes manuelt."
