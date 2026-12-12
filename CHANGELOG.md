@@ -6,6 +6,12 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 
 ## [Unveröffentlicht] – Entwicklungsbranch dev
 
+- Gemeinsame Validierung der Signum-Stamm- und TBL-Ordner bei Auswahl und Verarbeitung.
+- Ressourcenkatalog mit zentraler Schemaversion 3, inkrementeller Aktualisierung anhand von Pfad, Größe und Änderungszeitpunkt sowie vollständigem Neuaufbau bei fehlendem oder inkompatiblem Katalog.
+- Automatische Ressourcenprüfung beim Programmstart, verzögerte Fortschrittsanzeige, abschaltbare Prüfung mit dauerhaftem Hinweis in den Anwenderprogrammen und manuellem Neuaufbau in den gemeinsamen Einstellungen.
+- Atomare Katalogspeicherung; bisheriger Katalog bleibt bei Lesefehlern erhalten. Neue Hinweise in allen sieben Oberflächensprachen.
+- Praxistest gegen 2.3.0: 14.548 Dateien, 624.135 Zeichen, 60.666 Zeilen, keine Text- oder Ressourcenabweichungen und keine Zugriffsfehler. Windows-EXE-Test-Build erfolgreich.
+
 ## [2.3.1] – Release (2026-12-11)
 
 - Textfinder: Ganzwortgrenzen bei Suchbegriffen mit Satzzeichen sowie bei einzelnen Zeichen in UTF-16LE und bekannten Glyphenstrukturen korrigiert.
