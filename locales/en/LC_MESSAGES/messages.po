@@ -1650,3 +1650,9 @@ msgstr "Rebuild resource catalog"
 #: tb2/resource_notice.py:14
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Automatic resource check disabled"
+
+msgid "Alle aufklappen"
+msgstr "Expand all"
+
+msgid "Alle zuklappen"
+msgstr "Collapse all"

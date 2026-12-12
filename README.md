@@ -71,6 +71,16 @@ Der gemeinsame lokale Katalog `resources.json` unter `%LOCALAPPDATA%\Signum Text
 
 Die Ressourcen selbst werden bei der Katalogerstellung nicht verändert. Die internen Entwicklungswerkzeuge behalten ihren eigenen Ressourcendialog für Diagnosezwecke.
 
+## Textcounter: identische Schriften
+
+Der Textcounter fasst eindeutig zugeordnete Signum-Schriften mit identischen SHA-256-Prüfsummen automatisch zusammen, auch wenn ihre Dateinamen oder Verzeichnisse abweichen. Voraussetzung ist ein gültiger Ressourcenkatalog für den eingestellten Signum-Stammordner.
+
+- Der bevorzugte Gruppenname stammt aus der geringsten Verzeichnistiefe; bei gleicher Tiefe werden die Pfadbestandteile alphabetisch verglichen.
+- Gruppen zeigen den Schriftnamen ohne Pfad, sofern dieser eindeutig ist. Bei Namenskonflikten bleiben die Pfade sichtbar.
+- Aufklappen zeigt die tatsächlich gezählten Originalnamen und relativen Pfade mit ihren Zeichenanzahlen. **Alle aufklappen / Alle zuklappen** wechselt zwischen beiden Ansichten.
+- Die Sortierung gilt auch innerhalb jeder Gruppe. Die Gesamtzeichenanzahl bleibt unverändert.
+- Nicht eindeutig zuordenbare Schriften bleiben einzeln; ohne passenden Katalog erfolgt keine Zusammenfassung. Auch nach einem Abbruch bleiben die bisherigen Zählergebnisse sichtbar.
+
 ## Sprachen und Übersetzungen
 
 Die Programmoberfläche steht in Deutsch, Englisch, Dänisch, Französisch, Italienisch, Niederländisch und Polnisch zur Verfügung. Die Sprache lässt sich im gemeinsamen Einstellungsdialog ohne Neustart wechseln.

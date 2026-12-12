@@ -1650,3 +1650,9 @@ msgstr "Ricrea catalogo delle risorse"
 #: tb2/resource_notice.py:14
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Controllo automatico delle risorse disattivato"
+
+msgid "Alle aufklappen"
+msgstr "Espandi tutto"
+
+msgid "Alle zuklappen"
+msgstr "Comprimi tutto"

@@ -37,6 +37,7 @@ def migrate_directory_settings(data):
     """Consolidate legacy directory keys, preferring the Analyzer root and export folder."""
     result = dict(data)
     result.pop("search_mode", None)
+    result.pop("counter_consolidate_fonts", None)
     legacy_folder = result.pop("folder", None)
     if not isinstance(result.get("last_folder"), str) and isinstance(legacy_folder, str):
         result["last_folder"] = legacy_folder

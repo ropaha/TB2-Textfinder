@@ -1650,3 +1650,9 @@ msgstr "Bronbestandencatalogus opnieuw opbouwen"
 #: tb2/resource_notice.py:14
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Automatische bronbestandscontrole uitgeschakeld"
+
+msgid "Alle aufklappen"
+msgstr "Alles uitklappen"
+
+msgid "Alle zuklappen"
+msgstr "Alles inklappen"

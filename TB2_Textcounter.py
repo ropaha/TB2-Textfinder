@@ -14,6 +14,8 @@ from tb2.i18n import _ as tr
 from tb2.i18n import LanguageBindings, LocalizedText, set_language
 from tb2.settings_dialog import show_settings
 from tb2.resource_notice import ResourceNotice
+from tb2.resource_catalog import load_catalog
+from tb2.font_consolidation import group_fonts, group_labels
 from tb2.widget_state import set_widget_state
 from tb2.result_rows import configure_result_rows, row_tags, update_sort_headings, next_sort
 from tb2.settings import load_last_folder, remember_last_folder, load_option, bind_option
@@ -90,7 +92,8 @@ class App(tk.Tk):
         self.recursive.set(load_option("recursive", True))
         if language_changed:
             self.update_sort_headings()
-            self.render_results()
+        self.render_results()
+        self.status_localized.refresh()
 
     def __init__(self):
         configure_app_identity("ropaha.SignumTextcounter")
@@ -129,6 +132,10 @@ class App(tk.Tk):
         self.button.pack(side="left")
         self.clear_button = self._localized(ttk.Button, actions, text=lambda: tr("Leeren"), command=self.clear, state="disabled")
         self.clear_button.pack(side="left", padx=8)
+        self.toggle_groups_button = ttk.Button(actions, text=tr("Alle aufklappen"),
+            command=self.toggle_groups, state="disabled")
+        self.toggle_groups_button.pack(side="left", padx=(0, 8))
+        self.language_bindings.bind(self.refresh_group_button)
         self.issues_button = self._localized(ttk.Button, actions, text=lambda: tr("Zugriffsprobleme"), command=self.show_access_issues, state="disabled")
         
         self.progress = ttk.Progressbar(frame, mode="determinate")
@@ -139,14 +146,16 @@ class App(tk.Tk):
         results.grid(row=7, column=0, columnspan=3, sticky="nsew")
         results.columnconfigure(0, weight=1)
         results.rowconfigure(0, weight=1)
-        self.tree = ttk.Treeview(results, columns=("font","count"), show="headings")
+        self.tree = ttk.Treeview(results, columns=("count",), show="tree headings")
         configure_result_rows(self.tree, total=True)
+        for event in ("<<TreeviewOpen>>", "<<TreeviewClose>>"):
+            self.tree.bind(event, lambda _: self.after_idle(self.refresh_group_button), add="+")
         self.result_counts = {}
         self.has_results = False
         self.sort_column = "count"
         self.sort_descending = True
         self.update_sort_headings()
-        self.tree.column("font", width=450, anchor="w")
+        self.tree.column("#0", width=450, anchor="w")
         self.tree.column("count", width=150, anchor="e", stretch=False)
         self.tree.grid(row=0, column=0, sticky="nsew")
         scrollbar = ttk.Scrollbar(results, orient="vertical", command=self.tree.yview)
@@ -177,7 +186,7 @@ class App(tk.Tk):
             self.button.configure(state="normal" if self.folder.get().strip() else "disabled")
 
     def update_sort_headings(self):
-        update_sort_headings(self.tree, (("font", tr("Schriftart")), ("count", tr("Zeichenanzahl"))),
+        update_sort_headings(self.tree, (("#0", tr("Schriftart")), ("count", tr("Zeichenanzahl"))),
                              self.sort_column, self.sort_descending, self.sort_results)
 
     def sort_results(self, column):
@@ -188,20 +197,59 @@ class App(tk.Tk):
         self.update_sort_headings()
         self.render_results()
 
+    def display_groups(self):
+        catalog = load_catalog()
+        root = load_option("signum_root", "")
+        if not catalog or not root or Path(catalog["resource_root"]) != Path(root):
+            catalog = None
+        return group_fonts(self.result_counts, catalog)
+
+    def expandable_groups(self):
+        return [item for item in self.tree.get_children() if self.tree.get_children(item)]
+
+    def refresh_group_button(self):
+        groups = self.expandable_groups()
+        all_open = bool(groups) and all(self.tree.item(item, "open") for item in groups)
+        self.toggle_groups_button.configure(
+            text=tr("Alle zuklappen") if all_open else tr("Alle aufklappen"),
+            state="normal" if groups else "disabled")
+
+    def toggle_groups(self):
+        groups = self.expandable_groups()
+        opened = not all(self.tree.item(item, "open") for item in groups)
+        for item in groups:
+            self.tree.item(item, open=opened)
+        self.refresh_group_button()
+
     def render_results(self):
+        opened = {item for item in self.tree.get_children()
+                  if self.tree.item(item, "open")}
         for item in self.tree.get_children():
             self.tree.delete(item)
         if not self.has_results:
             return
-        rows = sorted(self.result_counts.items(), key=lambda x: x[0].casefold())
+        groups = self.display_groups()
+        labels = group_labels(groups)
+        rows = sorted(groups.items(), key=lambda x: (labels[x[0]].casefold(), x[0].casefold()))
         if self.sort_column == "count":
-            rows.sort(key=lambda x: x[1], reverse=self.sort_descending)
+            rows.sort(key=lambda x: sum(x[1].values()), reverse=self.sort_descending)
         elif self.sort_descending:
             rows.reverse()
-        self.tree.insert("", "end", values=(tr("GESAMT (erkannte Zeichen)"),
-                                             format_number(sum(self.result_counts.values()))), tags=("row_total",))
-        for index, (font, count) in enumerate(rows):
-            self.tree.insert("", "end", values=(font, format_number(count)), tags=row_tags(index))
+        self.tree.insert("", "end", text=tr("GESAMT (erkannte Zeichen)"),
+                         values=(format_number(sum(self.result_counts.values())),), tags=("row_total",))
+        for index, (font, members) in enumerate(rows):
+            tags = row_tags(index)
+            parent = self.tree.insert("", "end", iid="font:" + font, text=labels[font],
+                values=(format_number(sum(members.values())),), tags=tags, open=("font:" + font) in opened)
+            if len(members) > 1 or font not in members:
+                children = sorted(members.items(), key=lambda x: (x[0].casefold(), x[0]))
+                if self.sort_column == "count":
+                    children.sort(key=lambda x: x[1], reverse=self.sort_descending)
+                elif self.sort_descending:
+                    children.reverse()
+                for name, count in children:
+                    self.tree.insert(parent, "end", text=name, values=(format_number(count),), tags=tags)
+        self.refresh_group_button()
 
     def clear(self):
         self.result_counts = {}
@@ -216,6 +264,7 @@ class App(tk.Tk):
         self.status_localized.set(lambda: tr("Bereit. Ordner auswählen und Zählung starten."))
         self.access_issues.clear()
         self.clear_button.configure(state="disabled")
+        self.refresh_group_button()
         self.issues_button.pack_forget()
 
     def start(self):
@@ -281,7 +330,7 @@ class App(tk.Tk):
                     self.render_results()
                     self.status_localized.set(lambda cancelled=cancelled, files=files, counts=counts, total=total, elapsed=elapsed: tr("{state}: {files} Dateien | {fonts} Schriftarten | {characters} Zeichen | Dauer: {duration} s").format(
                         state=tr("Abgebrochen") if cancelled else tr("Fertig"), files=format_number(files),
-                        fonts=format_number(len(counts)), characters=format_number(total), duration=format_number(elapsed, 2)))
+                        fonts=format_number(len(self.display_groups())), characters=format_number(total), duration=format_number(elapsed, 2)))
                     self.summary_localized.set(lambda lines=lines, uncertain=uncertain, errors=errors: tr("{lines} erkannte Zeilen | {uncertain} unsichere Dateien | {errors} Dateifehler | {issues} Fehlermeldungen. Ergebnis möglicherweise unvollständig.").format(
                         lines=format_number(lines), uncertain=format_number(uncertain), errors=format_number(errors),
                         issues=format_number(len(self.access_issues))))

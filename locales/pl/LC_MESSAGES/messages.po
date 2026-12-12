@@ -1650,3 +1650,9 @@ msgstr "Utwórz ponownie katalog zasobów"
 #: tb2/resource_notice.py:14
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Automatyczna kontrola zasobów wyłączona"
+
+msgid "Alle aufklappen"
+msgstr "Rozwiń wszystko"
+
+msgid "Alle zuklappen"
+msgstr "Zwiń wszystko"

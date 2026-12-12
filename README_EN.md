@@ -53,6 +53,16 @@ The shared local catalog `resources.json` in `%LOCALAPPDATA%\Signum Textfinder` 
 
 Catalog creation does not modify the resource files themselves. Internal developer tools retain their own resource dialog for diagnostic purposes.
 
+## Text counter: identical fonts
+
+The text counter automatically groups unambiguously resolved Signum fonts with identical SHA-256 checksums, even if their file names or directories differ. This requires a valid resource catalog for the configured Signum root folder.
+
+- The preferred group name comes from the shallowest directory; ties are resolved by comparing path components alphabetically.
+- Groups display the font name without its path when the name is unique. Paths remain visible when names conflict.
+- Expanding a group reveals the original counted font names and relative paths with their character counts. **Expand all / Collapse all** toggles the groups.
+- Sorting also applies within each group. The total character count remains unchanged.
+- Ambiguous or unresolved fonts remain separate; no grouping takes place without a matching catalog. Partial counts remain visible after cancellation.
+
 ## Languages and translations
 
 The user interface is available in German, English, Danish, French, Italian, Dutch and Polish. The language can be changed in the shared settings dialog without restarting the application.

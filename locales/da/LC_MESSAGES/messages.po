@@ -1650,3 +1650,9 @@ msgstr "Genopret ressourcekatalog"
 #: tb2/resource_notice.py:14
 msgid "Automatische Ressourcenprüfung deaktiviert"
 msgstr "Automatisk ressourcekontrol deaktiveret"
+
+msgid "Alle aufklappen"
+msgstr "Udvid alle"
+
+msgid "Alle zuklappen"
+msgstr "Skjul alle"

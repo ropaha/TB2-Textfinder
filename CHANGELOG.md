@@ -12,6 +12,10 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 - Atomare Katalogspeicherung; bisheriger Katalog bleibt bei Lesefehlern erhalten. Neue Hinweise in allen sieben Oberflächensprachen.
 - Praxistest gegen 2.3.0: 14.548 Dateien, 624.135 Zeichen, 60.666 Zeilen, keine Text- oder Ressourcenabweichungen und keine Zugriffsfehler. Windows-EXE-Test-Build erfolgreich.
 
+- Textcounter: automatische Zusammenfassung eindeutig zugeordneter Schriften anhand identischer SHA-256-Prüfsummen; bevorzugter Name nach Verzeichnistiefe und alphabetischen Pfadbestandteilen.
+- Hierarchische Ergebnisliste mit eindeutigen verkürzten Gruppennamen, vollständigen Originaleinträgen, dynamischem Auf-/Zuklapp-Button und Sortierung innerhalb der Gruppen. Parser und Rohzählung unverändert.
+- Automatisierte Tests für Gruppierung, Namenskonflikte und Priorisierung; lokale GUI-Praxistests einschließlich Abbruch sowie lokaler EXE-Build und GitHub Windows EXE Test-Build erfolgreich.
+
 ## [2.3.1] – Release (2026-12-11)
 
 - Textfinder: Ganzwortgrenzen bei Suchbegriffen mit Satzzeichen sowie bei einzelnen Zeichen in UTF-16LE und bekannten Glyphenstrukturen korrigiert.
