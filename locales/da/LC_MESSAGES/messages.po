@@ -1647,3 +1647,6 @@ msgstr "Ressourcekataloget er genoprettet."
 msgid "Ressourcenkatalog neu erstellen"
 msgstr "Genopret ressourcekatalog"
 
+#: tb2/resource_notice.py:14
+msgid "Automatische Ressourcenprüfung deaktiviert"
+msgstr "Automatisk ressourcekontrol deaktiveret"
