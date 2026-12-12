@@ -21,7 +21,7 @@ def startup_resources(parent):
         return
     if not load_option("resource_auto_check", True):
         previous = load_catalog()
-        if previous is not None and previous["resource_root"] == str(Path(root).resolve()):
+        if previous is not None and not previous["errors"] and previous["resource_root"] == str(Path(root).resolve()):
             return
 
     parent.withdraw()
