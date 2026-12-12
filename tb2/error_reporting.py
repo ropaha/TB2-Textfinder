@@ -6,6 +6,7 @@ import platform
 from urllib.parse import urlencode, quote
 from tb2.version import APP_VERSION
 from tb2.build_identity import info_identity
+from tb2.signum_info import signum_version
 from tb2.i18n import _
 from tb2.window_position import center_window
 
@@ -15,7 +16,7 @@ ISSUE_URL = "https://github.com/ropaha/TB2-Textfinder/issues/new?template=bug_re
 
 def email_url(app_title):
     subject = f"{app_title} {APP_VERSION} – Bug report"
-    body = f"{app_title} {APP_VERSION}\n{info_identity()}\nWindows: {platform.version()}\nSignum: \n\n"
+    body = f"{app_title} {APP_VERSION}\n{info_identity()}\nWindows: {platform.version()}\nSignum: {signum_version()}\n\n"
     body += _("Fehlerbeschreibung:") + "\n\n" + _("Erwartetes Ergebnis:") + "\n\n" + _("Tatsächliches Ergebnis:") + "\n\n"
     body += _("Bei Erkennungsfehlern bitte TB2-/TBL- und LST-Datei manuell anhängen.")
     return "mailto:" + SUPPORT_EMAIL + "?" + urlencode({"subject": subject, "body": body}, quote_via=quote)
