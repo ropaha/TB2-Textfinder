@@ -16,6 +16,9 @@ Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. D
 - Hierarchische Ergebnisliste mit eindeutigen verkürzten Gruppennamen, vollständigen Originaleinträgen, dynamischem Auf-/Zuklapp-Button und Sortierung innerhalb der Gruppen. Parser und Rohzählung unverändert.
 - Automatisierte Tests für Gruppierung, Namenskonflikte und Priorisierung; lokale GUI-Praxistests einschließlich Abbruch sowie lokaler EXE-Build und GitHub Windows EXE Test-Build erfolgreich.
 
+- Gemeinsamer Meldedialog in den drei Anwenderprogrammen mit GitHub-Issue-Vorlage und privater Support-E-Mail; Programmversion, Branch, Commit, Windows- und registrierte SignumNext-Version werden automatisch in die E-Mail übernommen. Datenschutz-Hinweise und zweisprachige Dokumentation ergänzt. Praxistest mit Brave und Gmail erfolgreich.
+- Automatisierte Tests für Registry-Abfrage, Fehlerfälle und Mailto-Kodierung ergänzt.
+
 ## [2.3.1] – Release (2026-12-11)
 
 - Textfinder: Ganzwortgrenzen bei Suchbegriffen mit Satzzeichen sowie bei einzelnen Zeichen in UTF-16LE und bekannten Glyphenstrukturen korrigiert.
