@@ -1,10 +1,12 @@
 # Changelog
 
-Alle wesentlichen Änderungen am TB2-Textfinder und Negativtester werden hier dokumentiert.
+Alle wesentlichen Änderungen an den Signum-Programmen werden hier dokumentiert.
 
 Die Versionsnummer des Gesamtpakets ist unabhängig von den Programmversionen. Die Erkennung beruht auf empirisch untersuchten TB2-Dateien, nicht auf einer vollständigen offiziellen Formatspezifikation.
 
 ## [Unreleased]
+
+- Einheitliche Signum-Dateinamen für Python-Programme (`Signum_`), BAT-Startdateien und Windows-EXEs (`Signum-`); Build, CI, Übersetzungen und Offline-Hilfe entsprechend angepasst. Bestehende Einstellungen und strukturbasierte Regressionstest-Referenzen bleiben verwendbar.
 
 - Regressionstester: getrennte Speicherfunktionen für Referenz, Vergleichsbericht und Kompaktbericht mit datierten Dateinamensvorschlägen; aktueller Vergleichslauf kann ohne erneuten Scan als neue Referenz gespeichert werden. Präzise Hinweise beim Laden ungeeigneter JSON-Dateien; bestehende Referenzen werden nicht überschrieben.
 

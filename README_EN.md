@@ -51,12 +51,12 @@ Under **Settings → General**, **Remember last window size** can be disabled (e
 
 - Text counter: count characters (excluding spaces) and lines by font.
 
-- Signum Analyzer: review file versions, character and line counts, and unresolved cases; persist manually confirmed review decisions. Start with `Start_TB2_Analyzer.bat`.
+- Signum Analyzer: review file versions, character and line counts, and unresolved cases; persist manually confirmed review decisions. Start with `Start_Signum-Analyzer.bat`.
 
 ### Internal developer tools
 
-- Negative tester: review suspicious files, filter results and export TXT/diagnostic ZIP reports; start with `tools/Start_Negativtester.bat`.
-- Regression tester: create and compare JSON references, including glyph sequence hashes; start with `tools/Start_Regressiontester.bat`.
+- Negative tester: review suspicious files, filter results and export TXT/diagnostic ZIP reports; start with `tools/Start_Signum-Negativtester.bat`.
+- Regression tester: create and compare JSON references, including glyph sequence hashes; start with `tools/Start_Signum-Regressiontester.bat`.
 - Shared settings (`settings.json`) and the central SHA-256-based ignore list are stored in `%LOCALAPPDATA%\Signum Textfinder`. An existing `TB2-Textfinder.json` is automatically migrated if `settings.json` does not exist; the old file remains unchanged. Existing `ignore.txt` files are imported once without modification. Changed files become eligible for review again.
 
 ## Initial setup and directories
@@ -110,7 +110,7 @@ The user interface is available in German and English. The language can be chang
 Requirements: Windows and Python 3.10 or newer with Tkinter.
 
 1. Download or clone this repository.
-2. Double-click `Start_TB2_Textfinder.bat`.
+2. Double-click `Start_Signum-Textfinder.bat`.
 3. Enter a search term, choose a folder, and click **Suchen** (Search).
 
 No third-party packages are required to run the Python script directly. Keep the shared `tb2/` package in the project directory.
@@ -120,7 +120,7 @@ No third-party packages are required to run the Python script directly. Keep the
 ### Download a ready-to-use executable from a GitHub release
 
 1. Open the desired version under [Releases](https://github.com/ropaha/TB2-Textfinder/releases).
-2. Under **Assets**, download `TB2_Textfinder.exe`, `TB2_Textcounter.exe` or `TB2_Analyzer.exe`.
+2. Under **Assets**, download `Signum-Textfinder.exe`, `Signum-Textcounter.exe` or `Signum-Analyzer.exe`.
 3. Run the downloaded executable on Windows. Python is not required.
 
 #### Verify executable integrity (SHA-256)
@@ -130,13 +130,13 @@ GitHub provides a SHA-256 checksum under **Assets** for each published executabl
 **PowerShell:**
 
 ```powershell
-Get-FileHash "C:\Path\TB2_Textfinder.exe" -Algorithm SHA256
+Get-FileHash "C:\Path\Signum-Textfinder.exe" -Algorithm SHA256
 ```
 
 **Alternatively, using Windows Command Prompt (CMD):**
 
 ```cmd
-certutil -hashfile "C:\Path\TB2_Textfinder.exe" SHA256
+certutil -hashfile "C:\Path\Signum-Textfinder.exe" SHA256
 ```
 
 Compare the resulting 64-character hexadecimal value with the SHA-256 checksum shown on GitHub (without the `sha256:` prefix). Letter case does not matter.
@@ -144,7 +144,7 @@ Compare the resulting 64-character hexadecimal value with the SHA-256 checksum s
 **Automatic comparison using PowerShell:**
 
 ```powershell
-(Get-FileHash "C:\Path\TB2_Textfinder.exe" -Algorithm SHA256).Hash -eq "EXPECTED-HASH"
+(Get-FileHash "C:\Path\Signum-Textfinder.exe" -Algorithm SHA256).Hash -eq "EXPECTED-HASH"
 ```
 
 - `True`: The checksums match.
@@ -157,7 +157,7 @@ Compare the resulting 64-character hexadecimal value with the SHA-256 checksum s
 1. Install Python 3.10 or newer.
 2. Open the `packaging` subfolder in the project directory and double-click `Build_EXE.bat`. This builds all three end-user applications.
 3. On the first run, an internet connection is needed to install PyInstaller.
-4. The three executables are created in `dist`: `TB2_Textfinder.exe`, `TB2_Textcounter.exe` and `TB2_Analyzer.exe`.
+4. The three executables are created in `dist`: `Signum-Textfinder.exe`, `Signum-Textcounter.exe` and `Signum-Analyzer.exe`.
 
 The build script creates a local virtual environment in `.venv`, installs PyInstaller there, and builds a single-file, windowed executable. The Python runtime is bundled, so Python does not need to be installed on the target computer.
 

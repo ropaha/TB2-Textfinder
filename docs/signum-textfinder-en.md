@@ -2,7 +2,7 @@
 
 Search reads stored text lines directly from the document structure. Resource paths and embedded images are not searched as text. Documents that cannot be read completely are reported separately.
 
-A local application for searching text in TB2/TBL files. Launch using `Start_TB2_Textfinder.bat` or `TB2_Textfinder.exe`.
+A local application for searching text in TB2/TBL files. Launch using `Start_Signum-Textfinder.bat` or `Signum-Textfinder.exe`.
 
 ![Application interface](../images/screenshots/signum-textfinder-en.png)
 

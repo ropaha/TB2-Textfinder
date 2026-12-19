@@ -4,9 +4,9 @@ cd /d "%~dp0"
 
 where py >nul 2>&1
 if not errorlevel 1 (
-    py -3 "%~dp0TB2_Textfinder.py"
+    py -3 "%~dp0Signum_Textfinder.py"
 ) else (
-    python "%~dp0TB2_Textfinder.py"
+    python "%~dp0Signum_Textfinder.py"
 )
 
 if errorlevel 1 (

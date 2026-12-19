@@ -39,7 +39,7 @@ class SearchEngineTests(unittest.TestCase):
                     "import importlib, sys; "
                     "importlib.import_module(sys.argv[1]); "
                     "assert 'tkinter' not in sys.modules; "
-                    "assert 'TB2_Textfinder' not in sys.modules"
+                    "assert 'Signum_Textfinder' not in sys.modules"
                 )
                 result = subprocess.run(
                     [sys.executable, "-c", code, module],

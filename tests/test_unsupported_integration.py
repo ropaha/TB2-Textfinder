@@ -2,8 +2,8 @@ from queue import Queue
 from threading import Event
 from types import SimpleNamespace
 
-from TB2_Textcounter import scan
-from TB2_Textfinder import App as Finder
+from Signum_Textcounter import scan
+from Signum_Textfinder import App as Finder
 from tb2.analyzer import analyze
 
 

@@ -2,7 +2,7 @@ from unittest.mock import patch
 
 from tb2.document_model import Diagnostic, Document, Glyph, ParseStatus, TextGroup, TextLine
 from tb2.glyph_validation import index_fonts
-from tools.TB2_Negativtester import inspect_counter_file
+from tools.Signum_Negativtester import inspect_counter_file
 
 
 def test_negative_tester_explained_warning(tmp_path):

@@ -17,9 +17,9 @@ from tb2.version import APP_VERSION  # noqa: E402
 from windows_version import version_resource  # noqa: E402
 
 TARGETS = {
-    "textfinder": ("TB2_Textfinder", ()),
-    "textcounter": ("TB2_Textcounter", ()),
-    "analyzer": ("TB2_Analyzer", ()),
+    "textfinder": ("Signum-Textfinder", ()),
+    "textcounter": ("Signum-Textcounter", ()),
+    "analyzer": ("Signum-Analyzer", ()),
 }
 RESOURCES = ("images/logo.ico",)
 
@@ -39,7 +39,8 @@ def compile_translations():
 
 def command(key, output, work):
     name, hidden = TARGETS[key]
-    for filename in (*RESOURCES, name + ".py"):
+    script = name.replace("-", "_") + ".py"
+    for filename in (*RESOURCES, script):
         if not (ROOT / filename).is_file():
             raise FileNotFoundError(ROOT / filename)
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
@@ -58,7 +59,7 @@ def command(key, output, work):
         cmd.extend(["--hidden-import", module])
     return cmd + ["--name", name, "--distpath", str(output),
                   "--workpath", str(work), "--specpath", str(work),
-                  str(ROOT / (name + ".py"))]
+                  str(ROOT / script)]
 
 
 def icon_entries(data, group=False):

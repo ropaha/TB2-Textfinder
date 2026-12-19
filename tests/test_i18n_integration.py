@@ -9,7 +9,7 @@ from babel.messages.mofile import write_mo
 from tb2 import i18n, settings
 from tb2.formatting import format_number
 from tools import Signum_Regressiontester as regression
-from tools import TB2_Negativtester as negative
+from tools import Signum_Negativtester as negative
 
 
 @pytest.fixture

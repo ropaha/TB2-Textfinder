@@ -4,7 +4,7 @@ cd /d "%~dp0"
 title Signum Analyzer
 where py >nul 2>&1
 if not errorlevel 1 (
-    py -3 "%~dp0TB2_Analyzer.py"
+    py -3 "%~dp0Signum_Analyzer.py"
 ) else (
     where python >nul 2>&1
     if errorlevel 1 (
@@ -13,7 +13,7 @@ if not errorlevel 1 (
         pause
         exit /b 1
     )
-    python "%~dp0TB2_Analyzer.py"
+    python "%~dp0Signum_Analyzer.py"
 )
 if errorlevel 1 (
     echo.

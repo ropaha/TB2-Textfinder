@@ -60,14 +60,14 @@ Nach einer Suche oder Prüfung einen Eintrag markieren und auf **Vorschau** klic
 
 ## Weitere Werkzeuge
 
-- **Textcounter:** Zeichen (ohne Leerzeichen) und Zeilen nach Schriftart zählen. Start über `TB2_Textcounter.py`, Build über `packaging/Build_EXE.bat`.
+- **Textcounter:** Zeichen (ohne Leerzeichen) und Zeilen nach Schriftart zählen. Start über `Signum_Textcounter.py`, Build über `packaging/Build_EXE.bat`.
 
-- **Signum Analyzer:** Dateiversionen, Zeichen und Zeilen analysieren, offene Prüffälle in Signum kontrollieren und bestätigte Fälle dauerhaft ignorieren. Start über `Start_TB2_Analyzer.bat`. [Anleitung](docs/signum-analyzer-de.md).
+- **Signum Analyzer:** Dateiversionen, Zeichen und Zeilen analysieren, offene Prüffälle in Signum kontrollieren und bestätigte Fälle dauerhaft ignorieren. Start über `Start_Signum-Analyzer.bat`. [Anleitung](docs/signum-analyzer-de.md).
 
 ### Interne Entwicklungswerkzeuge
 
-- **Negativtester:** Auffällige Dateien prüfen, filtern, ignorieren und als TXT/Diagnose-ZIP exportieren. Start über `tools/Start_Negativtester.bat`.
-- **Regressionstester:** Referenz erstellen und spätere Erkennungsergebnisse einschließlich Zeichenfolgen vergleichen. Start über `tools/Start_Regressiontester.bat`; kompakte JSON-Berichte enthalten Abweichungen und Summen.
+- **Negativtester:** Auffällige Dateien prüfen, filtern, ignorieren und als TXT/Diagnose-ZIP exportieren. Start über `tools/Start_Signum-Negativtester.bat`.
+- **Regressionstester:** Referenz erstellen und spätere Erkennungsergebnisse einschließlich Zeichenfolgen vergleichen. Start über `tools/Start_Signum-Regressiontester.bat`; kompakte JSON-Berichte enthalten Abweichungen und Summen.
 
 ## Einstellungen und Ignorierliste
 
@@ -127,7 +127,7 @@ Die Programmoberfläche steht in Deutsch und Englisch zur Verfügung. Die Sprach
 Voraussetzung: Windows und Python 3.10 oder neuer mit Tkinter.
 
 1. Dieses Repository herunterladen oder klonen.
-2. `Start_TB2_Textfinder.bat` doppelt anklicken.
+2. `Start_Signum-Textfinder.bat` doppelt anklicken.
 3. Suchbegriff und Ordner auswählen und auf **Suchen** klicken.
 
 Für den direkten Start des Python-Skripts werden keine zusätzlichen Pakete benötigt. Die Hauptprogramme benötigen das Paket `tb2/` im Projektordner.
@@ -137,7 +137,7 @@ Für den direkten Start des Python-Skripts werden keine zusätzlichen Pakete ben
 ### Fertige EXE aus einem GitHub-Release
 
 1. Unter [Releases](https://github.com/ropaha/TB2-Textfinder/releases) die gewünschte Version öffnen.
-2. Unter **Assets** `TB2_Textfinder.exe`, `TB2_Textcounter.exe` oder `TB2_Analyzer.exe` herunterladen.
+2. Unter **Assets** `Signum-Textfinder.exe`, `Signum-Textcounter.exe` oder `Signum-Analyzer.exe` herunterladen.
 3. Die heruntergeladene EXE unter Windows starten. Eine Python-Installation ist dafür nicht erforderlich.
 
 **Hinweis zu Microsoft Defender SmartScreen:** Windows kann beim Start einer heruntergeladenen EXE die Meldung **„Der Computer wurde durch Windows geschützt“** mit **„Unbekannter Herausgeber“** anzeigen. Die Programme sind derzeit nicht digital signiert. Außerdem können Browser Downloads als Dateien aus dem Internet kennzeichnen (Mark of the Web), wodurch Windows eine Reputationsprüfung auslöst. Eine solche Warnung bedeutet nicht automatisch, dass die Datei schädlich ist. Prüfe die Downloadquelle und führe nur Dateien aus, denen du vertraust.
@@ -149,13 +149,13 @@ GitHub stellt unter **Assets** für jede veröffentlichte EXE-Datei eine SHA-256
 **PowerShell:**
 
 ```powershell
-Get-FileHash "C:\Pfad\TB2_Textfinder.exe" -Algorithm SHA256
+Get-FileHash "C:\Pfad\Signum-Textfinder.exe" -Algorithm SHA256
 ```
 
 **Alternativ über die Windows-Eingabeaufforderung (CMD):**
 
 ```cmd
-certutil -hashfile "C:\Pfad\TB2_Textfinder.exe" SHA256
+certutil -hashfile "C:\Pfad\Signum-Textfinder.exe" SHA256
 ```
 
 Vergleiche den ausgegebenen 64-stelligen Hexadezimalwert mit der auf GitHub angegebenen SHA-256-Prüfsumme (ohne das Präfix `sha256:`). Groß- und Kleinschreibung spielen dabei keine Rolle.
@@ -163,7 +163,7 @@ Vergleiche den ausgegebenen 64-stelligen Hexadezimalwert mit der auf GitHub ange
 **Automatischer Vergleich mit PowerShell:**
 
 ```powershell
-(Get-FileHash "C:\Pfad\TB2_Textfinder.exe" -Algorithm SHA256).Hash -eq "ERWARTETER-HASH"
+(Get-FileHash "C:\Pfad\Signum-Textfinder.exe" -Algorithm SHA256).Hash -eq "ERWARTETER-HASH"
 ```
 
 - `True`: Die Prüfsummen stimmen überein.
@@ -177,7 +177,7 @@ Vergleiche den ausgegebenen 64-stelligen Hexadezimalwert mit der auf GitHub ange
 2. Python 3.12 installieren (nur für den EXE-Build).
 3. Im Projektordner den Unterordner `packaging` öffnen und die Datei `Build_EXE.bat` per Doppelklick starten. Dadurch werden alle drei Anwenderprogramme erstellt.
 4. Beim ersten Lauf wird eine Internetverbindung benötigt, um die Build-Abhängigkeiten zu installieren.
-5. Die fertigen Dateien liegen unter `dist\\TB2_Textfinder.exe`, `dist\\TB2_Textcounter.exe` und `dist\\TB2_Analyzer.exe`.
+5. Die fertigen Dateien liegen unter `dist\\Signum-Textfinder.exe`, `dist\\Signum-Textcounter.exe` und `dist\\Signum-Analyzer.exe`.
 
 Die Build-Skripte verwenden eine lokale virtuelle Umgebung unter `.venv` mit Python 3.12. Eine vorhandene Umgebung mit einer anderen Python-Version muss vor dem Build umbenannt oder entfernt werden. Die Skripte installieren PyInstaller und erstellen eigenständige EXE-Dateien ohne zusätzliches Konsolenfenster.
 

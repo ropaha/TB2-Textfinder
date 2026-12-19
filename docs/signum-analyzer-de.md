@@ -2,7 +2,7 @@
 
 Vollständig gelesene Dokumente ohne Schriftzeilen werden separat gezählt und sind allein deshalb keine Prüffälle. Unvollständige Strukturen und Parserdiagnosen werden als Warnungen ausgewiesen.
 
-Lokales Anwenderprogramm zur Qualitätskontrolle von TB2-/TBL-Beständen. Start über `Start_TB2_Analyzer.bat` oder `TB2_Analyzer.exe`.
+Lokales Anwenderprogramm zur Qualitätskontrolle von TB2-/TBL-Beständen. Start über `Start_Signum-Analyzer.bat` oder `Signum-Analyzer.exe`.
 
 ![Programmoberfläche](../images/screenshots/signum-analyzer-de.png)
 

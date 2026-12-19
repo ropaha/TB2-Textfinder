@@ -17,7 +17,7 @@ KEYWORDS = {"_": None, "tr": None, "N_": None, "ngettext": (1, 2)}
 def extract_catalog(root=ROOT):
     catalog = Catalog(project="Signum Textfinder", charset="utf-8",
                       creation_date=datetime(2000, 1, 1, tzinfo=timezone.utc))
-    paths = sorted([*root.glob("TB2_*.py"), *root.glob("tb2/**/*.py"),
+    paths = sorted([*root.glob("Signum_*.py"), *root.glob("tb2/**/*.py"),
                     *root.glob("tools/**/*.py")])
     for path in paths:
         for line, message, comments, context in extract_from_file(

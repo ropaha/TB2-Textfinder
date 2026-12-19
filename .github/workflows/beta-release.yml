@@ -69,9 +69,9 @@ jobs:
         with:
           name: beta-executables
           path: |
-            dist/TB2_Textfinder.exe
-            dist/TB2_Textcounter.exe
-            dist/TB2_Analyzer.exe
+            dist/Signum-Textfinder.exe
+            dist/Signum-Textcounter.exe
+            dist/Signum-Analyzer.exe
           if-no-files-found: error
 
   publish:
@@ -96,7 +96,7 @@ jobs:
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+\.[0-9]+$ ]]
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
-          for file in TB2_Textfinder.exe TB2_Textcounter.exe TB2_Analyzer.exe; do
+          for file in Signum-Textfinder.exe Signum-Textcounter.exe Signum-Analyzer.exe; do
             test -s "beta/$file"
           done
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -106,4 +106,4 @@ jobs:
             echo "Tag already exists"; exit 1
           fi
           printf 'Experimental beta for external testing. Not a stable release.\n\n**Note:** The Windows executables are not digitally signed. Windows SmartScreen may display a warning.\n\nSource branch: %s\nSource commit: %s\nThe application version was set temporarily during the build.\n' "$SOURCE_BRANCH" "$SHA" > notes.md
-          gh release create "$TAG" beta/TB2_Textfinder.exe beta/TB2_Textcounter.exe beta/TB2_Analyzer.exe --target "$SHA" --title "$TAG" --notes-file notes.md --prerelease --latest=false
+          gh release create "$TAG" beta/Signum-Textfinder.exe beta/Signum-Textcounter.exe beta/Signum-Analyzer.exe --target "$SHA" --title "$TAG" --notes-file notes.md --prerelease --latest=false

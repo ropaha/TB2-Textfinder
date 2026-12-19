@@ -2,7 +2,7 @@ from tools.translations import extract_catalog
 
 
 def test_extract_markers(tmp_path):
-    source = tmp_path / "TB2_example.py"
+    source = tmp_path / "Signum_example.py"
     source.write_text(
         '_("Öffnen")\ntr("Schließen")\nN_("Prüfen")\n'
         'ngettext("Datei", "Dateien", 2)\ntr(dynamic)\n',
@@ -19,7 +19,7 @@ def test_extract_markers(tmp_path):
 def test_template_check(tmp_path):
     from tools.translations import check_template, save_po
 
-    source = tmp_path / "TB2_example.py"
+    source = tmp_path / "Signum_example.py"
     source.write_text('tr("Öffnen")\n', encoding="utf-8")
     path = tmp_path / "messages.pot"
     catalog = extract_catalog(tmp_path)

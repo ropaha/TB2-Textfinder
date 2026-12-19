@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0.."
 where py >nul 2>&1
 if not errorlevel 1 (
-    py -3 "%~dp0TB2_Negativtester.py"
+    py -3 "%~dp0Signum_Negativtester.py"
 ) else (
     where python >nul 2>&1
     if errorlevel 1 (
@@ -12,7 +12,7 @@ if not errorlevel 1 (
         pause
         exit /b 1
     )
-    python "%~dp0TB2_Negativtester.py"
+    python "%~dp0Signum_Negativtester.py"
 )
 if errorlevel 1 (
     echo.

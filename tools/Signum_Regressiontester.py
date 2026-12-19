@@ -57,7 +57,7 @@ def validate_reference(reference):
 
 def parser_hashes():
     base = Path(__file__).resolve().parents[1]
-    names = ("TB2_Textcounter.py", "tb2/counter.py", "tb2/glyph_validation.py", "tb2/fonts.py", "tb2/scanner.py", "tb2/metadata.py", "tb2/document_model.py", "tb2/document_parser.py", "tb2/reader_1114.py", "tb2/reader_0854.py", "tb2/reader_fa408904.py", "tb2/structure_modern.py", "tb2/structure_historical.py", "tb2/structure_ancient.py", "tb2/jpeg_fast.py", "tb2/resource_paths.py", "tb2/resource_validation.py", "tb2/resource_catalog.py", "tools/Signum_Regressiontester.py")
+    names = ("Signum_Textcounter.py", "tb2/counter.py", "tb2/glyph_validation.py", "tb2/fonts.py", "tb2/scanner.py", "tb2/metadata.py", "tb2/document_model.py", "tb2/document_parser.py", "tb2/reader_1114.py", "tb2/reader_0854.py", "tb2/reader_fa408904.py", "tb2/structure_modern.py", "tb2/structure_historical.py", "tb2/structure_ancient.py", "tb2/jpeg_fast.py", "tb2/resource_paths.py", "tb2/resource_validation.py", "tb2/resource_catalog.py", "tools/Signum_Regressiontester.py")
     return {name: hashlib.sha256((base / name).read_bytes()).hexdigest()
             for name in names if (base / name).is_file()}
 

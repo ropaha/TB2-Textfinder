@@ -1058,7 +1058,7 @@ class App(tk.Tk):
         destination = filedialog.asksaveasfilename(
             title=tr("TXT und Diagnose-ZIP speichern"), defaultextension=".txt",
             filetypes=[(tr("Textdatei"), "*.txt")],
-            initialfile="TB2_Negativtester_Bericht.txt", initialdir=load_export_folder() or None, parent=self)
+            initialfile="Signum-Negativtester-Bericht.txt", initialdir=load_export_folder() or None, parent=self)
         if not destination:
             return
         txt_path = Path(destination).with_suffix(".txt")

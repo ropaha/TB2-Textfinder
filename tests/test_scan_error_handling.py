@@ -4,8 +4,8 @@ from threading import Event
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from TB2_Textfinder import App
-from TB2_Textcounter import scan
+from Signum_Textfinder import App
+from Signum_Textcounter import scan
 from tb2.analyzer import analyze
 from tb2.document_model import Document, ParseStatus, TextGroup, TextLine, Glyph
 
@@ -15,7 +15,7 @@ def test_finder_continues_after_parser_error(tmp_path):
     for path in paths:
         path.write_bytes(b"test")
     worker = SimpleNamespace(events=Queue(), cancel_scan_event=Event())
-    with patch("TB2_Textfinder.search_bytes",
+    with patch("Signum_Textfinder.search_bytes",
                side_effect=[True, IndexError("bad record"), True]):
         App._scan_worker(worker, paths, "test", False, False)
     events = list(worker.events.queue)
@@ -32,8 +32,8 @@ def test_counter_continues_after_parser_error(tmp_path):
     for path in paths:
         path.write_bytes(b"test")
     events = Queue()
-    with patch("TB2_Textcounter.discover_files", return_value=(paths, 1)), \
-         patch("TB2_Textcounter.structural_counter_lines",
+    with patch("Signum_Textcounter.discover_files", return_value=(paths, 1)), \
+         patch("Signum_Textcounter.structural_counter_lines",
                side_effect=[([("FONT", b"A")], []), IndexError("bad record"),
                             ([("FONT", b"B")], [])]):
         scan(tmp_path, True, Event(), events)
